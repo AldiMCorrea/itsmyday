@@ -20,7 +20,11 @@ const SONGS = [JINGLE, WISH, JINGLE];
 
 let ctx = null, out = null, verb = null, timer = null, playing = false, song = 0, step = 0, nextT = 0, bar = 0;
 function setup() {
+  // iPhone: que suene aunque el celu esté en silencio (Safari 16.4+), como un video
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch {}
   ctx = new (window.AudioContext || window.webkitAudioContext)();
+  // iPhone viejo: un sonido vacío dentro del toque "destraba" el audio
+  try { const b = ctx.createBuffer(1, 1, 22050), s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(0); } catch {}
   out = ctx.createGain(); out.gain.value = 0; out.connect(ctx.destination);
   // eco de sala: respuesta al impulso hecha con ruido que se apaga
   verb = ctx.createConvolver(); const len = ctx.sampleRate * 2.6, ir = ctx.createBuffer(2, len, ctx.sampleRate);
@@ -62,7 +66,7 @@ function schedule() {
 window.Villancicos = {
   get playing() { return playing; },
   async play() {
-    if (playing) return; if (!ctx) setup(); if (ctx.state === "suspended") await ctx.resume();
+    if (playing) return; if (!ctx) setup(); if (ctx.state !== "running") { const r = ctx.resume(); playing = true; try { await r; } catch {} playing = false; }
     playing = true; step = 0; nextT = ctx.currentTime + .15;
     out.gain.cancelScheduledValues(ctx.currentTime); out.gain.setValueAtTime(out.gain.value, ctx.currentTime); out.gain.linearRampToValueAtTime(.9, ctx.currentTime + 1.5);
     schedule(); timer = setInterval(schedule, 80);

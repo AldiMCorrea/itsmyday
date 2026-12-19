@@ -448,9 +448,10 @@ let typed = 0;
 setInterval(() => { const f = $("#cartaF textarea"), g = $("#cartaF [name=name]"); if (!f || still || f.value || g.value || f === document.activeElement || g === document.activeElement || !$("#carta .reveal.go")) return;
   const { text, sign } = u().sample, n = text.length, m = n + 10 + sign.length; typed = typed > m + 130 ? 0 : typed + 1; f.placeholder = text.slice(0, typed); g.placeholder = sign.slice(0, Math.max(0, typed - n - 10)); }, 45);
 /* música: arranca sola con el primer toque (los navegadores no dejan antes), salvo que la hayan apagado */
-function firstTouch(e) { window.removeEventListener("pointerdown", firstTouch, true); if (ls.get("imd_xmas_music") === "off" || !window.Villancicos || e.target.closest?.("[data-music]")) return;
+function firstTouch(e) { ["pointerup", "touchend", "click", "keydown"].forEach((t) => window.removeEventListener(t, firstTouch, true)); if (ls.get("imd_xmas_music") === "off" || !window.Villancicos || e.target.closest?.("[data-music]")) return;
   Villancicos.play(); $$("[data-music]").forEach((x) => { x.textContent = "🔊"; x.setAttribute("aria-pressed", "true"); }); }
-window.addEventListener("pointerdown", firstTouch, true);
+/* en iPhone el sonido solo se puede destrabar al soltar el dedo (touchend/click), no al apoyarlo */
+["pointerup", "touchend", "click", "keydown"].forEach((t) => window.addEventListener(t, firstTouch, true));
 /* fiesta real: cada 30 s trae lo nuevo de la base (quién eligió, mesa misteriosa, canasta, mesa), sin recargar la página */
 async function refreshLive() {
   if (!X.live || document.hidden || params.has("ai")) return;

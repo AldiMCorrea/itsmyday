@@ -31,7 +31,7 @@ async function list() {
     <p class="small" style="margin-top:22px">Link para mandarle a un anfitrión nuevo: <b>${esc(base)}anfitrion.html</b></p></div></main>`;
 }
 /* alcance: visitas anónimas (una por día, página y navegador) y cuántos llegaron al formulario */
-const PAGES = { navidad: "Página de Navidad", anfitrion: "Panel del anfitrión", "mi-regalo": "Elegir regalos", fiesta: "Fiestas activas" };
+const PAGES = { inicio: "Inicio (itsmyday.app)", navidad: "Demo de Navidad", anfitrion: "Panel del anfitrión", "mi-regalo": "Elegir regalos", fiesta: "Fiestas de Navidad", babyshower: "Demo baby shower", birthdayboy: "Demo cumple Theo", birthdaygirl: "Demo cumple Ellie", wedding: "Demo casamiento", birthday: "Cumple de Aldi", "test-party": "Fiesta de prueba" };
 async function reach() {
   let s; try { s = await SUPA.rpc("visit_stats"); } catch { return; } if (!s || !$("#alcance")) return;
   const o = s.orders || {}, forms = (o.draft || 0) + (o.sent || 0) + (o.active || 0), sent = (o.sent || 0) + (o.active || 0);
@@ -42,7 +42,7 @@ async function reach() {
     ${s.days.length ? `<div class="dias">${s.days.map((d) => `<i style="height:${Math.max(4, d.n / max * 100)}%" title="${esc(d.day)}: ${d.n}"><em>${d.n}</em></i>`).join("")}</div><p class="small">Personas por día (últimos 14 días)</p>` : ""}
     <div class="two"><div><b class="small">De dónde vinieron</b>${s.srcs.map((x) => `<p><span>${esc(x.src)}</span><b>${x.n}</b></p>`).join("") || '<p class="small">Todavía nada</p>'}</div>
       <div><b class="small">Qué páginas abrieron</b>${Object.entries(s.pages).map(([k, n]) => `<p><span>${esc(PAGES[k] || k)}</span><b>${n}</b></p>`).join("") || '<p class="small">Todavía nada</p>'}</div></div>
-    <p class="small">Para saber de qué red vino cada uno, usá links con <b>?src=</b>: ${esc(base)}?src=instagram · ?src=tiktok · ?src=whatsapp</p></div>`;
+    <p class="small">Para saber de qué red vino cada uno, usá links con <b>?src=</b>: itsmyday.app/?src=instagram · itsmyday.app/navidad/?src=tiktok · ?src=whatsapp. Para que no te cuente a vos en este celu/compu: tocá <button class="btn sm" id="notrack">No contarme</button></p></div>`;
 }
 async function open(code) {
   cur = orders.find((o) => o.code === code); people = await SUPA.admin.people(code);
@@ -73,6 +73,7 @@ app.addEventListener("click", async (e) => {
   if (b.dataset.open) open(b.dataset.open);
   else if (b.id === "back") list();
   else if (b.id === "out") { SUPA.admin.out(); login(); }
+  else if (b.id === "notrack") { try { localStorage.setItem("imd_no_track", "1"); } catch {} b.textContent = "Listo ✓"; b.disabled = true; }
   else if (b.dataset.save) { const c = b.closest(".pcard"), ws = $$(".wl .row", c).map((r) => ({ label: $(".wl-l", r).value.trim(), link: $(".wl-k", r).value.trim(), price: +$(".wl-p", r).value.replace(/\D/g, "") || null }));
     if (ws.some((w) => w.link && !/^https:\/\/\S+$/i.test(w.link))) return toast("Los links tienen que empezar con https://");
     try { await SUPA.admin.setWishes(cur.code, b.dataset.save, ws); toast("Guardado ✨"); } catch { toast("No se pudo guardar"); } }

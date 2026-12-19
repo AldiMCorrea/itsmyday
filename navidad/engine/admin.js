@@ -32,6 +32,27 @@ async function list() {
 }
 /* alcance: visitas anónimas (una por día, página y navegador) y cuántos llegaron al formulario */
 const PAGES = { inicio: "Inicio (itsmyday.app)", navidad: "Demo de Navidad", anfitrion: "Panel del anfitrión", "mi-regalo": "Elegir regalos", fiesta: "Fiestas de Navidad", babyshower: "Demo baby shower", birthdayboy: "Demo cumple Theo", birthdaygirl: "Demo cumple Ellie", wedding: "Demo casamiento", birthday: "Cumple de Aldi", "test-party": "Fiesta de prueba" };
+const ZONAS = {
+  "America/Argentina/Buenos_Aires": "🇦🇷 Buenos Aires y región", "America/Buenos_Aires": "🇦🇷 Buenos Aires y región",
+  "America/Argentina/Cordoba": "🇦🇷 Córdoba (y otras provincias del centro/norte)", "America/Cordoba": "🇦🇷 Córdoba (y otras del centro/norte)",
+  "America/Argentina/Salta": "🇦🇷 Salta", "America/Argentina/Jujuy": "🇦🇷 Jujuy", "America/Argentina/Tucuman": "🇦🇷 Tucumán",
+  "America/Argentina/Catamarca": "🇦🇷 Catamarca", "America/Argentina/La_Rioja": "🇦🇷 La Rioja", "America/Argentina/San_Juan": "🇦🇷 San Juan",
+  "America/Argentina/Mendoza": "🇦🇷 Mendoza", "America/Argentina/San_Luis": "🇦🇷 San Luis", "America/Argentina/Rio_Gallegos": "🇦🇷 Santa Cruz",
+  "America/Argentina/Ushuaia": "🇦🇷 Tierra del Fuego",
+  "America/Montevideo": "🇺🇾 Uruguay", "America/Santiago": "🇨🇱 Chile", "America/Asuncion": "🇵🇾 Paraguay", "America/La_Paz": "🇧🇴 Bolivia",
+  "America/Sao_Paulo": "🇧🇷 Brasil", "America/Lima": "🇵🇪 Perú", "America/Bogota": "🇨🇴 Colombia", "America/Mexico_City": "🇲🇽 México",
+  "America/Caracas": "🇻🇪 Venezuela", "America/Guayaquil": "🇪🇨 Ecuador",
+  "America/New_York": "🇺🇸 EE. UU. (Este: NY, Florida…)", "America/Chicago": "🇺🇸 EE. UU. (Centro: Texas, Chicago…)",
+  "America/Denver": "🇺🇸 EE. UU. (Montaña: Colorado…)", "America/Phoenix": "🇺🇸 EE. UU. (Arizona)", "America/Los_Angeles": "🇺🇸 EE. UU. (Oeste: California…)",
+  "America/Toronto": "🇨🇦 Canadá (Este)", "America/Vancouver": "🇨🇦 Canadá (Oeste)",
+  "Europe/Madrid": "🇪🇸 España", "Europe/London": "🇬🇧 Reino Unido", "Europe/Rome": "🇮🇹 Italia", "Europe/Paris": "🇫🇷 Francia", "Europe/Berlin": "🇩🇪 Alemania",
+  "Australia/Sydney": "🇦🇺 Australia (Sídney)", "?": "Sin dato (visitas de antes)",
+};
+const zona = (tz) => ZONAS[tz] || tz.replace(/_/g, " ").split("/").slice(-1)[0] + " · " + tz.split("/")[0].replace("America", "América").replace("Europe", "Europa");
+function placesHTML(list) {
+  if (!list || !list.length) return '<p class="small">Todavía nada</p>';
+  return list.map((x) => `<p><span>${esc(zona(x.tz))}</span><b>${x.n}</b></p>`).join("");
+}
 async function reach() {
   let s; try { s = await SUPA.rpc("visit_stats"); } catch { return; } if (!s || !$("#alcance")) return;
   const o = s.orders || {}, forms = (o.draft || 0) + (o.sent || 0) + (o.active || 0), sent = (o.sent || 0) + (o.active || 0);
@@ -40,6 +61,7 @@ async function reach() {
     <div class="kpis"><div><b>${s.people}</b><span>personas entraron</span></div><div><b>${s.today}</b><span>hoy</span></div>
       <div><b>${forms}</b><span>empezaron el formulario</span></div><div><b>${sent}</b><span>lo enviaron · quedan <b>${Math.max(0, 100 - sent)}</b> gratis</span></div></div>
     ${s.days.length ? `<div class="dias">${s.days.map((d) => `<i style="height:${Math.max(4, d.n / max * 100)}%" title="${esc(d.day)}: ${d.n}"><em>${d.n}</em></i>`).join("")}</div><p class="small">Personas por día (últimos 14 días)</p>` : ""}
+    <div class="two"><div><b class="small">📍 Desde dónde entraron</b>${placesHTML(s.places)}</div></div>
     <div class="two"><div><b class="small">De dónde vinieron</b>${s.srcs.map((x) => `<p><span>${esc(x.src)}</span><b>${x.n}</b></p>`).join("") || '<p class="small">Todavía nada</p>'}</div>
       <div><b class="small">Qué páginas abrieron</b>${Object.entries(s.pages).map(([k, n]) => `<p><span>${esc(PAGES[k] || k)}</span><b>${n}</b></p>`).join("") || '<p class="small">Todavía nada</p>'}</div></div>
     <p class="small">Para saber de qué red vino cada uno, usá links con <b>?src=</b>: itsmyday.app/?src=instagram · itsmyday.app/navidad/?src=tiktok · ?src=whatsapp. Para que no te cuente a vos en este celu/compu: tocá <button class="btn sm" id="notrack">No contarme</button></p></div>`;

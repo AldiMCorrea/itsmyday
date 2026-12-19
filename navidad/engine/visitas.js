@@ -20,6 +20,6 @@
   fetch("https://muutvosgknyxttciovjx.supabase.co/rest/v1/rpc/track_visit", {
     method: "POST", keepalive: true,
     headers: { apikey: "sb_publishable_YQ30xp-chR8Hxfhzszr1Qw_VCxrnWX8", "Content-Type": "application/json" },
-    body: JSON.stringify({ p_page: page, p_visitor: vid, p_src: src.toLowerCase().slice(0, 40) }),
+    body: JSON.stringify({ p_page: page, p_visitor: vid, p_src: src.toLowerCase().slice(0, 40), p_tz: (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || null; } catch { return null; } })() }),
   }).catch(() => {});
 })();

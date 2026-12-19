@@ -30,12 +30,12 @@ const fake = {
   person_wishes({ p_code, p_invite, p_wishes }) { const d = load(), o = d.orders[p_code], p = o?.people.find((x) => x.invite === p_invite); if (!p || o.status === "active") err("locked"); if (p_wishes.length > 5) err("max_5");
     p.wishes = p_wishes.map((w) => { if (w.link && !/^https:\/\/\S+$/i.test(w.link)) err("bad_link"); return { label: String(w.label).trim().slice(0, 80), link: w.link || "", price: /^\d{1,9}$/.test(String(w.price ?? "")) ? +w.price : null }; }); save(d); },
   person_choose({ p_code, p_invite, p_idx }) { const d = load(), p = d.orders[p_code]?.people.find((x) => x.invite === p_invite); if (p) { p.chosen = p_idx >= 0 && p_idx <= 4 ? p_idx : null; save(d); } },
-  event_public({ p_code }) { const o = load().orders[p_code]; if (!o || o.status !== "active") return null; const h = o.host;
-    return { code: o.code, kind: "navidad", host: { first: h.first, phone: h.phone, title: h.title, date: h.date, time: h.time, venue: h.venue, address: h.address, maps: h.maps, budget: h.budget }, items: o.items,
+  event_public({ p_code }) { const o = load().orders[p_code]; if (!o || !["sent", "active"].includes(o.status)) return null; const h = o.host;
+    return { code: o.code, kind: "navidad", status: o.status, host: { first: h.first, phone: h.phone, title: h.title, date: h.date, time: h.time, venue: h.venue, address: h.address, maps: h.maps, budget: h.budget }, items: o.items,
       people: o.people.map((p) => ({ id: p.id, name: p.name, done: p.wishes.length > 0 })),
       mystery: o.people.flatMap((p) => p.wishes.map((w) => ({ label: w.label, price: w.price, k: p.id + w.label }))).sort((a, b) => (a.k < b.k ? -1 : 1)).map(({ k, ...w }) => w) }; },
-  event_list({ p_code, p_type, p_guest }) { const o = load().orders[p_code]; return o?.status === "active" && p_type !== "letter" ? o.entries.filter((e) => e.type === p_type).map((e) => ({ ...e.data, mine: e.guest === p_guest })) : []; },
-  event_add({ p_code, p_type, p_data, p_guest }) { const d = load(), o = d.orders[p_code]; if (o?.status !== "active") err("not_active");
+  event_list({ p_code, p_type, p_guest }) { const o = load().orders[p_code]; return ["sent", "active"].includes(o?.status) && p_type !== "letter" ? o.entries.filter((e) => e.type === p_type).map((e) => ({ ...e.data, mine: e.guest === p_guest })) : []; },
+  event_add({ p_code, p_type, p_data, p_guest }) { const d = load(), o = d.orders[p_code]; if (!["sent", "active"].includes(o?.status)) err("not_active");
     if (p_type === "rsvp") o.entries = o.entries.filter((e) => !(e.type === "rsvp" && e.guest === p_guest && e.data.name.toLowerCase() === p_data.name.toLowerCase()));
     if (p_type === "claim") { const it = o.items.find((i) => i.id === p_data.id), cap = it ? it.n || 1 : 1; if (o.entries.filter((e) => e.type === "claim" && e.data.id === p_data.id).length >= cap) return { ok: false }; }
     const { mine, ...data } = p_data; o.entries.push({ type: p_type, guest: p_guest, data }); save(d); return { ok: true }; },

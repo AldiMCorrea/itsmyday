@@ -37,7 +37,7 @@ const T = {
     talk: (n) => `Talk to ${n}`, music: "Christmas music", whereT: "Where is <i>it?</i>", whereP: "See you there!", directions: "Get directions", openMap: "Open in Google Maps ↗", ownT: "Want one for <i>your family?</i>", ownP: "Fill in the host panel: party details, the potluck and who plays Secret Santa. Your page is ready in 2 hours.", ownB: "Host panel 🎄", promo: "🎁 Free for the first 100 families",
     letterT: "Write a letter to <i>Santa</i>", letterP: "Tell him how you behaved this year (or not 😅) and what you'd love. It goes straight to the North Pole.",
     letterL: "Your letter", signL: "Signed", sendL: "Send to the North Pole ✉️", sentL: "On its way to the North Pole 🛷", moreL: "Write another one", letterOk: "Santa got your letter 🎅",
-    sample: { text: "Dear Santa,\nI know I behaved terribly this year and I probably deserve a lump of coal. But I'm SO tired of getting socks every single year, so let's make a deal: this year you give me something cool and I'll be good next year.\nLove you lots.", sign: "Valentina" }, ho: "Ho ho ho!", liveGiftsT: "The <i>gifts</i>", liveCta: "See the gifts 🎁", liveGifts: "Everyone picks up to 5 gifts from their personal link. Nobody knows who asked for what.", liveAI: "The names are already drawn 🎩 Open your personal link (the same one you used to pick your gifts) to find out who you're giving to and choose one of their 5 gifts.", yourName: "Your name", namePh: "e.g. Aunt Marta", needName: "Write your name first ✍️",
+    sample: { text: "Dear Santa,\nI know I behaved terribly this year and I probably deserve a lump of coal. But I'm SO tired of getting socks every single year, so let's make a deal: this year you give me something cool and I'll be good next year.\nLove you lots.", sign: "Valentina" }, ho: "Ho ho ho!", liveGiftsT: "The <i>gifts</i>", liveCta: "See the gifts 🎁", liveGifts: "Everyone picks up to 5 gifts from their personal link. Nobody knows who asked for what.", liveWait: (k, n) => `The draw happens once everyone has picked their gifts. <b>${k} of ${n} have picked</b> 🎁<br>Pick yours from your personal link (it came by WhatsApp).`, liveAI: "The names are already drawn 🎩 Open your personal link (the same one you used to pick your gifts) to find out who you're giving to and choose one of their 5 gifts.", yourName: "Your name", namePh: "e.g. Aunt Marta", needName: "Write your name first ✍️",
     tableT: "The <i>table</i>", tableP: "Everyone who's coming, and what each one brings.", seatMe: "Save me a seat", plusOne: (n) => `with ${n}`,
     rsvpT: "Are you <i>coming?</i>", rsvpP: "So grandma knows how many chairs to set.", yes: "Yes, I'm coming", no: "Can't make it", how: "How many of you?", send: "Send",
     thanks: "Got it! Your seat is ready 💛", sorry: "We'll miss you 💛", going: (p) => `${p} people coming`,
@@ -70,7 +70,7 @@ const T = {
     talk: (n) => `Hablar con ${n}`, music: "Música de Navidad", whereT: "¿Dónde <i>es?</i>", whereP: "¡Nos vemos ahí!", directions: "Cómo llegar", openMap: "Abrir en Google Maps ↗", ownT: "¿Querés una así para <i>tu familia?</i>", ownP: "Completá el panel del anfitrión: los datos de la fiesta, la canasta y quiénes juegan al amigo invisible. Tu página queda lista en 2 horas.", ownB: "Panel del anfitrión 🎄", promo: "🎁 Gratis para las primeras 100 familias",
     letterT: "Escribile una carta a <i>Papá Noel</i>", letterP: "Contale cómo te portaste este año (o no 😅) y qué te gustaría. Le llega directo al Polo Norte.",
     letterL: "Tu carta", signL: "Firma", sendL: "Mandar al Polo Norte ✉️", sentL: "Va camino al Polo Norte 🛷", moreL: "Escribir otra", letterOk: "Papá Noel recibió tu carta 🎅",
-    sample: { text: "Hola, viejito pascuero:\nSé que me porté horrible este año y probablemente merezca un carbón. Pero sabés que estoy cansada de recibir medias todos los años, así que hagamos un trato: vos este año me regalás algo piola y yo me porto bien el próximo.\nTe quiero mucho.", sign: "Valentina" }, ho: "¡Jo jo jo!", liveGiftsT: "Los <i>regalos</i>", liveCta: "Ver los regalos 🎁", liveGifts: "Cada uno elige hasta 5 regalos desde su link personal. Nadie sabe quién pidió qué.", liveAI: "El sorteo ya está hecho 🎩 Abrí tu link personal (el mismo con el que elegiste tus regalos) para descubrir a quién le regalás y elegir uno de sus 5 regalos.", yourName: "Tu nombre", namePh: "Ej.: Tía Marta", needName: "Primero escribí tu nombre ✍️",
+    sample: { text: "Hola, viejito pascuero:\nSé que me porté horrible este año y probablemente merezca un carbón. Pero sabés que estoy cansada de recibir medias todos los años, así que hagamos un trato: vos este año me regalás algo piola y yo me porto bien el próximo.\nTe quiero mucho.", sign: "Valentina" }, ho: "¡Jo jo jo!", liveGiftsT: "Los <i>regalos</i>", liveCta: "Ver los regalos 🎁", liveGifts: "Cada uno elige hasta 5 regalos desde su link personal. Nadie sabe quién pidió qué.", liveWait: (k, n) => `El sorteo se hace cuando todos hayan elegido sus regalos. <b>Ya eligieron ${k} de ${n}</b> 🎁<br>Elegí los tuyos desde tu link personal (te llegó por WhatsApp).`, liveAI: "El sorteo ya está hecho 🎩 Abrí tu link personal (el mismo con el que elegiste tus regalos) para descubrir a quién le regalás y elegir uno de sus 5 regalos.", yourName: "Tu nombre", namePh: "Ej.: Tía Marta", needName: "Primero escribí tu nombre ✍️",
     tableT: "La <i>mesa</i>", tableP: "Todos los que vienen y lo que trae cada uno.", seatMe: "Guardame un lugar", plusOne: (n) => `con ${n}`,
     rsvpT: "¿<i>Venís?</i>", rsvpP: "Así la abuela sabe cuántas sillas poner.", yes: "Sí, voy", no: "No puedo", how: "¿Cuántos son?", send: "Enviar",
     thanks: "¡Anotado! Ya tenés tu lugar en la mesa 💛", sorry: "Te vamos a extrañar 💛", going: (p) => `Vienen ${p} personas`,
@@ -207,12 +207,14 @@ function mapQuery() {
   m = /[?&](?:q|query|destination)=([^&]+)/.exec(l) || /\/maps\/place\/([^/@?]+)/.exec(l); if (m) try { return decodeURIComponent(m[1].replace(/\+/g, " ")); } catch {}
   return ""; // link corto (maps.app.goo.gl): no se puede incrustar, queda el botón
 }
+/* título: la familia (o la última palabra) en rosita y cursiva, como los demás títulos */
+function pinkTitle(tt) { const e = esc(tt); const m = /^(.*?)((?:la |the )?(?:familia|family)\s.+)$/i.exec(e) || /^(.*?)(abuela|Grandma's)$/.exec(e) || /^(.*\s)(\S+)$/.exec(e); return m ? `${m[1]}<i>${m[2]}</i>` : e; }
 function render() {
   const t = tx(), U = u(), mapQ = mapQuery(), where = X.address || X.mapsLink ? (X.address || X.venue[lang]) : "", waHost = X.host?.phone ? `https://wa.me/${String(X.host.phone).replace(/\D/g, "")}` : "";
   app.innerHTML = `${topBar()}
   <section class="hero">
     <div><p class="kicker">${esc(t.family)} · ${lang === "es" ? "Navidad" : "Christmas"} ${new Date(X.start).getFullYear()}</p>
-      <h1>${esc(t.title).replace(/(abuela|Grandma's)$/, "<i>$1</i>")}</h1>
+      <h1>${pinkTitle(t.title)}</h1>
       <p class="intro">${esc(t.intro)}</p>
       <div class="cta"><a class="btn red" href="#regalos">${X.live ? U.liveCta : U.cta}</a><a class="btn sm" href="#ai">${U.drawCta}</a></div>
       <div class="clock" id="clock"></div>
@@ -363,7 +365,9 @@ let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(dra
 
 /* amigo invisible: organizador */
 function drawAI() {
-  if (X.live) { $("#aiBody").innerHTML = `<div class="done-big" style="text-align:center"><div style="font-size:3.6rem">🎩</div><p class="lead" style="margin:10px auto 0">${u().liveAI}</p></div>`; return; }
+  if (X.live) { const n = X.members.length, k = X.members.filter((m) => m.done).length, wait = X.status !== "active";
+    $("#aiBody").innerHTML = `<div class="done-big" style="text-align:center"><div style="font-size:3.6rem">🎩</div><p class="lead" style="margin:10px auto 0">${wait ? u().liveWait(k, n) : u().liveAI}</p>
+      ${wait ? `<div class="prog" style="max-width:420px;margin:18px auto 0"><div class="bar"><i style="width:${n ? k / n * 100 : 0}%"></i></div></div>` : ""}</div>`; return; }
   const U = u(), saved = JSON.parse(ls.get("imd_xmas_ai") || "null");
   const s = saved || { names: X.members.map((m) => m.name).join("\n"), avoid: X.santa.avoid, budget: tx().budget, date: lang === "es" ? "24/12" : "Dec 24" };
   $("#aiBody").innerHTML = `<form class="form" id="aiF">

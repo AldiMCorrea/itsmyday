@@ -211,7 +211,10 @@ window.Gifts3D = async function (canvas, opts = {}) {
   function loop(now) {
     if (!run) return; requestAnimationFrame(loop);
     const dt = Math.min(.05, (now - last) / 1000); last = now; if (!visible) return;
-    if (!drag) { velY *= .92; rotY += velY; if (auto && !still) rotY += dt * (single ? .25 : .06); }
+    if (!drag) { velY *= .92; rotY += velY;
+      if (auto && !still) { if (single) rotY += dt * .25;
+        /* la pila (árbol + regalos) no gira entera: se mece de frente y, si la arrastraron, vuelve sola a su lugar */
+        else { const home = -.25 + Math.sin(now / 1000 * .35) * .32, d = Math.atan2(Math.sin(home - rotY), Math.cos(home - rotY)); rotY += d * Math.min(1, dt * 1.6); } } }
     world.rotation.y += (rotY - world.rotation.y) * .12;
     const t = now / 1000;
     for (const b of blinkers) {

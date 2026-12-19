@@ -130,7 +130,7 @@ function invites(nav = true) {
 /* un solo mensaje para el grupo de la familia: cada uno toca SU link y elige sus regalos */
 function groupMsg() {
   return `🎄 ¡Hola, familia! Armamos ${st.host.title ? `"${st.host.title}"` : "la Navidad"} con amigo invisible 🎁\n`
-    + `Cada uno toque el link con SU nombre y elija hasta 5 regalos que le gustarían${st.host.budget ? ` (tope ${st.host.budget.replace(" (sugerido)", "")}, sugerido)` : ""}. Es sorpresa: nadie ve quién pidió qué 🤫\n\n`
+    + `Cada uno toque el link con SU nombre y elija hasta 5 regalos que le gustarían${st.host.budget ? ` (tope ${st.host.budget.replace(" (sugerido)", "")}, sugerido)` : ""}. Es sorpresa: nadie ve quién pidió qué 🤫\n🎡 Cuando estemos todos, se activa la ruleta del amigo invisible y cada uno descubre a quién le regala con su mismo link.\n\n`
     + st.people.map((p) => `${p.name} 👉 ${link(p)}`).join("\n");
 }
 function groupBox() {

@@ -4,7 +4,7 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], app = $("#app");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const toast = (m) => { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 3500); };
-let LANG = (() => { try { return localStorage.getItem("imd_admin_lang") || (/^en/i.test(navigator.language || "") ? "en" : "es"); } catch { return "es"; } })();
+let LANG = (() => { try { return localStorage.getItem("imd_admin_lang") || "en"; } catch { return "en"; } })();
 const t = (es, en) => (LANG === "en" ? en : es);
 let view = "login";
 const base = location.origin + location.pathname.replace(/[^/]*$/, ""), q = SUPA.test ? "&prueba=1" : "";

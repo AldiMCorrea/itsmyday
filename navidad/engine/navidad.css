@@ -338,3 +338,7 @@ footer b{letter-spacing:.16em;font-weight:600;color:var(--fg)}
 .mini-red{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font:700 .72rem Outfit,sans-serif;text-decoration:none;color:#fff;background:#111}
 .mini-red[aria-label=Instagram]{background:radial-gradient(circle at 30% 107%,#fdf497 0,#fd5949 45%,#d6249f 60%,#285AEB 90%)}
 @media (max-width:640px){.demo-cinta{margin:78px auto -40px;font-size:.88rem}}
+.credito{margin:14px auto 0;font-size:.88rem;color:var(--soft)}
+.credito a{display:inline-flex;align-items:center;gap:7px;color:var(--fg);text-decoration:none;vertical-align:middle}.credito a svg{width:22px;height:22px;border-radius:7px}
+.credito a span{color:var(--soft)}.credito a:hover b{text-decoration:underline}
+footer a.auralix{color:inherit;font-weight:600}

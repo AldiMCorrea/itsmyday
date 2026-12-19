@@ -282,7 +282,7 @@ function render() {
   ${window.Redes ? Redes(lang) : ""}
   <section class="armala"><div class="reveal"><p class="kicker">IT’S MY DAY</p><p class="promo">${U.promo}</p><h2>${U.ownT}</h2><p class="lead" style="margin-inline:auto">${U.ownP}</p>
     <p style="margin-top:26px"><a class="btn red" href="anfitrion.html">${U.ownB}</a></p></div></section>
-  <footer>${esc(U.made)} <b>IT’S MY DAY</b> · itsmyday.app</footer>
+  <footer>${esc(U.made)} <b>IT’S MY DAY</b> · itsmyday.app${window.Credito ? " · " + Credito(lang) : ""}</footer>
   ${waHost ? `<a class="btn wa hostwa" href="${esc(waHost)}" target="_blank" rel="noopener" aria-label="${esc(U.talk(X.host.first))}">💬 <span>${esc(U.talk(X.host.first))}</span></a>` : ""}`;
   tick(); drawGifts(); drawDishes(); drawTable(); drawAI(); observe();
   start3D("pile", async () => { const all = (await Promise.all(X.members.map(wishesOf))).flat(), w = all[Math.floor(Math.random() * all.length)]; if (w) toast(U.giftToast(wname(w))); });

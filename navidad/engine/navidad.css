@@ -332,3 +332,9 @@ footer b{letter-spacing:.16em;font-weight:600;color:var(--fg)}
 .red span{display:grid;text-align:left;line-height:1.25}.red b{font-weight:600}.red small{color:var(--soft);font-size:.85rem}
 .redes.mini{margin-top:34px;text-align:center}.redes.mini p{color:var(--soft);font-size:.92rem;max-width:520px;margin:0 auto}.redes.mini .redes-links{margin-top:14px}.redes.mini .red svg{width:40px;height:40px}
 .soporte{margin:18px auto 0;font-size:.92rem;color:var(--soft)}.soporte a{color:var(--accent);font-weight:600;text-decoration:none;border-bottom:1px solid currentColor;word-break:break-all}
+/* demo: cinta de arriba para la promo */
+.demo-cinta{position:relative;z-index:5;margin:86px auto -54px;width:min(1100px,calc(100% - 2*var(--pad)));display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;padding:12px 18px;border-radius:22px;background:linear-gradient(135deg,rgb(246 210 122/.22),rgb(233 169 75/.14));border:1px solid rgb(233 196 106/.5);font-size:.95rem;text-align:center}
+.demo-cinta .btn{flex:none}
+.mini-red{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font:700 .72rem Outfit,sans-serif;text-decoration:none;color:#fff;background:#111}
+.mini-red[aria-label=Instagram]{background:radial-gradient(circle at 30% 107%,#fdf497 0,#fd5949 45%,#d6249f 60%,#285AEB 90%)}
+@media (max-width:640px){.demo-cinta{margin:78px auto -40px;font-size:.88rem}}

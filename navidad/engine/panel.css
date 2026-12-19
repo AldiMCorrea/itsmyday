@@ -83,3 +83,4 @@
 .money{display:flex;align-items:center;gap:8px}.money b{font:500 1.4rem var(--title)}.money input{font-size:1.15rem;font-weight:500}
 label .sugs{margin-top:6px}
 .promo{display:inline-block;margin:0 auto 14px;padding:9px 18px;border-radius:999px;background:linear-gradient(135deg,#f6d27a,#e9a94b);color:#3a1f24;font-weight:600;box-shadow:0 10px 24px -12px rgb(160 100 20/.7)}
+.grupo{margin-top:22px;padding:20px 22px;border-radius:22px;background:color-mix(in srgb,#25d366 12%,transparent);border:1px solid color-mix(in srgb,#25d366 35%,transparent);display:grid;gap:14px}.grupo>div:first-child{display:grid;gap:4px}.grupo .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}

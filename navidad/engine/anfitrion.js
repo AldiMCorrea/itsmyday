@@ -124,7 +124,19 @@ function invites(nav = true) {
     <div class="invites">${st.people.map((p) => { const msg = `🎁 ¡Hola ${p.name}! Para el amigo invisible de "${st.host.title}" elegí hasta 5 regalos que te gustarían. Es sorpresa: nadie va a saber que los pediste vos 🤫\n${link(p)}`;
       return `<div class="inv" style="--c:${col(p.name)}"><span class="av">${esc(p.name[0].toUpperCase())}</span><span class="who2"><b>${esc(p.name)}</b><span class="st ${p.count ? "done" : ""}">${p.count ? `✓ Eligió ${p.count}` : "Todavía no eligió"}</span></span>
         <button class="btn sm" data-copy="${esc(link(p))}">Copiar link</button><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${digits(p.phone)}?text=${encodeURIComponent(msg)}">WhatsApp</a></div>`; }).join("")}</div>
+    ${groupBox()}
     ${nav ? `<div class="nav-btns"><span class="small">No hace falta esperar a que todos elijan para seguir.</span><button class="btn red" data-step="3">Siguiente: revisar y enviar →</button></div>` : ""}</div>`;
+}
+/* un solo mensaje para el grupo de la familia: cada uno toca SU link y elige sus regalos */
+function groupMsg() {
+  return `🎄 ¡Hola, familia! Armamos ${st.host.title ? `"${st.host.title}"` : "la Navidad"} con amigo invisible 🎁\n`
+    + `Cada uno toque el link con SU nombre y elija hasta 5 regalos que le gustarían${st.host.budget ? ` (tope ${st.host.budget.replace(" (sugerido)", "")}, sugerido)` : ""}. Es sorpresa: nadie ve quién pidió qué 🤫\n\n`
+    + st.people.map((p) => `${p.name} 👉 ${link(p)}`).join("\n");
+}
+function groupBox() {
+  if (!st.people.length) return "";
+  return `<div class="grupo"><div><b>📣 Mandalo al grupo de la familia</b><span class="small">Un solo mensaje con el link de cada uno. En WhatsApp elegí el grupo y listo.</span></div>
+    <div class="row"><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(groupMsg())}">Enviar al grupo por WhatsApp</a><button class="btn sm" data-copy="${esc(groupMsg())}">Copiar mensaje</button></div></div>`;
 }
 async function save3() {
   const rows = $$("#people .person").map((r) => ({ id: r.dataset.id, name: $(".nm", r).value.trim(), phone: $(".ph", r).value.trim() })).filter((p) => p.name);

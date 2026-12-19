@@ -30,7 +30,7 @@ function choose() {
   const w = d.me.wishes, slots = Array.from({ length: 5 }, (_, i) => w[i] || { label: "", link: "", price: "" });
   app.innerHTML = `${top}<main class="pn"><div class="wrap">
     <p class="kicker">🎄 ${esc(d.title)}</p><h1>¡Hola, <i>${esc(d.me.name)}</i>!</h1>
-    <p class="lead">Elegí hasta <b>5 regalos</b> que te encantaría recibir. Es sorpresa: nadie sabe quién los pidió, y al que le toque regalarte elige uno de estos 5.${d.budget ? `<br><span class="pill" style="margin-top:12px">💸 Tope ${esc(d.budget)}</span>` : ""}</p>
+    <p class="lead">Elegí hasta <b>5 regalos</b> que te encantaría recibir. Es sorpresa: nadie sabe quién los pidió, y al que le toque regalarte elige uno de estos 5.${d.budget ? `<br><span class="pill" style="margin-top:12px">💸 Tope sugerido: ${esc(d.budget.replace(/^Hasta/, "hasta").replace(" (sugerido)", ""))}</span>` : ""}</p>
     <form class="card" id="wf" style="margin-top:28px"><h2>Mis 5 regalos 🎁</h2><p class="small">Si tenés el link (de Mercado Libre o de cualquier tienda), pegalo así no hay confusiones. Si no, con el nombre alcanza.</p>
       <div class="slots">${slots.map((s, i) => `<div class="slot" style="--i:${i}"><span class="n">${i + 1}</span><div class="f">
         <input class="lb" maxlength="80" placeholder="${["Ej.: Auriculares inalámbricos", "Ej.: Un libro de cocina", "Ej.: Perfume", "Ej.: Zapatillas talle 38", "Ej.: Una planta"][i]}" value="${esc(s.label)}" aria-label="Regalo ${i + 1}">

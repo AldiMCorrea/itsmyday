@@ -451,5 +451,20 @@ setInterval(() => { const f = $("#cartaF textarea"), g = $("#cartaF [name=name]"
 function firstTouch(e) { window.removeEventListener("pointerdown", firstTouch, true); if (ls.get("imd_xmas_music") === "off" || !window.Villancicos || e.target.closest?.("[data-music]")) return;
   Villancicos.play(); $$("[data-music]").forEach((x) => { x.textContent = "🔊"; x.setAttribute("aria-pressed", "true"); }); }
 window.addEventListener("pointerdown", firstTouch, true);
+/* fiesta real: cada 30 s trae lo nuevo de la base (quién eligió, mesa misteriosa, canasta, mesa), sin recargar la página */
+async function refreshLive() {
+  if (!X.live || document.hidden || params.has("ai")) return;
+  let o; try { o = await SUPA.rpc("event_public", { p_code: X.code }); } catch { return; } if (!o) return;
+  if (o.status !== X.status && o.status === "active") return location.reload(); // se hizo la ruleta
+  const done = Object.fromEntries(o.people.map((p) => [p.id, p.done]));
+  const was = JSON.stringify([X.members.map((m) => m.done), X.mystery.length]);
+  X.members.forEach((m) => { if (m.id in done) m.done = done[m.id]; }); X.mystery = o.mystery;
+  if (JSON.stringify([X.members.map((m) => m.done), X.mystery.length]) !== was) {
+    $$(".ruleta").forEach((el) => { el.outerHTML = rouletteNote(); }); drawGifts(); drawAI();
+  }
+  drawDishes(); drawTable();
+}
+setInterval(refreshLive, 30000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshLive(); });
 bind(); render();
 })();

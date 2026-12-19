@@ -166,7 +166,7 @@ function done() {
     <p class="lead" style="margin:10px auto 0">${active ? "Ya se sorteó el amigo invisible. Cada uno descubre a quién le regala desde su link personal." : `Estamos armando tu página. Va a estar lista en <b>2 horas</b> y te llega un mail a <b>${esc(h.email)}</b>.`}</p>
     ${active ? `<p style="margin-top:22px"><a class="btn red" href="${esc(page)}">Ver la página 🎄</a></p>` : `<span class="clockbig">⏳ Activación en 2 h</span>`}
     <div style="text-align:left;margin-top:34px">${invites(false)}</div>
-    <p class="keep">Guardá este link para volver a tu panel: <b>${esc(location.href)}</b></p></div>`;
+    <p class="keep">Guardá este link para volver a tu panel: <b>${esc(location.href)}</b></p>${window.Redes ? Redes("es", false) : ""}</div>`;
 }
 
 /* guardar en la base */

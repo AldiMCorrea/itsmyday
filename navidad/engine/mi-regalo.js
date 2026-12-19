@@ -37,7 +37,7 @@ function choose() {
         <input class="lb" maxlength="80" placeholder="${["Ej.: Auriculares inalámbricos", "Ej.: Un libro de cocina", "Ej.: Perfume", "Ej.: Zapatillas talle 38", "Ej.: Una planta"][i]}" value="${esc(s.label)}" aria-label="Regalo ${i + 1}">
         <div class="f2"><input class="lk" type="url" inputmode="url" maxlength="500" placeholder="Link (opcional)" value="${esc(s.link)}" aria-label="Link ${i + 1}"><input class="pr" inputmode="numeric" maxlength="11" placeholder="Precio aprox." value="${esc(s.price ?? "")}" aria-label="Precio ${i + 1}"></div></div></div>`).join("")}</div>
       <div class="nav-btns"><span class="small">${w.length ? `Guardaste ${w.length}. Podés cambiarlos hasta que se active la página.` : "Podés volver a este link para cambiarlos."}</span><button class="btn red">Guardar mis regalos ✨</button></div></form>
-    ${d.status !== "draft" ? `<p class="small" style="margin-top:18px;text-align:center">La página se está activando. Cuando esté lista, en este mismo link vas a ver a quién le regalás.</p>` : ""}
+    ${window.Redes ? Redes("es", false) : ""}
   </div></main>`;
 }
 async function saveWishes() {
@@ -65,7 +65,7 @@ function reveal() {
         <div class="wishes" id="ws">${s.wishes.map((w, i) => card(w, i, ch === i)).join("")}</div>`
       : `<p class="lead" style="margin:30px auto 0">${esc(s.name)} todavía no eligió sus regalos. Volvé a este link más tarde.</p>`}
       <p style="margin-top:40px"><a class="btn" href="${esc(page())}">Ver la página de la fiesta 🎄</a></p>
-    </div></main><footer>Hecho con <b>IT’S MY DAY</b></footer>`;
+    ${window.Redes ? Redes("es", false) : ""}</div></main><footer>Hecho con <b>IT’S MY DAY</b></footer>`;
   const open = () => { const rv = $(".rv"); if (rv.classList.contains("shown")) return; $(".name").textContent = s.name; rv.classList.add("shown"); confetti($(".name")); setTimeout(() => confetti($(".name")), 500); navigator.vibrate?.([30, 40, 70]); };
   if (ch != null) open();
   (async () => { const c = $(".stage canvas"); try { g3d = await Gifts3D(c, { mode: "single", night: false, onOpen: open }); if (ch != null) g3d.open(); } catch (e) { console.warn(e); $(".stage").addEventListener("click", open); } })();

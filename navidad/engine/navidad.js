@@ -277,6 +277,7 @@ function render() {
       <div class="env" id="env" hidden><div class="puffs" aria-hidden="true">${"<i></i>".repeat(9)}</div><div class="envelope"><div class="sheet"></div><div class="front"></div><div class="flap"></div><span class="seal" aria-hidden="true">❄</span><p>${U.sentL}</p></div><button class="btn sm" data-more>${U.moreL}</button></div></div>
   </div>
   <div class="camino" aria-hidden="true"><div class="santa"><span class="bubble">${U.ho}</span>${SANTA}</div></div></section>
+  ${window.Redes ? Redes(lang) : ""}
   <section class="armala"><div class="reveal"><p class="kicker">IT’S MY DAY</p><p class="promo">${U.promo}</p><h2>${U.ownT}</h2><p class="lead" style="margin-inline:auto">${U.ownP}</p>
     <p style="margin-top:26px"><a class="btn red" href="anfitrion.html">${U.ownB}</a></p></div></section>
   <footer>${esc(U.made)} <b>IT’S MY DAY</b> · itsmyday.app</footer>

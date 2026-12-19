@@ -4,34 +4,40 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], app = $("#app");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const toast = (m) => { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 3500); };
+let LANG = (() => { try { return localStorage.getItem("imd_admin_lang") || (/^en/i.test(navigator.language || "") ? "en" : "es"); } catch { return "es"; } })();
+const t = (es, en) => (LANG === "en" ? en : es);
+let view = "login";
 const base = location.origin + location.pathname.replace(/[^/]*$/, ""), q = SUPA.test ? "&prueba=1" : "";
 const digits = (p) => String(p || "").replace(/\D/g, "");
-const STATUS = { draft: "Completando", sent: "Para activar", active: "Activa" };
-const ago = (t) => { if (!t) return ""; const m = Math.round((Date.now() - new Date(t)) / 60000); return m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : `hace ${Math.round(m / 1440)} días`; };
-const top = `<header class="top"><span class="mark">IT’S MY DAY</span><span class="small">${SUPA.test ? "🧪 Modo prueba" : "Pedidos"}</span>${SUPA.admin.in() && !SUPA.test ? '<button class="btn sm" id="out">Salir</button>' : ""}</header>`;
+const STATUS = () => t({ draft: "Completando", sent: "Para activar", active: "Activa" }, { draft: "Filling in", sent: "To activate", active: "Active" });
+const ago = (d) => { if (!d) return ""; const m = Math.round((Date.now() - new Date(d)) / 60000), v = m < 60 ? `${m} min` : m < 1440 ? `${Math.round(m / 60)} h` : `${Math.round(m / 1440)} ${t("días", "days")}`; return t(`hace ${v}`, `${v} ago`); };
+const top = () => `<header class="top"><span class="mark">IT’S MY DAY</span><span class="small">${SUPA.test ? t("🧪 Modo prueba", "🧪 Test mode") : t("Pedidos", "Orders")}</span><span class="langs"><button class="btn sm${LANG === "es" ? " on" : ""}" data-lang="es">ES</button><button class="btn sm${LANG === "en" ? " on" : ""}" data-lang="en">EN</button></span>${SUPA.admin.in() && !SUPA.test ? `<button class="btn sm" id="out">${t("Salir", "Log out")}</button>` : ""}</header>`;
 let orders = [], cur = null, people = [];
 
 function login() {
-  app.innerHTML = `${top}<main class="pn"><div class="wrap" style="max-width:460px"><form class="card form" id="lf"><h2>Entrar</h2>
-    <label>Mail<input id="em" type="email" autocomplete="username" required></label><label>Contraseña<input id="pw" type="password" autocomplete="current-password" required></label>
-    <button class="btn red">Entrar</button></form></div></main>`;
+  view = "login";
+  app.innerHTML = `${top()}<main class="pn"><div class="wrap" style="max-width:460px"><form class="card form" id="lf"><h2>${t("Entrar", "Log in")}</h2>
+    <label>${t("Mail", "Email")}<input id="em" type="email" autocomplete="username" required></label><label>${t("Contraseña", "Password")}<input id="pw" type="password" autocomplete="current-password" required></label>
+    <button class="btn red">${t("Entrar", "Log in")}</button></form></div></main>`;
 }
 async function list() {
-  try { orders = await SUPA.admin.list(); } catch (e) { if (e.status === 401) return login(); toast("No se pudieron leer los pedidos"); orders = []; }
+  view = "list";
+  try { orders = await SUPA.admin.list(); } catch (e) { if (e.status === 401) return login(); toast(t("No se pudieron leer los pedidos", "Couldn’t load the orders")); orders = []; }
   const rank = { sent: 0, draft: 1, active: 2 };
   orders.sort((a, b) => rank[a.status] - rank[b.status] || String(b.sent_at || b.created_at).localeCompare(String(a.sent_at || a.created_at)));
   const n = orders.filter((o) => o.status === "sent").length;
   reach();
-  app.innerHTML = `${top}<main class="pn"><div class="wrap"><p class="kicker">Pedidos de páginas</p><h1>${n ? `<i>${n}</i> para activar` : "Todo al día ✨"}</h1>
-    <p class="lead">Prometimos activarlas en 24 horas desde que el anfitrión las envía.</p>
+  app.innerHTML = `${top()}<main class="pn"><div class="wrap"><p class="kicker">${t("Pedidos de páginas", "Page orders")}</p><h1>${n ? `<i>${n}</i> ${t("para activar", "to activate")}` : t("Todo al día ✨", "All caught up ✨")}</h1>
+    <p class="lead">${t("Prometimos activarlas en 24 horas desde que el anfitrión las envía.", "We promise to activate each page within 24 hours of the host sending it.")}</p>
     <div id="alcance"></div>
     <div class="orders">${orders.map((o) => { const late = o.status === "sent" && Date.now() - new Date(o.sent_at) > 24 * 3600e3;
       return `<button class="order" data-open="${esc(o.code)}"><span class="t"><b>${esc(o.host.title || "Navidad")}</b><span class="small">${esc(o.host.first)} ${esc(o.host.last)} · ${esc(o.host.date)} ${esc(o.host.time)} · ${esc(o.host.venue)}</span></span>
-        <span class="st ${o.status}">${STATUS[o.status]}</span><span class="small">${o.status === "sent" ? (late ? "⚠️ " : "") + "enviado " + ago(o.sent_at) : o.status === "active" ? "activada " + ago(o.activated_at) : ""}</span></button>`; }).join("") || `<p class="small">Todavía no hay pedidos.</p>`}</div>
-    <p class="small" style="margin-top:22px">Link para mandarle a un anfitrión nuevo: <b>${esc(base)}anfitrion.html</b></p></div></main>`;
+        <span class="st ${o.status}">${STATUS()[o.status]}</span><span class="small">${o.status === "sent" ? (late ? "⚠️ " : "") + t("enviado ", "sent ") + ago(o.sent_at) : o.status === "active" ? t("activada ", "activated ") + ago(o.activated_at) : ""}</span></button>`; }).join("") || `<p class="small">${t("Todavía no hay pedidos.", "No orders yet.")}</p>`}</div>
+    <p class="small" style="margin-top:22px">${t("Link para mandarle a un anfitrión nuevo:", "Link to send to a new host:")} <b>${esc(base)}anfitrion.html</b></p></div></main>`;
 }
 /* alcance: visitas anónimas (una por día, página y navegador) y cuántos llegaron al formulario */
-const PAGES = { inicio: "Inicio (itsmyday.app)", navidad: "Demo de Navidad", anfitrion: "Panel del anfitrión", "mi-regalo": "Elegir regalos", fiesta: "Fiestas de Navidad", babyshower: "Demo baby shower", birthdayboy: "Demo cumple Theo", birthdaygirl: "Demo cumple Ellie", wedding: "Demo casamiento", birthday: "Cumple de Aldi", "test-party": "Fiesta de prueba" };
+const PAGES = () => t({ inicio: "Inicio (itsmyday.app)", navidad: "Demo de Navidad", anfitrion: "Panel del anfitrión", "mi-regalo": "Elegir regalos", fiesta: "Fiestas de Navidad", babyshower: "Demo baby shower", birthdayboy: "Demo cumple Theo", birthdaygirl: "Demo cumple Ellie", wedding: "Demo casamiento", birthday: "Cumple de Aldi", "test-party": "Fiesta de prueba" },
+  { inicio: "Home (itsmyday.app)", navidad: "Christmas demo", anfitrion: "Host panel", "mi-regalo": "Pick gifts", fiesta: "Christmas parties", babyshower: "Baby shower demo", birthdayboy: "Theo birthday demo", birthdaygirl: "Ellie birthday demo", wedding: "Wedding demo", birthday: "Aldi’s birthday", "test-party": "Test party" });
 const ZONAS = {
   "America/Argentina/Buenos_Aires": "🇦🇷 Buenos Aires y región", "America/Buenos_Aires": "🇦🇷 Buenos Aires y región",
   "America/Argentina/Cordoba": "🇦🇷 Córdoba (y otras provincias del centro/norte)", "America/Cordoba": "🇦🇷 Córdoba (y otras del centro/norte)",
@@ -48,62 +54,67 @@ const ZONAS = {
   "Europe/Madrid": "🇪🇸 España", "Europe/London": "🇬🇧 Reino Unido", "Europe/Rome": "🇮🇹 Italia", "Europe/Paris": "🇫🇷 Francia", "Europe/Berlin": "🇩🇪 Alemania",
   "Australia/Sydney": "🇦🇺 Australia (Sídney)", "?": "Sin dato (visitas de antes)",
 };
-const zona = (tz) => ZONAS[tz] || tz.replace(/_/g, " ").split("/").slice(-1)[0] + " · " + tz.split("/")[0].replace("America", "América").replace("Europe", "Europa");
+const EN_Z = [["Buenos Aires y región", "Buenos Aires area"], ["Córdoba (y otras provincias del centro/norte)", "Córdoba (and other central/northern provinces)"], ["Córdoba (y otras del centro/norte)", "Córdoba (and other central/northern provinces)"], ["EE. UU.", "USA"], ["Este: NY, Florida…", "East: NY, Florida…"], ["Centro: Texas, Chicago…", "Central: Texas, Chicago…"], ["Montaña: Colorado…", "Mountain: Colorado…"], ["Oeste: California…", "West: California…"], ["Canadá (Este)", "Canada (East)"], ["Canadá (Oeste)", "Canada (West)"], ["España", "Spain"], ["Reino Unido", "UK"], ["Italia", "Italy"], ["Francia", "France"], ["Alemania", "Germany"], ["Brasil", "Brazil"], ["Perú", "Peru"], ["México", "Mexico"], ["Sídney", "Sydney"], ["Sin dato (visitas de antes)", "No data (older visits)"], ["América", "Americas"], ["Europa", "Europe"]];
+const zona = (tz) => { const z = zonaES(tz); return LANG === "en" ? EN_Z.reduce((a, [es, en]) => a.split(es).join(en), z) : z; };
+const zonaES = (tz) => ZONAS[tz] || tz.replace(/_/g, " ").split("/").slice(-1)[0] + " · " + tz.split("/")[0].replace("America", "América").replace("Europe", "Europa");
 function placesHTML(list) {
-  if (!list || !list.length) return '<p class="small">Todavía nada</p>';
+  if (!list || !list.length) return `<p class="small">${t("Todavía nada", "Nothing yet")}</p>`;
   return list.map((x) => `<p><span>${esc(zona(x.tz))}</span><b>${x.n}</b></p>`).join("");
 }
 async function reach() {
   let s; try { s = await SUPA.rpc("visit_stats"); } catch { return; } if (!s || !$("#alcance")) return;
   const o = s.orders || {}, forms = (o.draft || 0) + (o.sent || 0) + (o.active || 0), sent = (o.sent || 0) + (o.active || 0);
   const max = Math.max(1, ...s.days.map((d) => d.n));
-  $("#alcance").innerHTML = `<div class="card alcance"><h3>📈 Alcance</h3>
-    <div class="kpis"><div><b>${s.people}</b><span>personas entraron</span></div><div><b>${s.today}</b><span>hoy</span></div>
-      <div><b>${forms}</b><span>empezaron el formulario</span></div><div><b>${sent}</b><span>lo enviaron · quedan <b>${Math.max(0, 100 - sent)}</b> gratis</span></div></div>
-    ${s.days.length ? `<div class="dias">${s.days.map((d) => `<i style="height:${Math.max(4, d.n / max * 100)}%" title="${esc(d.day)}: ${d.n}"><em>${d.n}</em></i>`).join("")}</div><p class="small">Personas por día (últimos 14 días)</p>` : ""}
-    <div class="two"><div><b class="small">📍 Desde dónde entraron</b>${placesHTML(s.places)}</div></div>
-    <div class="two"><div><b class="small">De dónde vinieron</b>${s.srcs.map((x) => `<p><span>${esc(x.src)}</span><b>${x.n}</b></p>`).join("") || '<p class="small">Todavía nada</p>'}</div>
-      <div><b class="small">Qué páginas abrieron</b>${Object.entries(s.pages).map(([k, n]) => `<p><span>${esc(PAGES[k] || k)}</span><b>${n}</b></p>`).join("") || '<p class="small">Todavía nada</p>'}</div></div>
-    <p class="small">Para saber de qué red vino cada uno, usá links con <b>?src=</b>: itsmyday.app/?src=instagram · itsmyday.app/navidad/?src=tiktok · ?src=whatsapp. Para que no te cuente a vos en este celu/compu: tocá <button class="btn sm" id="notrack">No contarme</button></p></div>`;
+  $("#alcance").innerHTML = `<div class="card alcance"><h3>📈 ${t("Alcance", "Reach")}</h3>
+    <div class="kpis"><div><b>${s.people}</b><span>${t("personas entraron", "people visited")}</span></div><div><b>${s.today}</b><span>${t("hoy", "today")}</span></div>
+      <div><b>${forms}</b><span>${t("empezaron el formulario", "started the form")}</span></div><div><b>${sent}</b><span>${t("lo enviaron · quedan", "sent it ·")} <b>${Math.max(0, 100 - sent)}</b> ${t("gratis", "free spots left")}</span></div></div>
+    ${s.days.length ? `<div class="dias">${s.days.map((d) => `<i style="height:${Math.max(4, d.n / max * 100)}%" title="${esc(d.day)}: ${d.n}"><em>${d.n}</em></i>`).join("")}</div><p class="small">${t("Personas por día (últimos 14 días)", "People per day (last 14 days)")}</p>` : ""}
+    <div class="two"><div><b class="small">📍 ${t("Desde dónde entraron", "Where they visited from")}</b>${placesHTML(s.places)}</div></div>
+    <div class="two"><div><b class="small">${t("De dónde vinieron", "Traffic source")}</b>${s.srcs.map((x) => `<p><span>${esc(x.src)}</span><b>${x.n}</b></p>`).join("") || `<p class="small">${t("Todavía nada", "Nothing yet")}</p>`}</div>
+      <div><b class="small">${t("Qué páginas abrieron", "Pages opened")}</b>${Object.entries(s.pages).map(([k, n]) => `<p><span>${esc(PAGES()[k] || k)}</span><b>${n}</b></p>`).join("") || `<p class="small">${t("Todavía nada", "Nothing yet")}</p>`}</div></div>
+    <p class="small">${t("Para saber de qué red vino cada uno, usá links con", "To see which network each visit came from, use links with")} <b>?src=</b>: itsmyday.app/?src=instagram · itsmyday.app/navidad/?src=tiktok · ?src=whatsapp. ${t("Para que no te cuente a vos en este celu/compu, tocá", "So your own visits on this device aren’t counted, tap")} <button class="btn sm" id="notrack">${t("No contarme", "Don’t count me")}</button></p></div>`;
 }
 async function open(code) {
+  view = code;
   cur = orders.find((o) => o.code === code); people = await SUPA.admin.people(code);
   const h = cur.host, page = `${base}?e=${cur.code}${q}`, names = Object.fromEntries(people.map((p) => [p.id, p.name]));
   const mail = `mailto:${encodeURIComponent(h.email)}?subject=${encodeURIComponent(`¡Tu página "${h.title}" está lista! 🎄`)}&body=${encodeURIComponent(`¡Hola ${h.first}!\n\nTu página ya está activa:\n${page}\n\nYa sorteamos el amigo invisible. Cada participante entra a su mismo link personal (el que usó para elegir sus regalos) y descubre a quién le regala.\nCompartí la página con los invitados para que elijan qué llevan a la canasta y confirmen si van.\n\n¡Felices fiestas!\nIT'S MY DAY`)}`;
   const wa = `https://wa.me/${digits(h.phone)}?text=${encodeURIComponent(`¡Hola ${h.first}! Tu página "${h.title}" ya está lista 🎄\n${page}\nCada uno descubre su amigo invisible desde su link personal.`)}`;
-  app.innerHTML = `${top}<main class="pn"><div class="wrap"><button class="btn sm" id="back">← Pedidos</button>
-    <p class="kicker" style="margin-top:22px"><span class="st ${cur.status}">${STATUS[cur.status]}</span> ${cur.sent_at ? "· enviado " + ago(cur.sent_at) : ""}</p><h1>${esc(h.title)}</h1>
+  app.innerHTML = `${top()}<main class="pn"><div class="wrap"><button class="btn sm" id="back">← ${t("Pedidos", "Orders")}</button>
+    <p class="kicker" style="margin-top:22px"><span class="st ${cur.status}">${STATUS()[cur.status]}</span> ${cur.sent_at ? t("· enviado ", "· sent ") + ago(cur.sent_at) : ""}</p><h1>${esc(h.title)}</h1>
     <div class="summary">
-      <div><b>Anfitrión</b>${esc(h.first)} ${esc(h.last)} · <a href="https://wa.me/${digits(h.phone)}" target="_blank" rel="noopener">${esc(h.phone)}</a> · <a href="mailto:${esc(h.email)}">${esc(h.email)}</a></div>
-      <div><b>La fiesta</b>${esc(h.date)} · ${esc(h.time)} h · ${esc(h.venue)}${h.address ? " · " + esc(h.address) : ""}${h.maps ? ` · <a href="${esc(h.maps)}" target="_blank" rel="noopener">Google Maps ↗</a>` : ""}${h.budget ? `<br>Presupuesto: ${esc(h.budget)}` : ""}${h.avoid ? `<br>No se tocan: ${esc(h.avoid).replace(/\n/g, " · ")}` : ""}</div>
-      <div><b>Canasta (${cur.items.length})</b>${cur.items.map((i) => esc(i.label) + (i.n > 1 ? ` ×${i.n}` : "")).join(" · ")}</div>
+      <div><b>${t("Anfitrión", "Host")}</b>${esc(h.first)} ${esc(h.last)} · <a href="https://wa.me/${digits(h.phone)}" target="_blank" rel="noopener">${esc(h.phone)}</a> · <a href="mailto:${esc(h.email)}">${esc(h.email)}</a></div>
+      <div><b>${t("La fiesta", "The party")}</b>${esc(h.date)} · ${esc(h.time)} h · ${esc(h.venue)}${h.address ? " · " + esc(h.address) : ""}${h.maps ? ` · <a href="${esc(h.maps)}" target="_blank" rel="noopener">Google Maps ↗</a>` : ""}${h.budget ? `<br>${t("Presupuesto", "Budget")}: ${esc(h.budget)}` : ""}${h.avoid ? `<br>${t("No se tocan", "Can’t draw each other")}: ${esc(h.avoid).replace(/\n/g, " · ")}` : ""}</div>
+      <div><b>${t("Canasta", "Potluck")} (${cur.items.length})</b>${cur.items.map((i) => esc(i.label) + (i.n > 1 ? ` ×${i.n}` : "")).join(" · ")}</div>
     </div>
-    <h2 style="margin-top:36px;font-size:1.8rem">Regalos <span class="small">· cambiá los links por los de afiliado antes de activar</span></h2>
-    ${people.map((p) => `<div class="pcard" data-p="${esc(p.id)}"><b>${esc(p.name)}</b> <span class="small">${p.phone ? esc(p.phone) + " · " : ""}${p.wishes.length} regalos${p.santa ? ` · le regala a ${esc(names[p.santa])}${p.chosen != null ? ` (eligió el ${p.chosen + 1})` : ""}` : ""}</span>
-      <div class="wl">${p.wishes.map((w, i) => `<div class="row"><input class="wl-l" value="${esc(w.label)}" aria-label="Regalo"><input class="wl-k" value="${esc(w.link)}" placeholder="Link de afiliado" aria-label="Link"><input class="wl-p" value="${esc(w.price ?? "")}" style="max-width:110px" aria-label="Precio"><a class="btn sm" target="_blank" rel="noopener" href="${esc(w.link || "https://listado.mercadolibre.com.ar/" + encodeURIComponent(w.label))}">↗</a></div>`).join("")}</div>
-      ${p.wishes.length ? `<button class="btn sm" data-save="${esc(p.id)}" style="margin-top:8px">Guardar links</button>` : ""}</div>`).join("")}
+    <h2 style="margin-top:36px;font-size:1.8rem">${t("Regalos", "Gifts")} <span class="small">· ${t("cambiá los links por los de afiliado antes de activar", "swap the links for affiliate links before activating")}</span></h2>
+    ${people.map((p) => `<div class="pcard" data-p="${esc(p.id)}"><b>${esc(p.name)}</b> <span class="small">${p.phone ? esc(p.phone) + " · " : ""}${p.wishes.length} ${t("regalos", "gifts")}${p.santa ? ` · ${t("le regala a", "gives to")} ${esc(names[p.santa])}${p.chosen != null ? ` (${t("eligió el", "picked #")}${t(" ", "")}${p.chosen + 1})` : ""}` : ""}</span>
+      <div class="wl">${p.wishes.map((w, i) => `<div class="row"><input class="wl-l" value="${esc(w.label)}" aria-label="${t("Regalo", "Gift")}"><input class="wl-k" value="${esc(w.link)}" placeholder="${t("Link de afiliado", "Affiliate link")}" aria-label="Link"><input class="wl-p" value="${esc(w.price ?? "")}" style="max-width:110px" aria-label="${t("Precio", "Price")}"><a class="btn sm" target="_blank" rel="noopener" href="${esc(w.link || "https://listado.mercadolibre.com.ar/" + encodeURIComponent(w.label))}">↗</a></div>`).join("")}</div>
+      ${p.wishes.length ? `<button class="btn sm" data-save="${esc(p.id)}" style="margin-top:8px">${t("Guardar links", "Save links")}</button>` : ""}</div>`).join("")}
     <div class="card" style="margin-top:30px">${cur.status === "active"
-      ? `<h2>Activa ✨</h2><p class="lead">Página: <a href="${esc(page)}" target="_blank" rel="noopener">${esc(page)}</a></p><div class="cta" style="margin-top:18px"><a class="btn red" href="${esc(mail)}">✉️ Mail al anfitrión</a><a class="btn wa" target="_blank" rel="noopener" href="${esc(wa)}">WhatsApp</a></div>`
-      : `<h2>Activar</h2><p class="lead">Sortea el amigo invisible y publica la página. Después ya no se pueden cambiar los regalos.${people.some((p) => !p.wishes.length) ? ` <b>Ojo:</b> ${people.filter((p) => !p.wishes.length).map((p) => esc(p.name)).join(", ")} todavía no eligió.` : ""}</p>
-        <button class="btn red" id="act" style="margin-top:18px">🎩 Activar y sortear</button>`}</div>
+      ? `<h2>${t("Activa ✨", "Active ✨")}</h2><p class="lead">${t("Página", "Page")}: <a href="${esc(page)}" target="_blank" rel="noopener">${esc(page)}</a></p><div class="cta" style="margin-top:18px"><a class="btn red" href="${esc(mail)}">✉️ ${t("Mail al anfitrión", "Email the host")}</a><a class="btn wa" target="_blank" rel="noopener" href="${esc(wa)}">WhatsApp</a></div>`
+      : `<h2>${t("Activar", "Activate")}</h2><p class="lead">${t("Sortea el amigo invisible y publica la página. Después ya no se pueden cambiar los regalos.", "Runs the Secret Santa draw and publishes the page. Gifts can’t be changed after that.")}${people.some((p) => !p.wishes.length) ? ` <b>${t("Ojo:", "Heads up:")}</b> ${people.filter((p) => !p.wishes.length).map((p) => esc(p.name)).join(", ")} ${t("todavía no eligió.", "hasn’t picked yet.")}` : ""}</p>
+        <button class="btn red" id="act" style="margin-top:18px">🎩 ${t("Activar y sortear", "Activate and draw")}</button>`}</div>
   </div></main>`;
 }
 
-app.addEventListener("submit", async (e) => { e.preventDefault(); if (e.target.id === "lf") { try { await SUPA.admin.login($("#em").value.trim(), $("#pw").value); list(); } catch { toast("Mail o contraseña incorrectos"); } } });
+app.addEventListener("submit", async (e) => { e.preventDefault(); if (e.target.id === "lf") { try { await SUPA.admin.login($("#em").value.trim(), $("#pw").value); list(); } catch { toast(t("Mail o contraseña incorrectos", "Wrong email or password")); } } });
 app.addEventListener("click", async (e) => {
   const b = e.target.closest("button,a"); if (!b) return;
-  if (b.dataset.open) open(b.dataset.open);
+  if (b.dataset.lang) { LANG = b.dataset.lang; try { localStorage.setItem("imd_admin_lang", LANG); } catch {} document.documentElement.lang = LANG; view === "login" ? login() : view === "list" ? list() : open(view); }
+  else if (b.dataset.open) open(b.dataset.open);
   else if (b.id === "back") list();
   else if (b.id === "out") { SUPA.admin.out(); login(); }
-  else if (b.id === "notrack") { try { localStorage.setItem("imd_no_track", "1"); } catch {} b.textContent = "Listo ✓"; b.disabled = true; }
+  else if (b.id === "notrack") { try { localStorage.setItem("imd_no_track", "1"); } catch {} b.textContent = t("Listo ✓", "Done ✓"); b.disabled = true; }
   else if (b.dataset.save) { const c = b.closest(".pcard"), ws = $$(".wl .row", c).map((r) => ({ label: $(".wl-l", r).value.trim(), link: $(".wl-k", r).value.trim(), price: +$(".wl-p", r).value.replace(/\D/g, "") || null }));
-    if (ws.some((w) => w.link && !/^https:\/\/\S+$/i.test(w.link))) return toast("Los links tienen que empezar con https://");
-    try { await SUPA.admin.setWishes(cur.code, b.dataset.save, ws); toast("Guardado ✨"); } catch { toast("No se pudo guardar"); } }
+    if (ws.some((w) => w.link && !/^https:\/\/\S+$/i.test(w.link))) return toast(t("Los links tienen que empezar con https://", "Links must start with https://"));
+    try { await SUPA.admin.setWishes(cur.code, b.dataset.save, ws); toast(t("Guardado ✨", "Saved ✨")); } catch { toast(t("No se pudo guardar", "Couldn’t save")); } }
   else if (b.id === "act") {
-    if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "¿Seguro? Tocá de nuevo para sortear"; return; }
-    b.disabled = true; try { await SUPA.rpc("order_activate", { p_code: cur.code }); toast("¡Activada! Avisale al anfitrión 🎉"); orders = await SUPA.admin.list(); open(cur.code); }
-    catch (err) { b.disabled = false; toast(/cannot_draw/.test(err.message) ? "Con esas parejas no se puede sortear" : /need_3/.test(err.message) ? "Hacen falta al menos 3 participantes" : "No se pudo activar: " + err.message); }
+    if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = t("¿Seguro? Tocá de nuevo para sortear", "Sure? Tap again to run the draw"); return; }
+    b.disabled = true; try { await SUPA.rpc("order_activate", { p_code: cur.code }); toast(t("¡Activada! Avisale al anfitrión 🎉", "Activated! Let the host know 🎉")); orders = await SUPA.admin.list(); open(cur.code); }
+    catch (err) { b.disabled = false; toast(/cannot_draw/.test(err.message) ? t("Con esas parejas no se puede sortear", "The draw isn’t possible with those pairs") : /need_3/.test(err.message) ? t("Hacen falta al menos 3 participantes", "At least 3 participants are needed") : t("No se pudo activar: ", "Couldn’t activate: ") + err.message); }
   }
 });
+document.documentElement.lang = LANG;
 SUPA.admin.in() ? list() : login();
 })();

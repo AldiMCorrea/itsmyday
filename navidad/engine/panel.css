@@ -103,3 +103,4 @@ label .sugs{margin-top:6px}
 .dias em{position:absolute;top:-18px;left:0;right:0;text-align:center;font:500 .75rem Outfit;font-style:normal;color:var(--soft)}
 .alcance .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media (max-width:600px){.alcance .two{grid-template-columns:1fr}}
 .alcance .two p{display:flex;justify-content:space-between;margin:6px 0;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.top .langs{display:inline-flex;gap:4px;margin-left:auto}.top .langs .btn{padding:6px 10px;min-width:0;opacity:.6}.top .langs .btn.on{opacity:1;font-weight:700}

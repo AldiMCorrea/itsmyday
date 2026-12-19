@@ -17,6 +17,9 @@ const MK = "imd_prueba_db", load = () => { try { return JSON.parse(localStorage.
 const save = (d) => localStorage.setItem(MK, JSON.stringify(d)), uuid = () => crypto.randomUUID(), err = (m) => { throw new Error(m); };
 const hostView = (o) => ({ code: o.code, status: o.status, host: o.host, items: o.items, people: o.people.map((p) => ({ id: p.id, name: p.name, phone: p.phone, invite: p.invite, count: p.wishes.length })) });
 const fake = {
+  track_visit() { return null; },
+  visit_stats() { const o = Object.values(load().orders); const c = (st) => o.filter((x) => x.status === st).length;
+    return { total: 0, people: 0, today: 0, pages: {}, srcs: [], days: [], orders: { draft: c("draft"), sent: c("sent"), active: c("active") } }; },
   order_create({ p_host }) { const d = load(), code = uuid().replace(/-/g, "").slice(0, 8), o = { code, key: uuid(), host: p_host, items: [], status: "draft", people: [], entries: [] }; d.orders[code] = o; save(d); return { code, key: o.key }; },
   order_host({ p_code, p_key }) { const o = load().orders[p_code]; return o && o.key === p_key ? hostView(o) : null; },
   order_save({ p_code, p_key, p_host, p_items, p_people }) { const d = load(), o = d.orders[p_code]; if (!o || o.key !== p_key) err("not_found"); if (o.status === "active") err("already_active");
@@ -52,7 +55,7 @@ const fakeAdmin = {
 
 window.SUPA = {
   test: TEST,
-  async rpc(fn, body = {}) { if (TEST) { await new Promise((r) => setTimeout(r, 120)); return structuredClone(fake[fn](body) ?? null); } return call("/rest/v1/rpc/" + fn, { method: "POST", body, auth: fn === "order_activate" }); },
+  async rpc(fn, body = {}) { if (TEST) { await new Promise((r) => setTimeout(r, 120)); return structuredClone(fake[fn](body) ?? null); } return call("/rest/v1/rpc/" + fn, { method: "POST", body, auth: fn === "order_activate" || fn === "visit_stats" }); },
   admin: {
     in: () => TEST || !!token,
     async login(email, password) { if (TEST) return; const r = await call("/auth/v1/token?grant_type=password", { method: "POST", body: { email, password } }); token = r.access_token; try { sessionStorage.setItem("imd_admin", token); } catch {} },

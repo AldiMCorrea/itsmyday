@@ -21,12 +21,28 @@ async function list() {
   const rank = { sent: 0, draft: 1, active: 2 };
   orders.sort((a, b) => rank[a.status] - rank[b.status] || String(b.sent_at || b.created_at).localeCompare(String(a.sent_at || a.created_at)));
   const n = orders.filter((o) => o.status === "sent").length;
+  reach();
   app.innerHTML = `${top}<main class="pn"><div class="wrap"><p class="kicker">Pedidos de páginas</p><h1>${n ? `<i>${n}</i> para activar` : "Todo al día ✨"}</h1>
     <p class="lead">Prometimos activarlas en 2 horas desde que el anfitrión las envía.</p>
+    <div id="alcance"></div>
     <div class="orders">${orders.map((o) => { const late = o.status === "sent" && Date.now() - new Date(o.sent_at) > 2 * 3600e3;
       return `<button class="order" data-open="${esc(o.code)}"><span class="t"><b>${esc(o.host.title || "Navidad")}</b><span class="small">${esc(o.host.first)} ${esc(o.host.last)} · ${esc(o.host.date)} ${esc(o.host.time)} · ${esc(o.host.venue)}</span></span>
         <span class="st ${o.status}">${STATUS[o.status]}</span><span class="small">${o.status === "sent" ? (late ? "⚠️ " : "") + "enviado " + ago(o.sent_at) : o.status === "active" ? "activada " + ago(o.activated_at) : ""}</span></button>`; }).join("") || `<p class="small">Todavía no hay pedidos.</p>`}</div>
     <p class="small" style="margin-top:22px">Link para mandarle a un anfitrión nuevo: <b>${esc(base)}anfitrion.html</b></p></div></main>`;
+}
+/* alcance: visitas anónimas (una por día, página y navegador) y cuántos llegaron al formulario */
+const PAGES = { navidad: "Página de Navidad", anfitrion: "Panel del anfitrión", "mi-regalo": "Elegir regalos", fiesta: "Fiestas activas" };
+async function reach() {
+  let s; try { s = await SUPA.rpc("visit_stats"); } catch { return; } if (!s || !$("#alcance")) return;
+  const o = s.orders || {}, forms = (o.draft || 0) + (o.sent || 0) + (o.active || 0), sent = (o.sent || 0) + (o.active || 0);
+  const max = Math.max(1, ...s.days.map((d) => d.n));
+  $("#alcance").innerHTML = `<div class="card alcance"><h3>📈 Alcance</h3>
+    <div class="kpis"><div><b>${s.people}</b><span>personas entraron</span></div><div><b>${s.today}</b><span>hoy</span></div>
+      <div><b>${forms}</b><span>empezaron el formulario</span></div><div><b>${sent}</b><span>lo enviaron · quedan <b>${Math.max(0, 100 - sent)}</b> gratis</span></div></div>
+    ${s.days.length ? `<div class="dias">${s.days.map((d) => `<i style="height:${Math.max(4, d.n / max * 100)}%" title="${esc(d.day)}: ${d.n}"><em>${d.n}</em></i>`).join("")}</div><p class="small">Personas por día (últimos 14 días)</p>` : ""}
+    <div class="two"><div><b class="small">De dónde vinieron</b>${s.srcs.map((x) => `<p><span>${esc(x.src)}</span><b>${x.n}</b></p>`).join("") || '<p class="small">Todavía nada</p>'}</div>
+      <div><b class="small">Qué páginas abrieron</b>${Object.entries(s.pages).map(([k, n]) => `<p><span>${esc(PAGES[k] || k)}</span><b>${n}</b></p>`).join("") || '<p class="small">Todavía nada</p>'}</div></div>
+    <p class="small">Para saber de qué red vino cada uno, usá links con <b>?src=</b>: ${esc(base)}?src=instagram · ?src=tiktok · ?src=whatsapp</p></div>`;
 }
 async function open(code) {
   cur = orders.find((o) => o.code === code); people = await SUPA.admin.people(code);

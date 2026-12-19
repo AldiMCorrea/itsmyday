@@ -246,16 +246,16 @@ footer b{letter-spacing:.16em;font-weight:600;color:var(--fg)}
 /* carta a Papá Noel (misma carta y sobre que el baby shower) */
 :root{--ev:#e9b9a6}body.night{--ev:#c98f86}
 #carta{position:relative;overflow:hidden;padding-bottom:300px!important}
-.paper{border-radius:28px;background:#fffdf8;color:#3a1f24;padding:clamp(22px,4vw,48px);display:grid;gap:22px;box-shadow:0 1px 2px rgb(var(--dark)/.12),0 24px 60px rgb(var(--dark)/.18);transition:box-shadow .5s}
-.paper label{color:#3a1f24}
-.paper ::placeholder{color:#3a1f24;opacity:.7;font:500 1.45rem/36px Caveat,cursive}
-.paper textarea{border:0;border-radius:0;padding:0;background:repeating-linear-gradient(transparent 0 35px,#e7d9cc 35px 36px) local;line-height:36px;resize:vertical;min-height:252px;font:500 1.45rem/36px Caveat,cursive;color:#3a1f24}
-.paper input{border:0!important;border-bottom:1px solid #d8c6b6!important;border-radius:0!important;background:none!important;padding:8px 0!important;max-width:320px;font:600 1.6rem Caveat,cursive;color:#3a1f24}
-.paper:focus-within{box-shadow:0 2px 4px rgb(var(--dark)/.1),0 34px 80px rgb(var(--dark)/.25)}
+.hoja{border-radius:28px;background:#fffdf8;color:#3a1f24;padding:clamp(22px,4vw,48px);display:grid;gap:22px;box-shadow:0 1px 2px rgb(var(--dark)/.12),0 24px 60px rgb(var(--dark)/.18);transition:box-shadow .5s}
+.hoja label{color:#3a1f24}
+.hoja ::placeholder{color:#3a1f24;opacity:.7;font:500 1.45rem/36px Caveat,cursive}
+.hoja textarea{border:0;border-radius:0;padding:0;background:repeating-linear-gradient(transparent 0 35px,#e7d9cc 35px 36px) local;line-height:36px;resize:vertical;min-height:252px;font:500 1.45rem/36px Caveat,cursive;color:#3a1f24}
+.hoja input{border:0!important;border-bottom:1px solid #d8c6b6!important;border-radius:0!important;background:none!important;padding:8px 0!important;max-width:320px;font:600 1.6rem Caveat,cursive;color:#3a1f24}
+.hoja:focus-within{box-shadow:0 2px 4px rgb(var(--dark)/.1),0 34px 80px rgb(var(--dark)/.25)}
 .desk{position:relative;padding-bottom:56px;margin-bottom:-34px;clip-path:inset(-80px -80px 0)}
 .pocket{position:absolute;inset:auto -14px 0;height:46%;background:var(--ev);clip-path:polygon(0 0,50% 46%,100% 0,100% 100%,0 100%);border-radius:0 0 18px 18px}
-#carta .paper{transform:translateY(58%) scale(.9) rotate(-1.5deg)}
-#carta.go .paper{animation:rise 1.5s .25s cubic-bezier(.25,1,.35,1) forwards}@keyframes rise{to{transform:none}}
+#carta .hoja{transform:translateY(58%) scale(.9) rotate(-1.5deg)}
+#carta.go .hoja{animation:rise 1.5s .25s cubic-bezier(.25,1,.35,1) forwards}@keyframes rise{to{transform:none}}
 #carta.go .pocket{animation:drop .9s 1s cubic-bezier(.5,0,.8,.4) forwards}@keyframes drop{to{transform:translateY(125%);opacity:0;visibility:hidden}}
 #cartaF>.btn{margin-top:4px;position:relative;z-index:2}
 .env{position:relative;padding-top:130px}
@@ -290,7 +290,7 @@ footer b{letter-spacing:.16em;font-weight:600;color:var(--fg)}
 .santa .bubble::after{content:"";position:absolute;left:18px;bottom:-8px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}
 @keyframes jojo{0%,14%{opacity:0;transform:scale(.6)}16%,24%{opacity:1;transform:none}26%,62%{opacity:0}64%,72%{opacity:1;transform:scaleX(-1)}74%,100%{opacity:0}}
 @media (max-width:640px){.santa{width:140px}#carta{padding-bottom:240px!important}.camino{height:200px}}
-@media (prefers-reduced-motion:reduce){#carta .paper{transform:none!important}.pocket,.puffs{display:none}.santa{left:40%}}
+@media (prefers-reduced-motion:reduce){#carta .hoja{transform:none!important}.pocket,.puffs{display:none}.santa{left:40%}}
 /* sin dirección y con link corto de Google Maps: tarjeta con pin */
 .mapa .pin{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;text-decoration:none;text-align:center;padding:20px;
   background:repeating-linear-gradient(35deg,transparent 0 46px,rgb(var(--dark)/.07) 46px 52px),repeating-linear-gradient(-55deg,transparent 0 70px,rgb(var(--dark)/.06) 70px 76px),linear-gradient(135deg,var(--h2),var(--h3))}

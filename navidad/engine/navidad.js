@@ -264,7 +264,7 @@ function render() {
   </div></section>
   <section id="carta"><div class="split">
     <div class="reveal"><h2>${U.letterT}</h2><p class="lead">${U.letterP}</p></div>
-    <div><form id="cartaF"><div class="desk"><div class="paper"><label>${U.letterL}<textarea name="msg" required rows="7" maxlength="3000"></textarea></label>
+    <div><form id="cartaF"><div class="desk"><div class="hoja"><label>${U.letterL}<textarea name="msg" required rows="7" maxlength="3000"></textarea></label>
       <label>${U.signL}<input name="name" required maxlength="60" autocomplete="name"></label></div><div class="pocket" aria-hidden="true"></div></div><button class="btn red">${U.sendL}</button></form>
       <div class="env" id="env" hidden><div class="puffs" aria-hidden="true">${"<i></i>".repeat(9)}</div><div class="envelope"><div class="sheet"></div><div class="front"></div><div class="flap"></div><span class="seal" aria-hidden="true">❄</span><p>${U.sentL}</p></div><button class="btn sm" data-more>${U.moreL}</button></div></div>
   </div>
@@ -276,7 +276,7 @@ function render() {
   tick(); drawGifts(); drawDishes(); drawTable(); drawAI(); observe();
   start3D("pile", async () => { const all = (await Promise.all(X.members.map(wishesOf))).flat(), w = all[Math.floor(Math.random() * all.length)]; if (w) toast(U.giftToast(wname(w))); });
 }
-function observe() { const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("go"); io.unobserve(e.target); } }), { threshold: .15 }); $$(".reveal").forEach((el) => io.observe(el)); }
+function observe() { const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("go"); io.unobserve(e.target); } }), { threshold: .15 }); $$(".reveal, #carta").forEach((el) => io.observe(el)); }
 
 /* cuenta regresiva */
 function tick() {

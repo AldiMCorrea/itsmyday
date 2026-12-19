@@ -84,3 +84,22 @@
 label .sugs{margin-top:6px}
 .promo{display:inline-block;margin:0 auto 14px;padding:9px 18px;border-radius:999px;background:linear-gradient(135deg,#f6d27a,#e9a94b);color:#3a1f24;font-weight:600;box-shadow:0 10px 24px -12px rgb(160 100 20/.7)}
 .grupo{margin-top:22px;padding:20px 22px;border-radius:22px;background:color-mix(in srgb,#25d366 12%,transparent);border:1px solid color-mix(in srgb,#25d366 35%,transparent);display:grid;gap:14px}.grupo>div:first-child{display:grid;gap:4px}.grupo .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+/* modo oscuro (Nochebuena) del panel */
+.night .steps-bar button{background:rgb(255 255 255/.06);color:var(--soft)}
+.night .steps-bar button[aria-current=step]{background:var(--accent);border-color:var(--accent);color:#1a1020}
+.night .steps-bar button.ok{color:var(--green)}
+.night .person .av,.night .inv .av{color:#1a1020}
+.night .grupo{background:rgb(37 211 102/.1)}
+.night .promo{color:#3a1f24}
+.night .hint,.night .small{color:var(--soft)}
+.night input,.night textarea,.night select{color-scheme:dark}
+/* alcance (admin) */
+.alcance{margin:22px 0;display:grid;gap:16px}.alcance h3{font:500 1.4rem var(--title);margin:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.kpis div{padding:14px 16px;border-radius:18px;background:rgb(var(--dark)/.04);display:grid;gap:2px}.night .kpis div{background:rgb(255 255 255/.05)}
+.kpis div>b{font:500 2rem var(--title);color:var(--accent)}.kpis span{font-size:.86rem;color:var(--soft)}
+.dias{display:flex;align-items:flex-end;gap:6px;height:110px;padding-top:18px}
+.dias i{flex:1;background:linear-gradient(var(--accent),color-mix(in srgb,var(--accent) 50%,transparent));border-radius:8px 8px 3px 3px;position:relative;min-width:8px}
+.dias em{position:absolute;top:-18px;left:0;right:0;text-align:center;font:500 .75rem Outfit;font-style:normal;color:var(--soft)}
+.alcance .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media (max-width:600px){.alcance .two{grid-template-columns:1fr}}
+.alcance .two p{display:flex;justify-content:space-between;margin:6px 0;padding-bottom:6px;border-bottom:1px solid var(--line)}

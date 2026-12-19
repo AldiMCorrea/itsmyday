@@ -49,6 +49,7 @@ function render() {
   app.innerHTML = `<header class="top"><span class="mark">IT’S MY DAY</span><span class="small">${SUPA.test ? "🧪 Modo prueba" : "Panel del anfitrión"}</span></header>
   <main class="pn"><div class="wrap">
     <p class="kicker">🎄 ${esc(st.host.title || "Navidad en familia")}</p>
+    <p class="promo">🎁 Gratis para las primeras 100 familias que manden el formulario</p>
     <h1>Armá tu <i>Navidad</i></h1>
     <p class="lead">Completá estos pasos y nosotros armamos la página. Cuando nos llega todo, la activamos en <b>2 horas</b> y te avisamos por mail.</p>
     ${sent ? "" : `<nav class="steps-bar" aria-label="Pasos">${STEPS.map((s, i) => `<button data-step="${i}" ${i === step ? 'aria-current="step"' : ""} class="${i < step ? "ok" : ""}" ${i > maxStep() ? "disabled" : ""}>${i < step ? "✓ " : `${i + 1}. `}${s}</button>`).join("")}</nav>`}

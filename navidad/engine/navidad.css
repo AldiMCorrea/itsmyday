@@ -297,3 +297,4 @@ footer b{letter-spacing:.16em;font-weight:600;color:var(--fg)}
 .mapa .pin span{font-size:3.4rem;animation:bob 2.2s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-10px)}}
 .mapa .pin b{font:500 1.6rem var(--title)}.mapa .pin small{font-weight:500;color:var(--accent)}
 .armala{text-align:center;background:radial-gradient(40vw 26vw at 50% 100%,var(--h1),transparent 70%),var(--mist)}
+.promo{display:inline-block;margin:0 auto 14px;padding:9px 18px;border-radius:999px;background:linear-gradient(135deg,#f6d27a,#e9a94b);color:#3a1f24;font-weight:600;box-shadow:0 10px 24px -12px rgb(160 100 20/.7)}

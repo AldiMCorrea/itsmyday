@@ -23,9 +23,9 @@ async function list() {
   const n = orders.filter((o) => o.status === "sent").length;
   reach();
   app.innerHTML = `${top}<main class="pn"><div class="wrap"><p class="kicker">Pedidos de páginas</p><h1>${n ? `<i>${n}</i> para activar` : "Todo al día ✨"}</h1>
-    <p class="lead">Prometimos activarlas en 2 horas desde que el anfitrión las envía.</p>
+    <p class="lead">Prometimos activarlas en 24 horas desde que el anfitrión las envía.</p>
     <div id="alcance"></div>
-    <div class="orders">${orders.map((o) => { const late = o.status === "sent" && Date.now() - new Date(o.sent_at) > 2 * 3600e3;
+    <div class="orders">${orders.map((o) => { const late = o.status === "sent" && Date.now() - new Date(o.sent_at) > 24 * 3600e3;
       return `<button class="order" data-open="${esc(o.code)}"><span class="t"><b>${esc(o.host.title || "Navidad")}</b><span class="small">${esc(o.host.first)} ${esc(o.host.last)} · ${esc(o.host.date)} ${esc(o.host.time)} · ${esc(o.host.venue)}</span></span>
         <span class="st ${o.status}">${STATUS[o.status]}</span><span class="small">${o.status === "sent" ? (late ? "⚠️ " : "") + "enviado " + ago(o.sent_at) : o.status === "active" ? "activada " + ago(o.activated_at) : ""}</span></button>`; }).join("") || `<p class="small">Todavía no hay pedidos.</p>`}</div>
     <p class="small" style="margin-top:22px">Link para mandarle a un anfitrión nuevo: <b>${esc(base)}anfitrion.html</b></p></div></main>`;

@@ -51,7 +51,7 @@ function render() {
     <p class="kicker">🎄 ${esc(st.host.title || "Navidad en familia")}</p>
     <p class="promo">🎁 Gratis para las primeras 100 familias que manden el formulario</p>
     <h1>Armá tu <i>Navidad</i></h1>
-    <p class="lead">Completá estos pasos y nosotros armamos la página. Cuando nos llega todo, la activamos en <b>2 horas</b> y te avisamos por mail.</p>
+    <p class="lead">Completá estos pasos y nosotros armamos la página. Cuando nos llega todo, la activamos en <b>24 horas</b> y te avisamos por mail.</p>
     ${sent ? "" : `<nav class="steps-bar" aria-label="Pasos">${STEPS.map((s, i) => `<button data-step="${i}" ${i === step ? 'aria-current="step"' : ""} class="${i < step ? "ok" : ""}" ${i > maxStep() ? "disabled" : ""}>${i < step ? "✓ " : `${i + 1}. `}${s}</button>`).join("")}</nav>`}
     <div id="body"></div>
   </div></main>`;
@@ -150,7 +150,7 @@ async function save3() {
 /* 4. revisar y enviar */
 function s4() {
   const h = st.host, done = st.people.filter((p) => p.count > 0).length, when = h.date ? new Date(h.date + "T12:00").toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" }) : "";
-  $("#body").innerHTML = `<div class="card"><h2>¿Está todo bien?</h2><p class="small">Cuando lo envíes lo revisamos y activamos tu página en 2 horas. Te avisamos a <b>${esc(h.email)}</b>.</p>
+  $("#body").innerHTML = `<div class="card"><h2>¿Está todo bien?</h2><p class="small">Cuando lo envíes lo revisamos y activamos tu página en 24 horas. Te avisamos por mail a <b>${esc(h.email)}</b>.</p>
     <div class="summary">
       <div><b>Anfitrión</b>${esc(h.first)} ${esc(h.last)} · ${esc(h.phone)} · ${esc(h.email)}</div>
       <div><b>La fiesta</b>${esc(h.title)} · ${esc(when)} · ${esc(h.time)} h<br>${esc(h.venue)}${h.address ? " · " + esc(h.address) : ""}${h.maps ? ` · <a href="${esc(h.maps)}" target="_blank" rel="noopener">mapa ↗</a>` : ""}</div>
@@ -163,7 +163,7 @@ function done() {
   const h = st.host, active = st.status === "active", page = `${base}?e=${st.code}${q}`;
   $("#body").innerHTML = `<div class="card done-big"><div class="em">${active ? "🎉" : "🎁"}</div>
     <h2>${active ? "¡Tu página está lista!" : "¡Recibimos todo!"}</h2>
-    <p class="lead" style="margin:10px auto 0">${active ? "Ya se sorteó el amigo invisible. Cada uno descubre a quién le regala desde su link personal." : `Estamos armando tu página. Va a estar lista en <b>2 horas</b> y te llega un mail a <b>${esc(h.email)}</b>.`}</p>
+    <p class="lead" style="margin:10px auto 0">${active ? "Ya se sorteó el amigo invisible. Cada uno descubre a quién le regala desde su link personal." : `Estamos armando tu página. Va a estar lista en <b>24 horas</b> y te llega un mail a <b>${esc(h.email)}</b>.`}</p>
     ${active ? `<p style="margin-top:22px"><a class="btn red" href="${esc(page)}">Ver la página 🎄</a></p>` : `<span class="clockbig">⏳ Activación en 2 h</span>`}
     <div style="text-align:left;margin-top:34px">${invites(false)}</div>
     <p class="keep">Guardá este link para volver a tu panel: <b>${esc(location.href)}</b></p>${window.Redes ? Redes("es", false) : ""}</div>`;

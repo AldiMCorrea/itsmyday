@@ -342,3 +342,10 @@ footer b{letter-spacing:.16em;font-weight:600;color:var(--fg)}
 .credito a{display:inline-flex;align-items:center;gap:7px;color:var(--fg);text-decoration:none;vertical-align:middle}.credito a svg{width:22px;height:22px;border-radius:7px}
 .credito a span{color:var(--soft)}.credito a:hover b{text-decoration:underline}
 footer a.auralix{color:inherit;font-weight:600}
+/* logos de las empresas */
+.imd-logo{display:block;width:96px;height:96px;margin:0 auto 18px;border-radius:50%;object-fit:cover;background:#fff;box-shadow:0 0 0 4px rgb(255 255 255/.12),0 16px 34px -14px rgb(0 0 0/.5)}
+.redes.mini .imd-logo{width:64px;height:64px;margin-bottom:10px}
+.credito a svg{width:24px;height:24px;border-radius:7px}
+footer a.auralix{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}footer a.auralix svg{width:18px;height:18px;border-radius:5px}
+.imd-logo{width:190px;height:auto;aspect-ratio:400/230;border-radius:24px;object-fit:cover}.redes.mini .imd-logo{width:130px;height:auto;border-radius:18px}
+.imd-logo{aspect-ratio:400/242}

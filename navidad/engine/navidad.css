@@ -299,3 +299,25 @@ footer b{letter-spacing:.16em;font-weight:600;color:var(--fg)}
 .armala{text-align:center;background:radial-gradient(40vw 26vw at 50% 100%,var(--h1),transparent 70%),var(--mist)}
 .promo{display:inline-block;margin:0 auto 14px;padding:9px 18px;border-radius:999px;background:linear-gradient(135deg,#f6d27a,#e9a94b);color:#3a1f24;font-weight:600;box-shadow:0 10px 24px -12px rgb(160 100 20/.7)}
 @media (min-width:700px){.fam{flex-wrap:wrap;overflow:visible;margin:0;padding-inline:0;row-gap:14px}}
+
+/* carta a Papá Noel: versión navideña (sobre rojo y dorado, hoja pergamino con borde de rayas tipo correo aéreo) */
+:root,body.night{--ev:#b8242c}
+#carta .hoja{position:relative;background:linear-gradient(#fdf6e8,#f8ecd6);border:12px solid transparent;border-image:repeating-linear-gradient(45deg,#c62f36 0 12px,#fffaf0 12px 24px,#2f6b4f 24px 36px,#fffaf0 36px 48px) 12;border-radius:6px;box-shadow:0 2px 3px rgb(0 0 0/.15),0 30px 70px rgb(0 0 0/.35)}
+#carta .hoja::before{content:"POLO NORTE ✦ 24 DIC";position:absolute;top:18px;right:20px;width:92px;height:92px;border:2px dashed #b98a2e;border-radius:50%;display:grid;place-items:center;text-align:center;padding:14px;font:700 .62rem/1.25 Outfit,sans-serif;letter-spacing:.14em;color:#b98a2e;transform:rotate(12deg);opacity:.75;pointer-events:none}
+#carta .hoja::after{content:"🎄";position:absolute;top:40px;right:52px;font-size:1.5rem;transform:rotate(12deg);opacity:.85;pointer-events:none}
+#carta .hoja label{color:#5b2a22}
+#carta .hoja textarea{background:repeating-linear-gradient(transparent 0 35px,#e6d3b8 35px 36px) local;color:#3a1f24}
+#carta .hoja input{border-bottom-color:#d9c2a3!important}
+#carta .hoja ::placeholder{color:#7a4a3c;opacity:.75}
+.pocket{background:linear-gradient(170deg,#c9343b,#9e1f27);box-shadow:inset 0 2px 0 rgb(255 255 255/.12)}
+.pocket::after{content:"";position:absolute;left:0;right:0;top:0;height:46%;clip-path:polygon(0 0,50% 100%,100% 0,100% 8%,50% 108%,0 8%);background:#e9c46a;opacity:.9}
+.envelope:before{background:#7d1519}
+.front{background:linear-gradient(170deg,#c9343b,#a1222a)}
+.flap{background:linear-gradient(#b02a31,#8e1b22)}
+.seal{background:radial-gradient(circle,#e9c46a 56%,#f3d78e 60% 68%,#c9a24a 70%);color:#7d1519}
+.sheet{background:#fdf6e8;border:6px solid transparent;border-image:repeating-linear-gradient(45deg,#c62f36 0 8px,#fffaf0 8px 16px,#2f6b4f 16px 24px,#fffaf0 24px 32px) 6}
+.envelope p{color:#fff6e8}
+.puffs i{background:#e9c46a}
+@media (max-width:640px){#carta .hoja::before{width:70px;height:70px;font-size:.5rem;top:12px;right:12px;padding:10px}#carta .hoja::after{top:28px;right:34px;font-size:1.1rem}}
+#carta .hoja::before{width:78px;height:78px;top:12px;right:14px;padding:12px;font-size:.55rem}#carta .hoja::after{top:30px;right:41px;font-size:1.25rem}#carta .hoja>label:first-child{margin-top:34px}
+@media (max-width:640px){#carta .hoja>label:first-child{margin-top:46px}}

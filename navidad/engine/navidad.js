@@ -89,7 +89,7 @@ const money = (n) => country === "AR" && n ? new Intl.NumberFormat(lang === "es"
 const wname = (w) => w[lang] || w.es || w.en || w.label;
 const wlink = (w) => w.link || giftLink({ q: w.q || { es: w.label, en: w.label }, links: w.links }, country, X.amazonTags || {});
 const sponsored = () => (store.amazon && X.amazonTags?.[country]) || (!store.amazon && X.affiliate?.ml);
-const shopName = (url) => /mercadoli[bv]re/i.test(url) ? "Mercado Libre" : /amazon\./i.test(url) ? "Amazon" : (lang === "es" ? "la tienda" : "the store");
+const shopName = (url) => /mercadoli[bv]re|meli\.la/i.test(url) ? "Mercado Libre" : /amazon\./i.test(url) ? "Amazon" : (lang === "es" ? "la tienda" : "the store");
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 
 /* ---------- cielo: nieve de noche, chispitas de día, y papel picado ---------- */

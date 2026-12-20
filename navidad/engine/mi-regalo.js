@@ -7,7 +7,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const P = new URLSearchParams(location.search), code = P.get("e") || "", invite = P.get("k") || "", q = SUPA.test ? "&prueba=1" : "";
 const toast = (m) => { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 3200); };
 const money = (n) => n ? new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).format(n) : "";
-const shop = (u) => /mercadoli[bv]re/i.test(u) ? "Mercado Libre" : /amazon\./i.test(u) ? "Amazon" : "la tienda";
+const shop = (u) => /mercadoli[bv]re|meli\.la/i.test(u) ? "Mercado Libre" : /amazon\./i.test(u) ? "Amazon" : "la tienda";
 const ml = (label) => "https://listado.mercadolibre.com.ar/" + encodeURIComponent(String(label).trim().toLowerCase().replace(/\s+/g, "-"));
 const page = () => `./?e=${encodeURIComponent(code)}${q}`;
 
@@ -62,7 +62,7 @@ function reveal() {
     <div class="after"><p class="sub">Shh, es secreto 🤫</p>
       <div class="facts" style="justify-content:center">${d.budget ? `<span class="pill">💸 ${esc(d.budget)}</span>` : ""}</div>
       ${s.wishes.length ? `<h2 style="margin-top:46px;font-size:clamp(1.8rem,4vw,2.6rem)">${esc(s.name)} pidió estos ${s.wishes.length}</h2><p class="sub">Elegí uno para regalarle</p>
-        <div class="wishes" id="ws">${s.wishes.map((w, i) => card(w, i, ch === i)).join("")}</div>`
+        <div class="wishes" id="ws">${s.wishes.map((w, i) => card(w, i, ch === i)).join("")}</div>${s.wishes.some((w) => /meli\.la|mercadoli/.test(w.link || "")) ? `<p class="small" style="margin-top:18px;opacity:.75">Algunos links son de afiliado de Mercado Libre: si comprás, IT’S MY DAY puede recibir una comisión, sin costo extra para vos.</p>` : ""}`
       : `<p class="lead" style="margin:30px auto 0">${esc(s.name)} todavía no eligió sus regalos. Volvé a este link más tarde.</p>`}
       <p style="margin-top:40px"><a class="btn" href="${esc(page())}">Ver la página de la fiesta 🎄</a></p>
     ${window.Redes ? Redes("es", false) : ""}</div></main><footer>Hecho con <b>IT’S MY DAY</b></footer>`;

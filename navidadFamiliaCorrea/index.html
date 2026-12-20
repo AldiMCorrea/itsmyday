@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <base href="/navidad/">
-<script src="engine/pagina-propia.js?v=202612201816" data-code="2496a385"></script>
+<script src="engine/pagina-propia.js?v=202612201831" data-code="2496a385"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
@@ -14,25 +14,25 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;1,400;1,500&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<link rel="stylesheet" href="engine/navidad.css?v=202612201816">
+<link rel="stylesheet" href="engine/navidad.css?v=202612201831">
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
 <div id="app"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="engine/stores.js?v=202612201816"></script>
-<script src="engine/backend.js?v=202612201816"></script>
-<script src="engine/supa.js?v=202612201816"></script>
-<script src="engine/redes.js?v=202612201816"></script>
-<script src="engine/regalos3d.js?v=202612201816"></script>
-<script src="engine/comidas.js?v=202612201816"></script>
-<script src="engine/villancicos.js?v=202612201816"></script>
+<script src="engine/stores.js?v=202612201831"></script>
+<script src="engine/backend.js?v=202612201831"></script>
+<script src="engine/supa.js?v=202612201831"></script>
+<script src="engine/redes.js?v=202612201831"></script>
+<script src="engine/regalos3d.js?v=202612201831"></script>
+<script src="engine/comidas.js?v=202612201831"></script>
+<script src="engine/villancicos.js?v=202612201831"></script>
 <script>
 /* ?e=CÓDIGO → la fiesta de un anfitrión (Supabase, solo si ya está activa). Sin código → la demo. */
 (async () => {
   const add = (src) => new Promise((ok, no) => document.body.appendChild(Object.assign(document.createElement("script"), { src, onload: ok, onerror: no })));
   const code = new URLSearchParams(location.search).get("e");
-  if (!code) await add("events/navidad-demo.js?v=202612201816");
+  if (!code) await add("events/navidad-demo.js?v=202612201831");
   else {
     let o = null; try { o = await SUPA.rpc("event_public", { p_code: code }); } catch (e) { console.warn(e); }
     if (!o) { document.getElementById("app").innerHTML = '<main class="rv"><h1>🎄</h1><p class="sub">Esta página todavía no está activa. Volvé en un ratito.</p></main>'; return; }
@@ -46,9 +46,9 @@
       members: o.people.map((p) => ({ id: p.id, name: p.name, emoji: p.name[0].toUpperCase(), color: hue(p.name), done: p.done, wish: [] })),
       mystery: o.mystery, dishes: o.items.map((i) => ({ id: i.id, cat: i.cat, n: i.n || 1, es: i.label, en: i.label })), seed: {}, santa: { avoid: "" } };
   }
-  await add("engine/navidad.js?v=202612201816"); await add("engine/glass.js?v=202612201816");
+  await add("engine/navidad.js?v=202612201831"); await add("engine/glass.js?v=202612201831");
 })();
 </script>
-<script src="engine/visitas.js?v=202612201816" defer></script>
+<script src="engine/visitas.js?v=202612201831" defer></script>
 </body>
 </html>

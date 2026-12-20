@@ -20,8 +20,10 @@ function confetti(el) { const r = el ? el.getBoundingClientRect() : { left: inne
 let d = null;
 const top = `<header class="top"><span class="mark">IT’S MY DAY</span>${SUPA.test ? '<span class="small">🧪 Modo prueba</span>' : ""}</header>`;
 async function boot() {
-  try { d = await SUPA.rpc("person_get", { p_code: code, p_invite: invite }); } catch (e) { console.warn(e); }
+  let dev = null; try { dev = localStorage.getItem("imd_dev"); if (!dev) { dev = crypto.randomUUID(); localStorage.setItem("imd_dev", dev); } } catch {}
+  try { d = await SUPA.rpc("person_get", { p_code: code, p_invite: invite, p_device: dev }); } catch (e) { console.warn(e); }
   if (!d) { app.innerHTML = `${top}<main class="pn"><div class="wrap card done-big"><div class="em">🎁</div><h2>Este link no funciona</h2><p class="lead" style="margin:10px auto 0">Pedile a quien organiza que te lo mande de nuevo.</p></div></main>`; return; }
+  if (d.locked) { app.innerHTML = `${top}<main class="pn"><div class="wrap card done-big"><div class="em">🔒</div><h2>Este link ya se abrió en otro celular</h2><p class="lead" style="margin:10px auto 0">Para que el amigo invisible sea secreto, cada link funciona en un solo celular: el primero que lo abrió.</p><p class="small" style="margin-top:14px">¿Sos ${esc(d.me.name)} y cambiaste de celu o de navegador? Pedile a quien organiza que te lo libere.</p></div></main>`; return; }
   d.status === "active" && d.santa ? reveal() : choose();
 }
 

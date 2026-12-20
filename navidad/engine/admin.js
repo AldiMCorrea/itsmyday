@@ -96,6 +96,15 @@ async function potSummaries() {
     b.insertAdjacentHTML("beforeend", `<span class="small potsum">🧺 ${t(`Canasta: ${claims.length} de ${total} elegidas`, `Potluck: ${claims.length} of ${total} claimed`)} · ✋ ${t(`${yes} confirmados`, `${yes} coming`)} · <u>${t("tocá para ver quién lleva qué", "tap to see who brings what")}</u></span>`);
   }
 }
+function drawHTML() {
+  if (!people.some((p) => p.santa)) return "";
+  const by = Object.fromEntries(people.map((p) => [p.id, p]));
+  const rows = people.slice().sort((a, b) => a.name.localeCompare(b.name)).map((p) => { const r = by[p.santa], w = r && p.chosen != null ? r.wishes[p.chosen] : null;
+    return `<p><span>${esc(p.name)} → <b>${esc(r ? r.name : "?")}</b></span><span class="small">${w ? "🎁 " + esc(w.label) : t("todavía no eligió regalo", "no gift picked yet")}</span></p>`; }).join("");
+  return `<div class="card pot" style="margin-top:22px"><h2 style="font-size:1.6rem">🎡 ${t("Quién le regala a quién", "Who gives to whom")}</h2>
+    <p class="small">${t("Ojo: si jugás vos también, esto es spoiler 🙈", "Careful: if you're playing too, this is a spoiler 🙈")}</p>
+    <button class="btn sm" data-draw style="margin-top:10px">${t("Mostrar 👀", "Show 👀")}</button><div class="drawlist" hidden>${rows}</div></div>`;
+}
 async function open(code) {
   view = code;
   cur = orders.find((o) => o.code === code); people = await SUPA.admin.people(code);
@@ -111,6 +120,7 @@ async function open(code) {
       <div><b>${t("Canasta", "Potluck")} (${cur.items.length})</b>${cur.items.map((i) => esc(i.label) + (i.n > 1 ? ` ×${i.n}` : "")).join(" · ")}</div>
     </div>
     ${potHTML(cur.items, claims, extras, rsvp)}
+    ${drawHTML()}
     <h2 style="margin-top:36px;font-size:1.8rem">${t("Regalos", "Gifts")} <span class="small">· ${t("cambiá los links por los de afiliado antes de activar", "swap the links for affiliate links before activating")}</span></h2>
     ${people.map((p) => `<div class="pcard" data-p="${esc(p.id)}"><b>${esc(p.name)}</b> <span class="small">${p.phone ? esc(p.phone) + " · " : ""}${p.wishes.length} ${t("regalos", "gifts")}${p.santa ? ` · ${t("le regala a", "gives to")} ${esc(names[p.santa])}${p.chosen != null ? ` (${t("eligió el", "picked #")}${t(" ", "")}${p.chosen + 1})` : ""}` : ""}</span>
       <div class="wl">${p.wishes.map((w, i) => `<div class="row"><input class="wl-l" value="${esc(w.label)}" aria-label="${t("Regalo", "Gift")}"><input class="wl-k" value="${esc(w.link)}" placeholder="${t("Link de afiliado", "Affiliate link")}" aria-label="Link"><input class="wl-p" value="${esc(w.price ?? "")}" style="max-width:110px" aria-label="${t("Precio", "Price")}"><a class="btn sm" target="_blank" rel="noopener" href="${esc(w.link || "https://listado.mercadolibre.com.ar/" + encodeURIComponent(w.label))}">↗</a></div>`).join("")}</div>
@@ -124,6 +134,7 @@ async function open(code) {
 
 app.addEventListener("submit", async (e) => { e.preventDefault(); if (e.target.id === "lf") { try { await SUPA.admin.login($("#em").value.trim(), $("#pw").value); list(); } catch { toast(t("Mail o contraseña incorrectos", "Wrong email or password")); } } });
 app.addEventListener("click", async (e) => {
+  const dw = e.target.closest("[data-draw]"); if (dw) { const l = dw.nextElementSibling; l.hidden = !l.hidden; dw.textContent = l.hidden ? t("Mostrar 👀", "Show 👀") : t("Ocultar 🙈", "Hide 🙈"); return; }
   const b = e.target.closest("button,a"); if (!b) return;
   if (b.dataset.lang) { LANG = b.dataset.lang; try { localStorage.setItem("imd_admin_lang", LANG); } catch {} document.documentElement.lang = LANG; view === "login" ? login() : view === "list" ? list() : open(view); }
   else if (b.dataset.open) open(b.dataset.open);

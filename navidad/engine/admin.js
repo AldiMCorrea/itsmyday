@@ -26,7 +26,7 @@ async function list() {
   const rank = { sent: 0, draft: 1, active: 2 };
   orders.sort((a, b) => rank[a.status] - rank[b.status] || String(b.sent_at || b.created_at).localeCompare(String(a.sent_at || a.created_at)));
   const n = orders.filter((o) => o.status === "sent").length;
-  reach();
+  reach(); setTimeout(potSummaries, 0);
   app.innerHTML = `${top()}<main class="pn"><div class="wrap"><p class="kicker">${t("Pedidos de páginas", "Page orders")}</p><h1>${n ? `<i>${n}</i> ${t("para activar", "to activate")}` : t("Todo al día ✨", "All caught up ✨")}</h1>
     <p class="lead">${t("Prometimos activarlas en 24 horas desde que el anfitrión las envía.", "We promise to activate each page within 24 hours of the host sending it.")}</p>
     <div id="alcance"></div>
@@ -87,6 +87,14 @@ function potHTML(items, claims, extras, rsvp) {
     <h2 style="font-size:1.6rem;margin-top:26px">✋ ${t("Asistencia", "RSVPs")}</h2>
     <p class="small">${t(`${heads === 1 ? "Viene 1 persona" : `Vienen ${heads} personas`} · ${yes.length} ${yes.length === 1 ? "confirmó" : "confirmaron"}`, `${heads} ${heads === 1 ? "person" : "people"} coming · ${yes.length} confirmed`)}${no.length ? t(` · ${no.length} ${no.length === 1 ? "no va" : "no van"}`, ` · ${no.length} not coming`) : ""}</p>
     <div class="pot">${rsvp.map((x) => `<p><span>${esc(x.name)}</span><b><span class="${x.going === "yes" ? "ok" : "falta"}">${x.going === "yes" ? t("Va", "Coming") + ((x.count || 1) > 1 ? ` (${x.count})` : "") : t("No va", "Not coming")}</span></b></p>`).join("") || `<p class="small">${t("Todavía nadie respondió", "No replies yet")}</p>`}</div></div>`;
+}
+async function potSummaries() {
+  for (const o of orders.filter((x) => x.status !== "draft")) {
+    const [claims, rsvp] = await Promise.all([evList(o.code, "claim"), evList(o.code, "rsvp")]);
+    const total = o.items.reduce((a, i) => a + (i.n || 1), 0), yes = rsvp.filter((x) => x.going === "yes").reduce((a, x) => a + (x.count || 1), 0);
+    const b = $(`[data-open="${CSS.escape(o.code)}"] .t`); if (!b || b.querySelector(".potsum")) continue;
+    b.insertAdjacentHTML("beforeend", `<span class="small potsum">🧺 ${t(`Canasta: ${claims.length} de ${total} elegidas`, `Potluck: ${claims.length} of ${total} claimed`)} · ✋ ${t(`${yes} confirmados`, `${yes} coming`)} · <u>${t("tocá para ver quién lleva qué", "tap to see who brings what")}</u></span>`);
+  }
 }
 async function open(code) {
   view = code;

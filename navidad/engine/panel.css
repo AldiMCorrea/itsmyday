@@ -107,3 +107,4 @@ label .sugs{margin-top:6px}
 @media (max-width:560px){.item{flex-wrap:wrap;row-gap:2px}.item .art{order:0}.item input.lbl{order:1;flex:1 1 0}.item .x{order:2}.item .qty{order:3;flex-basis:100%;padding-left:56px}}
 .pot p{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--line);margin:0}.pot p>span{min-width:0}.pot b{text-align:right;font-weight:600}.pot b.ok{color:#2f9e6a}.night .pot b.ok{color:#7fd6a5}.pot b.falta{color:var(--accent);font-weight:500}
 .pot .ok{color:#2f9e6a}.night .pot .ok{color:#7fd6a5}.pot .falta{color:var(--accent);font-weight:500}
+.order .t .potsum{display:block;margin-top:4px;color:var(--accent)}

@@ -74,9 +74,24 @@ async function reach() {
       <div><b class="small">${t("Qué páginas abrieron", "Pages opened")}</b>${Object.entries(s.pages).map(([k, n]) => `<p><span>${esc(PAGES()[k] || k)}</span><b>${n}</b></p>`).join("") || `<p class="small">${t("Todavía nada", "Nothing yet")}</p>`}</div></div>
     <p class="small">${t("Para saber de qué red vino cada uno, usá links con", "To see which network each visit came from, use links with")} <b>?src=</b>: itsmyday.app/?src=instagram · itsmyday.app/navidad/?src=tiktok · ?src=whatsapp. ${t("Para que no te cuente a vos en este celu/compu, tocá", "So your own visits on this device aren’t counted, tap")} <button class="btn sm" id="notrack">${t("No contarme", "Don’t count me")}</button></p></div>`;
 }
+const NOBODY = "00000000-0000-0000-0000-000000000000";
+const evList = async (code, type) => { try { return (await SUPA.rpc("event_list", { p_code: code, p_type: type, p_guest: NOBODY })) || []; } catch { return []; } };
+function potHTML(items, claims, extras, rsvp) {
+  const all = [...items.map((i) => ({ id: i.id, label: i.label, n: i.n || 1 })), ...extras.map((x) => ({ id: x.id, label: x.label, n: 1, extra: true }))];
+  const missing = all.reduce((a, d) => a + Math.max(0, d.n - claims.filter((c) => c.id === d.id).length), 0);
+  const yes = rsvp.filter((x) => x.going === "yes"), no = rsvp.filter((x) => x.going !== "yes"), heads = yes.reduce((a, x) => a + (x.count || 1), 0);
+  return `<div class="card" style="margin-top:30px"><h2 style="font-size:1.6rem">🧺 ${t("Canasta: quién lleva qué", "Potluck: who brings what")}</h2>
+    <p class="small">${missing ? t(`Faltan ${missing} cosas`, `${missing} items still missing`) : t("¡Está todo cubierto! 🎉", "Everything is covered! 🎉")}</p>
+    <div class="pot">${all.map((d) => { const who = claims.filter((c) => c.id === d.id).map((c) => esc(c.name)), left = Math.max(0, d.n - who.length);
+      return `<p><span>${esc(d.label)}${d.n > 1 ? ` <span class="small">(${who.length}/${d.n})</span>` : ""}${d.extra ? ` <span class="small">· ${t("lo sumó un invitado", "added by a guest")}</span>` : ""}</span><b>${who.length ? `<span class="ok">${who.join(", ")}</span>` : ""}${left ? `${who.length ? " · " : ""}<span class="falta">${t("falta", "missing")}${left > 1 ? " ×" + left : ""}</span>` : ""}</b></p>`; }).join("")}</div>
+    <h2 style="font-size:1.6rem;margin-top:26px">✋ ${t("Asistencia", "RSVPs")}</h2>
+    <p class="small">${t(`${heads === 1 ? "Viene 1 persona" : `Vienen ${heads} personas`} · ${yes.length} ${yes.length === 1 ? "confirmó" : "confirmaron"}`, `${heads} ${heads === 1 ? "person" : "people"} coming · ${yes.length} confirmed`)}${no.length ? t(` · ${no.length} ${no.length === 1 ? "no va" : "no van"}`, ` · ${no.length} not coming`) : ""}</p>
+    <div class="pot">${rsvp.map((x) => `<p><span>${esc(x.name)}</span><b><span class="${x.going === "yes" ? "ok" : "falta"}">${x.going === "yes" ? t("Va", "Coming") + ((x.count || 1) > 1 ? ` (${x.count})` : "") : t("No va", "Not coming")}</span></b></p>`).join("") || `<p class="small">${t("Todavía nadie respondió", "No replies yet")}</p>`}</div></div>`;
+}
 async function open(code) {
   view = code;
   cur = orders.find((o) => o.code === code); people = await SUPA.admin.people(code);
+  const [claims, extras, rsvp] = await Promise.all([evList(code, "claim"), evList(code, "extra"), evList(code, "rsvp")]);
   const h = cur.host, page = `${base}?e=${cur.code}${q}`, names = Object.fromEntries(people.map((p) => [p.id, p.name]));
   const mail = `mailto:${encodeURIComponent(h.email)}?subject=${encodeURIComponent(`¡Tu página "${h.title}" está lista! 🎄`)}&body=${encodeURIComponent(`¡Hola ${h.first}!\n\nTu página ya está activa:\n${page}\n\nYa sorteamos el amigo invisible. Cada participante entra a su mismo link personal (el que usó para elegir sus regalos) y descubre a quién le regala.\nCompartí la página con los invitados para que elijan qué llevan a la canasta y confirmen si van.\n\n¡Felices fiestas!\nIT'S MY DAY`)}`;
   const wa = `https://wa.me/${digits(h.phone)}?text=${encodeURIComponent(`¡Hola ${h.first}! Tu página "${h.title}" ya está lista 🎄\n${page}\nCada uno descubre su amigo invisible desde su link personal.`)}`;
@@ -87,6 +102,7 @@ async function open(code) {
       <div><b>${t("La fiesta", "The party")}</b>${esc(h.date)} · ${esc(h.time)} h · ${esc(h.venue)}${h.address ? " · " + esc(h.address) : ""}${h.maps ? ` · <a href="${esc(h.maps)}" target="_blank" rel="noopener">Google Maps ↗</a>` : ""}${h.budget ? `<br>${t("Presupuesto", "Budget")}: ${esc(h.budget)}` : ""}${h.avoid ? `<br>${t("No se tocan", "Can’t draw each other")}: ${esc(h.avoid).replace(/\n/g, " · ")}` : ""}</div>
       <div><b>${t("Canasta", "Potluck")} (${cur.items.length})</b>${cur.items.map((i) => esc(i.label) + (i.n > 1 ? ` ×${i.n}` : "")).join(" · ")}</div>
     </div>
+    ${potHTML(cur.items, claims, extras, rsvp)}
     <h2 style="margin-top:36px;font-size:1.8rem">${t("Regalos", "Gifts")} <span class="small">· ${t("cambiá los links por los de afiliado antes de activar", "swap the links for affiliate links before activating")}</span></h2>
     ${people.map((p) => `<div class="pcard" data-p="${esc(p.id)}"><b>${esc(p.name)}</b> <span class="small">${p.phone ? esc(p.phone) + " · " : ""}${p.wishes.length} ${t("regalos", "gifts")}${p.santa ? ` · ${t("le regala a", "gives to")} ${esc(names[p.santa])}${p.chosen != null ? ` (${t("eligió el", "picked #")}${t(" ", "")}${p.chosen + 1})` : ""}` : ""}</span>
       <div class="wl">${p.wishes.map((w, i) => `<div class="row"><input class="wl-l" value="${esc(w.label)}" aria-label="${t("Regalo", "Gift")}"><input class="wl-k" value="${esc(w.link)}" placeholder="${t("Link de afiliado", "Affiliate link")}" aria-label="Link"><input class="wl-p" value="${esc(w.price ?? "")}" style="max-width:110px" aria-label="${t("Precio", "Price")}"><a class="btn sm" target="_blank" rel="noopener" href="${esc(w.link || "https://listado.mercadolibre.com.ar/" + encodeURIComponent(w.label))}">↗</a></div>`).join("")}</div>

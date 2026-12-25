@@ -38,3 +38,4 @@ body:has(#cielo) #sky{z-index:31}
 @media (max-width:860px){.stage{margin-bottom:38px}.stage .tap{bottom:-26px}}
 .who .av,.seat:not(.empty) .av{color:#1d1a16}
 .ruleta+.cta{margin-top:22px}
+.hero h1{line-height:1.08}

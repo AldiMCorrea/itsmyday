@@ -33,7 +33,7 @@ async function boot() {
 function choose() {
   const w = d.me.wishes, slots = Array.from({ length: 5 }, (_, i) => w[i] || { label: "", link: "", price: "" });
   app.innerHTML = `${top}<main class="pn"><div class="wrap">
-    <p class="kicker">${ICON} ${esc(d.title)}</p><h1>¡Hola, <i>${esc(d.me.name)}</i>!</h1>
+    <p class="kicker">${ICON} ${esc(F.titles?.[code] || d.title)}</p><h1>¡Hola, <i>${esc(d.me.name)}</i>!</h1>
     <p class="lead">Elegí hasta <b>5 regalos</b> que te encantaría recibir. Es sorpresa: nadie sabe quién los pidió, y al que le toque regalarte elige uno de estos 5.${d.budget ? `<br><span class="pill" style="margin-top:12px">💸 Tope sugerido: ${esc(d.budget.replace(/^Hasta/, "hasta").replace(" (sugerido)", ""))}</span>` : ""}</p>
     <p class="ruleta">🎡 <b>Cuando todos hayan elegido sus regalos, activamos la ruleta del amigo invisible.</b> Con este mismo link vas a descubrir a quién le regalás.</p>
     <form class="card" id="wf" style="margin-top:28px"><h2>Mis 5 regalos 🎁</h2><p class="small">Si tenés el link (de Mercado Libre o de cualquier tienda), pegalo así no hay confusiones. Si no, con el nombre alcanza.</p>

@@ -50,6 +50,7 @@ const fake = {
 const fakeAdmin = {
   list: () => Object.values(load().orders).map((o) => ({ code: o.code, status: o.status, host: o.host, items: o.items, created_at: o.created_at, sent_at: o.sent_at, activated_at: o.activated_at })),
   people: (code) => load().orders[code].people.map(({ id, name, phone, invite, wishes, santa, chosen }) => ({ id, name, phone, invite, wishes, santa, chosen })),
+  done(code) { const d = load(); Object.assign(d.orders[code], { status: "active", activated_at: new Date().toISOString() }); save(d); },
   setWishes(code, id, wishes) { const d = load(); d.orders[code].people.find((p) => p.id === id).wishes = wishes; save(d); },
 };
 
@@ -62,6 +63,7 @@ window.SUPA = {
     out() { token = null; try { sessionStorage.removeItem("imd_admin"); } catch {} },
     list: () => TEST ? fakeAdmin.list() : call("/rest/v1/orders?select=code,status,host,items,created_at,sent_at,activated_at&order=created_at.desc", { auth: true }),
     people: (code) => TEST ? fakeAdmin.people(code) : call(`/rest/v1/order_people?select=id,name,phone,invite,wishes,santa,chosen&order_code=eq.${encodeURIComponent(code)}&order=id`, { auth: true }),
+    done: (code) => TEST ? fakeAdmin.done(code) : call(`/rest/v1/orders?code=eq.${encodeURIComponent(code)}`, { method: "PATCH", body: { status: "active", activated_at: new Date().toISOString() }, auth: true }),
     setWishes: (code, id, wishes) => TEST ? fakeAdmin.setWishes(code, id, wishes) : call(`/rest/v1/order_people?order_code=eq.${encodeURIComponent(code)}&id=eq.${encodeURIComponent(id)}`, { method: "PATCH", body: { wishes }, auth: true }),
   },
   /* para la página pública de la fiesta: misma forma que makeBackend (list/add/remove) */

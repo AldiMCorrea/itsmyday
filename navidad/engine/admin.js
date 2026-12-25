@@ -27,17 +27,17 @@ async function list() {
   orders.sort((a, b) => rank[a.status] - rank[b.status] || String(b.sent_at || b.created_at).localeCompare(String(a.sent_at || a.created_at)));
   const n = orders.filter((o) => o.status === "sent").length;
   reach(); setTimeout(potSummaries, 0);
-  app.innerHTML = `${top()}<main class="pn"><div class="wrap"><p class="kicker">${t("Pedidos de páginas", "Page orders")}</p><h1>${n ? `<i>${n}</i> ${t("para activar", "to activate")}` : t("Todo al día ✨", "All caught up ✨")}</h1>
+  app.innerHTML = `${top()}<main class="pn"><div class="wrap"><p class="kicker">${t("Pedidos de páginas", "Page orders")}</p><h1>${n ? `<i>${n}</i> ${t("para atender", "to handle")}` : t("Todo al día ✨", "All caught up ✨")}</h1>
     <p class="lead">${t("Prometimos activarlas en 24 horas desde que el anfitrión las envía.", "We promise to activate each page within 24 hours of the host sending it.")}</p>
     <div id="alcance"></div>
     <div class="orders">${orders.map((o) => { const late = o.status === "sent" && Date.now() - new Date(o.sent_at) > 24 * 3600e3;
-      return `<button class="order" data-open="${esc(o.code)}"><span class="t"><b>${esc(o.host.title || "Navidad")}</b><span class="small">${esc(o.host.first)} ${esc(o.host.last)} · ${esc(o.host.date)} ${esc(o.host.time)} · ${esc(o.host.venue)}</span></span>
-        <span class="st ${o.status}">${STATUS()[o.status]}</span><span class="small">${o.status === "sent" ? (late ? "⚠️ " : "") + t("enviado ", "sent ") + ago(o.sent_at) : o.status === "active" ? t("activada ", "activated ") + ago(o.activated_at) : ""}</span></button>`; }).join("") || `<p class="small">${t("Todavía no hay pedidos.", "No orders yet.")}</p>`}</div>
-    <p class="small" style="margin-top:22px">${t("Link para mandarle a un anfitrión nuevo:", "Link to send to a new host:")} <b>${esc(base)}anfitrion.html</b></p></div></main>`;
+      return `<button class="order" data-open="${esc(o.code)}"><span class="t"><b>${o.host.fiesta === "pedido" ? `${esc(o.host.icono)} ${o.host.plan === "medida" ? t("[A MEDIDA] ", "[CUSTOM] ") : ""}` : ""}${esc(o.host.title || "Navidad")}</b><span class="small">${esc(o.host.first)} ${esc(o.host.last)} · ${esc(o.host.date)} ${esc(o.host.time)} · ${esc(o.host.venue)}</span></span>
+        <span class="st ${o.status}">${o.host.fiesta === "pedido" && o.status !== "draft" ? (o.status === "sent" ? t("Para responder", "To answer") : t("Respondido", "Answered")) : STATUS()[o.status]}</span><span class="small">${o.status === "sent" ? (late ? "⚠️ " : "") + t("enviado ", "sent ") + ago(o.sent_at) : o.status === "active" ? t("activada ", "activated ") + ago(o.activated_at) : ""}</span></button>`; }).join("") || `<p class="small">${t("Todavía no hay pedidos.", "No orders yet.")}</p>`}</div>
+    <p class="small" style="margin-top:22px">${t("Link para mandarle a un anfitrión nuevo:", "Link to send to a new host:")} <b>https://itsmyday.app/pedir</b> · ${t("Año Nuevo", "New Year")}: <b>https://itsmyday.app/newyear2027/anfitrion.html</b></p></div></main>`;
 }
 /* alcance: visitas anónimas (una por día, página y navegador) y cuántos llegaron al formulario */
-const PAGES = () => t({ inicio: "Inicio (itsmyday.app)", navidad: "Demo de Navidad", anfitrion: "Panel del anfitrión", "mi-regalo": "Elegir regalos", fiesta: "Fiestas de Navidad", babyshower: "Demo baby shower", birthdayboy: "Demo cumple Theo", birthdaygirl: "Demo cumple Ellie", wedding: "Demo casamiento", birthday: "Cumple de Aldi", "test-party": "Fiesta de prueba" },
-  { inicio: "Home (itsmyday.app)", navidad: "Christmas demo", anfitrion: "Host panel", "mi-regalo": "Pick gifts", fiesta: "Christmas parties", babyshower: "Baby shower demo", birthdayboy: "Theo birthday demo", birthdaygirl: "Ellie birthday demo", wedding: "Wedding demo", birthday: "Aldi’s birthday", "test-party": "Test party" });
+const PAGES = () => t({ inicio: "Inicio (itsmyday.app)", navidad: "Demo de Navidad", anfitrion: "Panel del anfitrión", "mi-regalo": "Elegir regalos", fiesta: "Fiestas de Navidad", babyshower: "Demo baby shower", birthdayboy: "Demo cumple Theo", birthdaygirl: "Demo cumple Ellie", wedding: "Demo casamiento", birthday: "Cumple de Aldi", "test-party": "Fiesta de prueba", pedir: "Formulario de pedido", newyear: "Año Nuevo" },
+  { inicio: "Home (itsmyday.app)", navidad: "Christmas demo", anfitrion: "Host panel", "mi-regalo": "Pick gifts", fiesta: "Christmas parties", babyshower: "Baby shower demo", birthdayboy: "Theo birthday demo", birthdaygirl: "Ellie birthday demo", wedding: "Wedding demo", birthday: "Aldi’s birthday", "test-party": "Test party", pedir: "Request form", newyear: "New Year" });
 const ZONAS = {
   "America/Argentina/Buenos_Aires": "🇦🇷 Buenos Aires y región", "America/Buenos_Aires": "🇦🇷 Buenos Aires y región",
   "America/Argentina/Cordoba": "🇦🇷 Córdoba (y otras provincias del centro/norte)", "America/Cordoba": "🇦🇷 Córdoba (y otras del centro/norte)",
@@ -89,7 +89,7 @@ function potHTML(items, claims, extras, rsvp) {
     <div class="pot">${rsvp.map((x) => `<p><span>${esc(x.name)}</span><b><span class="${x.going === "yes" ? "ok" : "falta"}">${x.going === "yes" ? t("Va", "Coming") + ((x.count || 1) > 1 ? ` (${x.count})` : "") : t("No va", "Not coming")}</span></b></p>`).join("") || `<p class="small">${t("Todavía nadie respondió", "No replies yet")}</p>`}</div></div>`;
 }
 async function potSummaries() {
-  for (const o of orders.filter((x) => x.status !== "draft")) {
+  for (const o of orders.filter((x) => x.status !== "draft" && x.host.fiesta !== "pedido")) {
     const [claims, rsvp] = await Promise.all([evList(o.code, "claim"), evList(o.code, "rsvp")]);
     const total = o.items.reduce((a, i) => a + (i.n || 1), 0), yes = rsvp.filter((x) => x.going === "yes").reduce((a, x) => a + (x.count || 1), 0);
     const b = $(`[data-open="${CSS.escape(o.code)}"] .t`); if (!b || b.querySelector(".potsum")) continue;
@@ -105,9 +105,19 @@ function drawHTML() {
     <p class="small">${t("Ojo: si jugás vos también, esto es spoiler 🙈", "Careful: if you're playing too, this is a spoiler 🙈")}</p>
     <button class="btn sm" data-draw style="margin-top:10px">${t("Mostrar 👀", "Show 👀")}</button><div class="drawlist" hidden>${rows}</div></div>`;
 }
+/* pedidos del formulario general (cumples, casamientos…): solo datos, sin sorteo */
+function pedidoHTML() {
+  const h = cur.host, med = h.plan === "medida", en = h.lang === "en", ev = h.title.split(" · ")[0];
+  const msg = en ? `Hi ${h.first}! This is IT'S MY DAY ${h.icono} We got your party request${h.date ? ` for ${h.date}` : ""}. ${med ? "I'd love to hear a bit more so I can send you a quote." : "I have a quick question before we set it up."}` : `¡Hola ${h.first}! Te escribo de IT'S MY DAY ${h.icono} Recibimos los datos de tu fiesta (${ev}${h.date ? `, ${h.date.split("-").reverse().join("/")}` : ""}). ${med ? "Contame un poco más y te paso un presupuesto." : "Te hago una consulta rápida y la armamos."}`;
+  const all = [[t("Contacto", "Contact"), [h.first, h.phone, h.email].filter(Boolean).join(" · ")], [t("Tipo", "Type"), `${ev} · ${med ? t("A MEDIDA (presupuesto)", "CUSTOM (quote)") : t("Plantilla gratis", "Free template")}`], [t("La fiesta", "The party"), [h.date, h.time, h.venue, h.address].filter(Boolean).join(" · ")], ...Object.entries(h.datos || {})];
+  pedidoHTML.txt = `${h.title}\n` + all.map(([a, b]) => `${a}: ${b}`).join("\n");
+  return `${top()}<main class="pn"><div class="wrap"><button class="btn sm" id="back">← ${t("Pedidos", "Orders")}</button><p class="kicker" style="margin-top:22px"><span class="st ${cur.status}">${cur.status === "active" ? t("Respondido", "Answered") : cur.status === "sent" ? t("Para responder", "To answer") : STATUS().draft}</span> ${cur.sent_at ? t("· enviado ", "· sent ") + ago(cur.sent_at) : ""}</p><h1>${esc(h.icono)} ${esc(h.title)}</h1>
+    <div class="summary">${all.map(([a, b]) => `<div><b>${esc(a)}</b><span style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(b)}</span></div>`).join("")}</div>
+    <div class="card" style="margin-top:30px"><h2>${t("Responder", "Reply")}</h2><div class="cta" style="margin-top:18px">${digits(h.phone).length > 6 ? `<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${digits(h.phone)}?text=${encodeURIComponent(msg)}">WhatsApp</a>` : ""}${h.email ? `<a class="btn red" href="mailto:${encodeURIComponent(h.email)}?subject=${encodeURIComponent(`IT'S MY DAY · ${h.title}`)}&body=${encodeURIComponent(msg)}">✉️ Mail</a>` : ""}<button class="btn sm" id="copyp">${t("Copiar todos los datos", "Copy all details")}</button>${cur.status === "sent" ? `<button class="btn sm" id="done">${t("Marcar como respondido ✓", "Mark as answered ✓")}</button>` : ""}</div></div></div></main>`;
+}
 async function open(code) {
   view = code;
-  cur = orders.find((o) => o.code === code); people = await SUPA.admin.people(code);
+  cur = orders.find((o) => o.code === code); if (cur.host.fiesta === "pedido") { app.innerHTML = pedidoHTML(); scrollTo(0, 0); return; } people = await SUPA.admin.people(code);
   const [claims, extras, rsvp] = await Promise.all([evList(code, "claim"), evList(code, "extra"), evList(code, "rsvp")]);
   const h = cur.host, anio = h.fiesta === "anio" || cur.code === "8ac85e75", ic = anio ? "🥂" : "🎄", page = cur.code === "8ac85e75" ? location.origin + "/newyear2027/FamiliaAvila" : anio ? `${location.origin}/newyear2027/fiesta.html?e=${cur.code}${q}` : `${base}?e=${cur.code}${q}`, names = Object.fromEntries(people.map((p) => [p.id, p.name]));
   const mail = `mailto:${encodeURIComponent(h.email)}?subject=${encodeURIComponent(`¡Tu página "${h.title}" está lista! ${ic}`)}&body=${encodeURIComponent(`¡Hola ${h.first}!\n\nTu página ya está activa:\n${page}\n\nYa sorteamos el amigo invisible. Cada participante entra a su mismo link personal (el que usó para elegir sus regalos) y descubre a quién le regala.\nCompartí la página con los invitados para que ${anio ? "anoten" : "elijan"} qué llevan a la canasta y confirmen si van.\n\n¡Felices fiestas!\nIT'S MY DAY`)}`;
@@ -139,6 +149,8 @@ app.addEventListener("click", async (e) => {
   if (b.dataset.lang) { LANG = b.dataset.lang; try { localStorage.setItem("imd_admin_lang", LANG); } catch {} document.documentElement.lang = LANG; view === "login" ? login() : view === "list" ? list() : open(view); }
   else if (b.dataset.open) open(b.dataset.open);
   else if (b.id === "back") list();
+  else if (b.id === "copyp") { try { await navigator.clipboard.writeText(pedidoHTML.txt); toast(t("Copiado ✨", "Copied ✨")); } catch { toast(t("No se pudo copiar", "Couldn’t copy")); } }
+  else if (b.id === "done") { b.disabled = true; try { await SUPA.admin.done(cur.code); orders = await SUPA.admin.list(); open(cur.code); toast(t("Listo ✓", "Done ✓")); } catch { b.disabled = false; toast(t("No se pudo guardar", "Couldn’t save")); } }
   else if (b.id === "out") { SUPA.admin.out(); login(); }
   else if (b.id === "notrack") { try { localStorage.setItem("imd_no_track", "1"); } catch {} b.textContent = t("Listo ✓", "Done ✓"); b.disabled = true; }
   else if (b.dataset.save) { const c = b.closest(".pcard"), ws = $$(".wl .row", c).map((r) => ({ label: $(".wl-l", r).value.trim(), link: $(".wl-k", r).value.trim(), price: +$(".wl-p", r).value.replace(/\D/g, "") || null }));

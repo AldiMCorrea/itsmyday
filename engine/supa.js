@@ -1,0 +1,81 @@
+/* Conexión a Supabase para pedidos de páginas (tools/supabase/pedidos.sql).
+   SUPA.rpc(nombre, datos) llama a una función de la base. Con ?prueba=1 en la URL usa una base falsa en este navegador
+   (misma lógica que el SQL) para probar sin tocar la real. */
+(() => {
+const URL_ = "https://muutvosgknyxttciovjx.supabase.co", KEY = "sb_publishable_YQ30xp-chR8Hxfhzszr1Qw_VCxrnWX8";
+const TEST = new URLSearchParams(location.search).has("prueba");
+let token = null; try { token = sessionStorage.getItem("imd_admin"); } catch {}
+async function call(path, { method = "GET", body, auth } = {}) {
+  const r = await fetch(URL_ + path, { method, headers: { apikey: KEY, "Content-Type": "application/json", ...(auth && token ? { Authorization: "Bearer " + token } : {}), ...(method === "PATCH" ? { Prefer: "return=minimal" } : {}) }, body: body && JSON.stringify(body) });
+  const t = await r.text(); const data = t ? JSON.parse(t) : null;
+  if (!r.ok) { if (r.status === 401 && auth) { token = null; try { sessionStorage.removeItem("imd_admin"); } catch {} } throw Object.assign(new Error((data && (data.message || data.msg)) || "db " + r.status), { status: r.status }); }
+  return data;
+}
+
+/* ---------- base de prueba (localStorage) con las mismas reglas que el SQL ---------- */
+const MK = "imd_prueba_db", load = () => { try { return JSON.parse(localStorage.getItem(MK)) || { orders: {} }; } catch { return { orders: {} }; } };
+const save = (d) => localStorage.setItem(MK, JSON.stringify(d)), uuid = () => crypto.randomUUID(), err = (m) => { throw new Error(m); };
+const hostView = (o) => ({ code: o.code, status: o.status, host: o.host, items: o.items, people: o.people.map((p) => ({ id: p.id, name: p.name, phone: p.phone, invite: p.invite, count: p.wishes.length })) });
+const fake = {
+  track_visit() { return null; },
+  visit_stats() { const o = Object.values(load().orders); const c = (st) => o.filter((x) => x.status === st).length;
+    return { total: 0, people: 0, today: 0, pages: {}, srcs: [], days: [], orders: { draft: c("draft"), sent: c("sent"), active: c("active") } }; },
+  order_create({ p_host }) { const d = load(), code = uuid().replace(/-/g, "").slice(0, 8), o = { code, key: uuid(), host: p_host, items: [], status: "draft", people: [], entries: [] }; d.orders[code] = o; save(d); return { code, key: o.key }; },
+  order_host({ p_code, p_key }) { const o = load().orders[p_code]; return o && o.key === p_key ? hostView(o) : null; },
+  order_save({ p_code, p_key, p_host, p_items, p_people }) { const d = load(), o = d.orders[p_code]; if (!o || o.key !== p_key) err("not_found"); if (o.status === "active") err("already_active");
+    o.host = p_host; o.items = p_items; o.people = p_people.map((x) => { const old = o.people.find((p) => p.id === x.id); return { ...(old || { invite: uuid(), wishes: [] }), id: x.id, name: x.name.trim().slice(0, 60), phone: x.phone || "" }; }); save(d); return hostView(o); },
+  order_submit({ p_code, p_key }) { const d = load(), o = d.orders[p_code]; if (o && o.key === p_key && o.status === "draft") { o.status = "sent"; o.sent_at = new Date().toISOString(); save(d); } },
+  person_get({ p_code, p_invite }) { const o = load().orders[p_code], p = o?.people.find((x) => x.invite === p_invite); if (!p) return null; const r = o.status === "active" && o.people.find((x) => x.id === p.santa);
+    return { status: o.status, title: o.host.title, host: o.host.first, budget: o.host.budget, date: o.host.date, me: { name: p.name, wishes: p.wishes, chosen: p.chosen ?? null }, santa: r ? { name: r.name, wishes: r.wishes } : null }; },
+  person_wishes({ p_code, p_invite, p_wishes }) { const d = load(), o = d.orders[p_code], p = o?.people.find((x) => x.invite === p_invite); if (!p || o.status === "active") err("locked"); if (p_wishes.length > 5) err("max_5");
+    p.wishes = p_wishes.map((w) => { if (w.link && !/^https:\/\/\S+$/i.test(w.link)) err("bad_link"); return { label: String(w.label).trim().slice(0, 80), link: w.link || "", price: /^\d{1,9}$/.test(String(w.price ?? "")) ? +w.price : null }; }); save(d); },
+  person_choose({ p_code, p_invite, p_idx }) { const d = load(), p = d.orders[p_code]?.people.find((x) => x.invite === p_invite); if (p) { p.chosen = p_idx >= 0 && p_idx <= 4 ? p_idx : null; save(d); } },
+  event_public({ p_code }) { const o = load().orders[p_code]; if (!o || !["sent", "active"].includes(o.status)) return null; const h = o.host;
+    return { code: o.code, kind: "navidad", status: o.status, host: { first: h.first, phone: h.phone, title: h.title, date: h.date, time: h.time, venue: h.venue, address: h.address, maps: h.maps, budget: h.budget }, items: o.items,
+      people: o.people.map((p) => ({ id: p.id, name: p.name, done: p.wishes.length > 0 })),
+      mystery: o.people.flatMap((p) => p.wishes.map((w) => ({ label: w.label, price: w.price, k: p.id + w.label }))).sort((a, b) => (a.k < b.k ? -1 : 1)).map(({ k, ...w }) => w) }; },
+  event_list({ p_code, p_type, p_guest }) { const o = load().orders[p_code]; return ["sent", "active"].includes(o?.status) && p_type !== "letter" ? o.entries.filter((e) => e.type === p_type).map((e) => ({ ...e.data, mine: e.guest === p_guest })) : []; },
+  event_add({ p_code, p_type, p_data, p_guest }) { const d = load(), o = d.orders[p_code]; if (!["sent", "active"].includes(o?.status)) err("not_active");
+    if (p_type === "rsvp") o.entries = o.entries.filter((e) => !(e.type === "rsvp" && e.guest === p_guest && e.data.name.toLowerCase() === p_data.name.toLowerCase()));
+    if (p_type === "claim") { const it = o.items.find((i) => i.id === p_data.id), cap = it ? it.n || 1 : 1; if (o.entries.filter((e) => e.type === "claim" && e.data.id === p_data.id).length >= cap) return { ok: false }; }
+    const { mine, ...data } = p_data; o.entries.push({ type: p_type, guest: p_guest, data }); save(d); return { ok: true }; },
+  event_remove({ p_code, p_type, p_id, p_guest }) { const d = load(), o = d.orders[p_code]; if (o) { o.entries = o.entries.filter((e) => !(e.type === p_type && e.guest === p_guest && e.data.id === p_id)); save(d); } },
+  order_activate({ p_code }) { const d = load(), o = d.orders[p_code], ids = o.people.map((p) => p.id), nm = o.people.map((p) => p.name.trim().toLowerCase());
+    if (ids.length < 3) err("need_3");
+    const bad = new Set((o.host.avoid || "").split("\n").filter((l) => l.includes(" - ")).flatMap((l) => { const [a, b] = l.split(" - ").map((x) => x.trim().toLowerCase()); return [a + "|" + b, b + "|" + a]; }));
+    for (let t = 0; t < 5000; t++) { const perm = [...ids].sort(() => Math.random() - .5);
+      if (ids.every((id, i) => perm[i] !== id && !bad.has(nm[i] + "|" + nm[ids.indexOf(perm[i])]))) { o.people.forEach((p, i) => { p.santa = perm[i]; p.chosen = null; }); o.status = "active"; o.activated_at = new Date().toISOString(); save(d); return; } }
+    err("cannot_draw"); },
+};
+const fakeAdmin = {
+  list: () => Object.values(load().orders).map((o) => ({ code: o.code, status: o.status, host: o.host, items: o.items, created_at: o.created_at, sent_at: o.sent_at, activated_at: o.activated_at })),
+  people: (code) => load().orders[code].people.map(({ id, name, phone, invite, wishes, santa, chosen }) => ({ id, name, phone, invite, wishes, santa, chosen })),
+  done(code) { const d = load(); Object.assign(d.orders[code], { status: "active", activated_at: new Date().toISOString() }); save(d); },
+  setWishes(code, id, wishes) { const d = load(); d.orders[code].people.find((p) => p.id === id).wishes = wishes; save(d); },
+};
+
+window.SUPA = {
+  test: TEST,
+  async rpc(fn, body = {}) { if (TEST) { await new Promise((r) => setTimeout(r, 120)); return structuredClone(fake[fn](body) ?? null); } return call("/rest/v1/rpc/" + fn, { method: "POST", body, auth: fn === "order_activate" || fn === "visit_stats" }); },
+  admin: {
+    in: () => TEST || !!token,
+    async login(email, password) { if (TEST) return; const r = await call("/auth/v1/token?grant_type=password", { method: "POST", body: { email, password } }); token = r.access_token; try { sessionStorage.setItem("imd_admin", token); } catch {} },
+    out() { token = null; try { sessionStorage.removeItem("imd_admin"); } catch {} },
+    list: () => TEST ? fakeAdmin.list() : call("/rest/v1/orders?select=code,status,host,items,created_at,sent_at,activated_at&order=created_at.desc", { auth: true }),
+    people: (code) => TEST ? fakeAdmin.people(code) : call(`/rest/v1/order_people?select=id,name,phone,invite,wishes,santa,chosen&order_code=eq.${encodeURIComponent(code)}&order=id`, { auth: true }),
+    done: (code) => TEST ? fakeAdmin.done(code) : call(`/rest/v1/orders?code=eq.${encodeURIComponent(code)}`, { method: "PATCH", body: { status: "active", activated_at: new Date().toISOString() }, auth: true }),
+    setWishes: (code, id, wishes) => TEST ? fakeAdmin.setWishes(code, id, wishes) : call(`/rest/v1/order_people?order_code=eq.${encodeURIComponent(code)}&id=eq.${encodeURIComponent(id)}`, { method: "PATCH", body: { wishes }, auth: true }),
+  },
+  /* para la página pública de la fiesta: misma forma que makeBackend (list/add/remove) */
+  event(code) {
+    let guest = null; try { guest = localStorage.getItem("imd_guest"); } catch {}
+    if (!guest) { guest = crypto.randomUUID(); try { localStorage.setItem("imd_guest", guest); } catch {} }
+    const T = { dishes: "claim", custom: "extra", rsvp: "rsvp", letters: "letter" };
+    return {
+      list: async (type) => T[type] ? (await SUPA.rpc("event_list", { p_code: code, p_type: T[type], p_guest: guest })) || [] : [],
+      add: (type, row) => SUPA.rpc("event_add", { p_code: code, p_type: T[type], p_data: row, p_guest: guest }),
+      async remove(type, test) { if (type === "rsvp") return { ok: true }; /* la base reemplaza la respuesta anterior */ const rows = (await this.list(type)).filter((r) => r.mine && test(r)); for (const r of rows) await SUPA.rpc("event_remove", { p_code: code, p_type: T[type], p_id: r.id ?? r.name, p_guest: guest }); return { ok: true }; },
+    };
+  },
+};
+})();

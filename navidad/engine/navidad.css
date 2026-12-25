@@ -325,9 +325,9 @@ footer b{letter-spacing:.16em;font-weight:600;color:var(--fg)}
 /* seguinos en redes */
 .redes{text-align:center}.redes .lead{margin-inline:auto;max-width:560px}
 .redes-links{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:26px}
-.red{display:flex;align-items:center;gap:14px;padding:12px 22px 12px 12px;border-radius:22px;text-decoration:none;color:var(--fg);background:rgb(255 255 255/.6);border:1px solid var(--line);box-shadow:0 14px 30px -20px rgb(var(--dark)/.5);transition:transform .35s cubic-bezier(.2,1.6,.4,1),box-shadow .3s}
-.night .red{background:rgb(255 255 255/.06)}
-.red:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 20px 40px -20px rgb(var(--dark)/.6)}
+.red:not(.btn){display:flex;align-items:center;gap:14px;padding:12px 22px 12px 12px;border-radius:22px;text-decoration:none;color:var(--fg);background:rgb(255 255 255/.6);border:1px solid var(--line);box-shadow:0 14px 30px -20px rgb(var(--dark)/.5);transition:transform .35s cubic-bezier(.2,1.6,.4,1),box-shadow .3s}
+.night .red:not(.btn){background:rgb(255 255 255/.06)}
+.red:not(.btn):hover{transform:translateY(-3px) scale(1.02);box-shadow:0 20px 40px -20px rgb(var(--dark)/.6)}
 .red svg{width:48px;height:48px;flex:none;border-radius:14px}
 .red span{display:grid;text-align:left;line-height:1.25}.red b{font-weight:600}.red small{color:var(--soft);font-size:.85rem}
 .redes.mini{margin-top:34px;text-align:center}.redes.mini p{color:var(--soft);font-size:.92rem;max-width:520px;margin:0 auto}.redes.mini .redes-links{margin-top:14px}.redes.mini .red svg{width:40px;height:40px}

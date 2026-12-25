@@ -26,7 +26,7 @@
 
   function draw() { live = false; const x = u(); document.documentElement.lang = lang; document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.lang === lang));
     $("#nav").innerHTML = `<a href="#parties">${x.nav[0]}</a><a href="#how">${x.nav[1]}</a><a href="#prices">${x.nav[2]}</a><a class="btn sm" href="#ask">${x.cta}</a>`;
-    $("#pitch").innerHTML = `<p class="big">${x.h}</p><div><p class="sub">${x.sub}</p><div class="acts"><a class="btn" href="#parties">${x.play}</a><a class="btn glass" href="#prices">${x.prices}</a></div></div>`;
+    $("#pitch").innerHTML = `<p class="big"><span class="gratis">${x.fr}</span>${x.h}</p><div><p class="sub">${x.sub}</p><div class="acts"><a class="btn" href="#parties">${x.play}</a><a class="btn glass" href="#prices">${x.prices}</a></div><p class="letra">${x.frS}</p></div>`;
     $("#inside").innerHTML = `<h2>${x.iT}</h2><ul class="ins">${x.inside.map(([i, a, b]) => `<li><img src="assets/toys/${i}.webp" alt="" loading="lazy" width="150" height="150"><h3>${a}</h3><p>${b}</p></li>`).join("")}</ul>`;
     $("#how").innerHTML = `<h2>${x.hT}</h2><ol>${x.how.map(([a, b]) => `<li><h3>${a}</h3><p>${b}</p></li>`).join("")}</ol>`;
     const old = $("#askF") ? Object.fromEntries(new FormData($("#askF"))) : {}, wi = $("#askF") ? $("#askF").elements.what.selectedIndex : 0, di = $("#askF") ? $("#askF").elements.design.selectedIndex : 0;

@@ -24,3 +24,4 @@ footer{color:var(--soft);padding:20px var(--pad) 40px;display:flex;justify-conte
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
 
 .tiers.dos{grid-template-columns:repeat(2,minmax(0,1fr))}.tiers.dos .btn{margin-top:26px;align-self:flex-start}@media (max-width:760px){.tiers.dos{grid-template-columns:1fr}}
+.gratis{display:table;margin-bottom:14px;padding:7px 20px 8px;border-radius:99px;background:#fff;color:#000;font-size:clamp(1.25rem,2vw,1.7rem);font-weight:700;line-height:1.15;letter-spacing:-.01em}.letra{margin-top:14px;font-size:.82rem;line-height:1.45;color:var(--soft)}

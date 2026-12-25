@@ -33,11 +33,22 @@
     en: { k: "🎄 New · Christmas 2026", t: "This year, <em>no more socks</em>", p: "Make your family’s Christmas page: Secret Santa where everyone asks for 5 gifts they actually want (and nobody knows whose they are), potluck dinner, a table with everyone and a letter to Santa.", free: "🎁 Free for the first 100 families", b1: "Make my family’s 🎄", b2: "See an example", ho: "Ho ho ho!",
       rt: "Follow us", rp: "We’re a brand-new company and every follow helps us grow 💛", ig: "Follow on Instagram", tt: "Follow on TikTok", help: "Need help? Email us at", by: "Made by", nav: "Christmas 🎄" },
   };
+  const NY = {
+    es: { k: "🥂 Nuevo · Año Nuevo 2027", t: "Arrancá el 2027 <em>en familia</em>", p: "Amigo invisible con regalos que cada uno sí quiere, la canasta para repartir la cena, todos sentados a la mesa, las 12 uvas y la cuenta regresiva para el brindis.", b: "Armar la de mi familia 🥂", v: "Video: recorrido por una página de Año Nuevo de ejemplo", pl: "Pausar video", pp: "Ver video" },
+    en: { k: "🥂 New · New Year 2027", t: "Start 2027 <em>together</em>", p: "Secret Santa with gifts people actually want, a potluck list for dinner, everyone seated at the table, the 12 grapes and a countdown to the toast.", b: "Make my family’s 🥂", v: "Video: tour of a sample New Year page", pl: "Pause video", pp: "Play video" },
+  };
   const lang = () => (localStorage.getItem("imd_site") || document.documentElement.lang || "es").startsWith("es") ? "es" : "en";
   const sec = document.createElement("section"); sec.id = "navidad";
+  const ny = document.createElement("section"); ny.id = "anionuevo";
+  let quiet = matchMedia("(prefers-reduced-motion:reduce)").matches, seen = false;
+  const play = () => { const v = ny.querySelector("video"), b = ny.querySelector(".ny-p"); if (!v) return; v.muted = true; seen && !quiet ? v.play().catch(() => {}) : v.pause(); const x = NY[lang()]; b.textContent = quiet ? "▶" : "❚❚"; b.setAttribute("aria-label", quiet ? x.pp : x.pl); };
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; play(); }, { threshold: .25 }).observe(ny);
+  ny.addEventListener("click", (e) => { if (e.target.closest(".ny-p")) { quiet = !quiet; play(); } });
   const red = document.createElement("section"); red.id = "redes";
   function draw() {
-    const x = T[lang()];
+    const x = T[lang()], y = NY[lang()];
+    ny.innerHTML = `<div class="ny-t"><p class="xm-k">${y.k}</p><h2>${y.t}</h2><p class="lead">${y.p}</p><p class="xm-free">${x.free}</p><div class="xm-b"><a class="btn" href="/navidad/anfitrion.html?src=home">${y.b}</a></div></div>
+      <div class="ny-v"><video src="assets/site/v/anio-phone.mp4" poster="assets/site/v/anio-phone.jpg" muted loop playsinline preload="none" aria-label="${y.v}"></video><button class="ny-p" type="button"></button></div>`; play();
     sec.innerHTML = `<div class="xm-in"><p class="xm-k">${x.k}</p><h2>${x.t}</h2><p class="lead">${x.p}</p><p class="xm-free">${x.free}</p>
       <div class="xm-b"><a class="btn" href="/navidad/anfitrion.html?src=home">${x.b1}</a><a class="btn ghost" href="/navidad/?src=home">${x.b2}</a></div></div>
       <div class="camino" aria-hidden="true"><div class="santa"><span class="bubble">${x.ho}</span>${SANTA}</div></div>`;
@@ -53,7 +64,7 @@
   function mount() {
     const hero = document.querySelector("main .hero"), main = document.querySelector("main");
     if (!hero || !main) return;
-    hero.after(sec); main.append(red); draw();
+    hero.after(ny, sec); main.append(red); draw();
     // site.js vuelve a dibujar el menú y los textos al cambiar de idioma
     const foot = document.getElementById("foot");
     if (foot) new MutationObserver(draw).observe(foot, { childList: true });

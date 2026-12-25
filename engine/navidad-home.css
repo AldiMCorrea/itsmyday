@@ -27,3 +27,10 @@
 .santa .pompon{transform-box:fill-box;transform-origin:0 0;animation:paso .5s ease-in-out infinite alternate}
 .santa .bubble{position:absolute;left:96px;top:-34px;background:#fff;color:#3a1f24;font:700 1.25rem Caveat,cursive;padding:6px 14px;border-radius:18px;box-shadow:0 8px 18px rgb(0 0 0/.18);opacity:0;animation:jojo 26s linear infinite;white-space:nowrap}
 .santa .bubble::after{content:"";position:absolute;left:18px;bottom:-8px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}
+
+/* home: Año Nuevo con video */
+#anionuevo{margin:0 var(--pad) clamp(20px,3vw,36px);border-radius:36px;padding:clamp(36px,5vw,64px) clamp(24px,5vw,72px);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center;background:#0a0a0c;border:1px solid var(--line)}
+#anionuevo h2{font-family:var(--fat);font-weight:400;font-size:clamp(2.2rem,5vw,4rem);line-height:1.04;margin-bottom:18px}#anionuevo h2 em{color:#f2c56e;font-style:normal}#anionuevo .lead{color:#d9d7de;max-width:560px;margin:0}#anionuevo .xm-b{justify-content:flex-start}
+.ny-v{position:relative;justify-self:center;width:min(100%,300px)}.ny-v video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:34px;border:7px solid #1c1c21;outline:1px solid var(--line);background:#07080f}
+.ny-p{position:absolute;right:18px;bottom:18px;width:44px;height:44px;border-radius:50%;border:1px solid rgb(255 255 255/.4);background:rgb(0 0 0/.65);color:#fff;font-size:.85rem;cursor:pointer}.ny-p:focus-visible{outline:3px solid #f2c56e;outline-offset:3px}
+@media (max-width:760px){#anionuevo{grid-template-columns:1fr;text-align:center;border-radius:26px}#anionuevo .lead{margin:0 auto}#anionuevo .xm-b{justify-content:center}.ny-v{width:min(78%,280px)}}

@@ -30,6 +30,7 @@
 (async () => {
   const add = (src) => new Promise((ok, no) => document.body.appendChild(Object.assign(document.createElement("script"), { src, onload: ok, onerror: no })));
   const code = new URLSearchParams(location.search).get("e");
+  if (code === "8ac85e75") return location.replace("/newyear2027/"); // los Ávila festejan Año Nuevo: tienen su propio diseño
   if (!code) await add("events/navidad-demo.js?v=202612201851");
   else {
     let o = null; try { o = await SUPA.rpc("event_public", { p_code: code }); } catch (e) { console.warn(e); }

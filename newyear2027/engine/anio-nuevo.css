@@ -1,0 +1,40 @@
+/* Año Nuevo: medianoche y champán. Va después de navidad.css. */
+:root{--bg:#fffcf5;--mist:#fbf6ea;--fg:#1d1a16;--ink:#1d1a16;--dark:29 26 22;--soft:#6b6253;--line:#e8dcc2;--accent:#946611;--gold:#b98a2e;--green:#8a6414;--h1:#fbe3b0;--h2:#f6dfe0;--h3:#fff1cf;--card:#fffdf8}
+body.night{--bg:#07080f;--mist:#0a0c16;--fg:#f7f1e3;--soft:#b9b4a6;--line:#2b2c38;--accent:#efc873;--gold:#efc873;--green:#efc873;--h1:#2b2110;--h2:#2a1522;--h3:#131b38;--card:rgb(255 255 255/.045);--btn:#efc873;--btnfg:#1a1408}
+.btn.red:not(.line){--g:29 26 22;--a:.9;--t:#fff}
+.night .btn.red:not(.line){--g:239 200 115;--a:.92;--t:#1a1408;--spec:.6}
+.night #toast{background:#efc873;color:#1a1408}
+.clockn{margin:30px 0 0;color:var(--soft)}.clockn+.clock{margin-top:10px}
+.clock b{color:var(--accent)}
+.who .ok{color:#fffdf5}.night .who .ok{color:#1a1408}
+.tabla{background:radial-gradient(circle,rgb(239 200 115/.5) 0 1.5px,transparent 2px) 0 0/26px 26px,#14151f;box-shadow:0 30px 60px -30px rgb(var(--dark)/.45),0 0 0 8px #c99a3f,0 0 0 10px #8a6420!important}
+.runner{background:linear-gradient(90deg,#c99a3f,#f0cf86 50%,#c99a3f)}.runner::before,.runner::after{border-color:rgb(60 40 8/.35)!important}
+/* sin amigo invisible: la página queda con canasta, mesa, uvas y deseo */
+.sinregalos :is(#regalos,#ai,.how,.ruleta,.hero .cta .sm,nav a[href="#regalos"],nav a[href="#ai"]){display:none}
+/* 12 uvas */
+.racimo{position:relative;width:min(430px,100%);aspect-ratio:1/1.06;margin:0 auto}
+.racimo svg{position:absolute;left:0;top:-5%;width:100%;z-index:3;pointer-events:none}
+.uva{position:absolute;width:23%;aspect-ratio:1/1.08;margin:-11.5% 0 0 -11.5%;border:0;border-radius:50%;color:#fff;background:radial-gradient(circle at 32% 26%,#fff 0 4%,transparent 13%),radial-gradient(circle at 36% 32%,#b8d56a,#7da33a 48%,#47691c 88%);box-shadow:inset -6px -10px 18px rgb(20 40 0/.45),0 10px 18px -8px rgb(0 0 0/.5);transition:transform .45s cubic-bezier(.2,1.6,.4,1),opacity .4s;font:500 1.25rem var(--title);text-shadow:0 1px 4px rgb(20 40 0/.8)}
+.uva:hover{transform:scale(1.07)}.uva:active{transform:scale(.9)}
+.uva.no{transform:scale(.2);opacity:0;pointer-events:none}
+.pred{margin-top:26px;min-height:132px;border-radius:26px;padding:22px 26px;background:var(--mist);border:1px solid var(--line);max-width:460px}
+.pred b{font:italic 500 1.7rem/1.1 var(--title);color:var(--accent)}.pred p{font-size:1.12rem;margin-top:6px}
+#uvaN{margin-top:14px;min-height:44px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+/* deseo */
+#deseo{text-align:center;background:radial-gradient(50vw 30vw at 50% 110%,var(--h1),transparent 70%),var(--mist)}#deseo .lead{margin-inline:auto}
+#deseoF{max-width:640px;margin:34px auto 0}#deseoF label{display:block;text-align:left;margin:0 0 8px 6px}
+.lanza{display:flex;gap:10px}.lanza input{border-radius:999px;padding:16px 24px;font-size:1.1rem;min-width:0}.lanza .btn{flex:none}
+.ideas{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:18px}
+@media (max-width:560px){.lanza{flex-direction:column}}
+/* últimos 10 segundos */
+#final{position:fixed;inset:0;z-index:2;display:grid;place-content:center;justify-items:center;gap:24px;background:rgb(7 8 15/.88);color:#f7e2ae;text-align:center;z-index:30}
+#final b{font:500 min(62vw,62vh)/1 var(--title);animation:late 1s both}#final strong{font:italic 500 clamp(3.4rem,13vw,9rem)/1 var(--title)}
+@keyframes late{from{transform:scale(1.35);opacity:0}25%{opacity:1}to{transform:scale(.92);opacity:.85}}
+body:has(#final) #sky{z-index:31}
+/* cielo oscuro mientras se lee el deseo */
+#cielo{position:fixed;inset:0;z-index:30;background:rgb(7 8 15/.98);animation:noche .7s both;transition:opacity .8s}#cielo.va{opacity:0}@keyframes noche{from{opacity:0}}
+body:has(#cielo) #sky{z-index:31}
+.stage .tap{bottom:-22px}
+@media (max-width:860px){.stage{margin-bottom:38px}.stage .tap{bottom:-26px}}
+.who .av,.seat:not(.empty) .av{color:#1d1a16}
+.ruleta+.cta{margin-top:22px}

@@ -75,7 +75,7 @@ function reveal() {
   (async () => { const c = $(".stage canvas"); try { g3d = await Gifts3D(c, { mode: "single", night: !!F.night, paper: F.paper, onOpen: open }); if (ch != null) g3d.open(); } catch (e) { console.warn(e); $(".stage").addEventListener("click", open); } })();
 }
 const card = (w, i, on) => { const link = w.link || ml(w.label);
-  return `<article class="wish${on ? " chosen" : ""}" style="--i:${i}"><figure><div class="noimg">${["🎁", "🎀", "✨", "💝", "🌟"][i % 5]}</div></figure>${on ? `<span class="ribbon mine">Lo regalás vos ✨</span>` : ""}
+  return `<article class="wish${on ? " chosen" : ""}" style="--i:${i}"><figure>${window.fotoDe?.(w.label, i) ? `<img src="assets/gifts/${fotoDe(w.label, i)}.jpg" alt="" loading="lazy">` : `<div class="noimg">${["🎁", "🎀", "✨", "💝", "🌟"][i % 5]}</div>`}</figure>${on ? `<span class="ribbon mine">Lo regalás vos ✨</span>` : ""}
     <div class="b"><h4>${esc(w.label)}</h4><span class="price">${[money(w.price), w.link ? "en " + shop(w.link) : "buscar en Mercado Libre"].filter(Boolean).join(" · ")}</span>
     <div class="acts">${on ? `<a class="btn red" target="_blank" rel="noopener" href="${esc(link)}">Comprar ↗</a><button class="btn sm" data-pick="-1">Cambiar</button>`
       : `<button class="btn red" data-pick="${i}">Elijo este 🎁</button><a class="btn sm" target="_blank" rel="noopener" href="${esc(link)}">Ver ↗</a>`}</div></div></article>`; };

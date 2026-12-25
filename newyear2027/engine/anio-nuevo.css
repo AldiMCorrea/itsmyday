@@ -39,3 +39,11 @@ body:has(#cielo) #sky{z-index:31}
 .who .av,.seat:not(.empty) .av{color:#1d1a16}
 .ruleta+.cta{margin-top:22px}
 .hero h1{line-height:1.08}
+/* canasta libre */
+.libre{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}.libre .btn{grid-column:1/-1}
+@media (max-width:560px){.libre{grid-template-columns:1fr}}
+.night select option{background:#14151f;color:#f7f1e3}
+.vacia{margin:26px 0 6px;padding:30px 20px;text-align:center;border:1.5px dashed var(--line);border-radius:22px;color:var(--soft);font-size:1.1rem}
+/* fotos de los regalos a la vista, sin el papel que las tapa */
+.wish.wrapped:has(img) .paper{display:none}
+#canasta .dish.full .n b{font-weight:500;color:inherit;text-decoration:none}

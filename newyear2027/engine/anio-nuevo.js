@@ -107,11 +107,11 @@ window.SKIN = {
   pop() { party(1600); },
   t: {
     es: { nav: ["Regalos", "Canasta", "La mesa", "Amigo invisible"], day: "Día", night: "Noche", merry: "¡Feliz 2027! 🥂", clockNote: "Para el brindis faltan", tap: "Tocá la botella para descorchar", music: "Música de Año Nuevo",
-      potT: "Cena a la <i>canasta</i>", potP: "Tocá lo que vas a llevar así no terminamos con cinco ensaladas rusas y ninguna sidra.", tableP: "Todos los que brindan juntos y lo que trae cada uno.", rsvpP: "Así sabemos cuántas copas poner para el brindis.",
+      potT: "Cena a la <i>canasta</i>", potP: "Escribí lo que vas a llevar y mirá qué trae cada uno.", freeL: "¿Qué llevás?", freePh: "Escribí tu plato o bebida", freeC: "Es para…", freeB: "Sumarlo a la mesa", freeE: "La mesa está vacía. ¡Arrancá vos! 🥂", freeN: (n) => n ? (n === 1 ? "Ya hay 1 cosa en la mesa" : `Ya hay ${n} cosas en la mesa`) : "", tableP: "Todos los que brindan juntos y lo que trae cada uno.", rsvpP: "Así sabemos cuántas copas poner para el brindis.",
       steps: [["Pedí tu regalo", "Cada uno suma lo que le encantaría para empezar el año, con el link de la tienda."], ["Nadie sabe de quién es", "Todos los deseos van a la mesa misteriosa. Nadie ve quién pidió qué."], ["El amigo invisible lo revela", "Abrís tu link, descubrís a quién le regalás y qué pidió."]],
       ownB: "Panel del anfitrión 🥂", demoB: "Armar la mía 🥂" },
     en: { nav: ["Gifts", "Potluck", "The table", "Secret Santa"], day: "Day", night: "Night", merry: "Happy 2027! 🥂", clockNote: "Time left until the toast", tap: "Tap the bottle to pop it", music: "New Year music",
-      potP: "Tap what you're bringing so we don't end up with five potato salads and no bubbly.", tableP: "Everyone toasting together, and what each one brings.", rsvpP: "So we know how many glasses to set for the toast.",
+      potP: "Write what you're bringing and see what everyone else brings.", freeL: "What are you bringing?", freePh: "Write your dish or drink", freeC: "It's for…", freeB: "Add to the table", freeE: "The table is empty. You go first! 🥂", freeN: (n) => n ? (n === 1 ? "1 thing on the table so far" : `${n} things on the table so far`) : "", tableP: "Everyone toasting together, and what each one brings.", rsvpP: "So we know how many glasses to set for the toast.",
       steps: [["Ask for your gift", "Each person adds what they'd love to start the year with, with the store link."], ["Nobody knows whose it is", "All the wishes go to the mystery table. Nobody sees who asked for what."], ["Secret Santa reveals it", "Open your link and find out who you got and what they want."]],
       ownB: "Host panel 🥂", demoB: "Make mine 🥂" } },
 };

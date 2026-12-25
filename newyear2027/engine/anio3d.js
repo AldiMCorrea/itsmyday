@@ -34,7 +34,12 @@ window.Gifts3D = async function (canvas, opts = {}) {
   const dot = (() => { const c = document.createElement("canvas"); c.width = c.height = 32; const x = c.getContext("2d"), g = x.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, "#fff"); g.addColorStop(.5, "#ffffffbb"); g.addColorStop(1, "#fff0"); x.fillStyle = g; x.fillRect(0, 0, 32, 32); return new T.CanvasTexture(c); })();
   const pts = (n, size, color) => { const g = new T.BufferGeometry(), a = new Float32Array(n * 3).fill(999); g.setAttribute("position", new T.BufferAttribute(a, 3)); const p = new T.Points(g, new T.PointsMaterial({ size, map: dot, color, transparent: true, depthWrite: false })); p.frustumCulled = false; return [p, a, g.attributes.position]; };
   const bub = cups.map((c) => { const [p, a, at] = pts(22, .035, "#fff6dc"); for (let i = 0; i < 22; i++) { const q = Math.random() * 6.3, d = Math.random() * .1; a.set([Math.cos(q) * d, .68 + Math.random() * .5, Math.sin(q) * d], i * 3); } c.add(p); return [a, at]; });
-  const N = 260, [foam, fa, fat] = pts(N, .085, "#fff3d2"), fv = new Float32Array(N * 3), fl = new Float32Array(N); world.add(foam); let fi = 0;
+  const N = 900, [foam, fa, fat] = pts(N, .1, "#fffaf0"), fv = new Float32Array(N * 3), fl = new Float32Array(N); world.add(foam); let fi = 0;
+  // espuma espesa: bolitas que asoman por el pico, se hinchan y chorrean pegadas a la botella
+  const M = 260, crema = new T.InstancedMesh(new T.IcosahedronGeometry(1, 2), new T.MeshPhysicalMaterial({ color: "#fffdf6", roughness: .55, sheen: 1, sheenColor: new T.Color("#fff"), emissive: "#fff3dc", emissiveIntensity: .22 }), M); crema.frustumCulled = false; bottle.add(crema);
+  const cr = Array.from({ length: M }, () => ({ t: 0 })), mx = new T.Matrix4(), q0 = new T.Quaternion(), vp = new T.Vector3(), vs = new T.Vector3(), PF = [[1.95, .05], [1.87, .13], [1.8, .135], [1.52, .14], [1.34, .21], [1.12, .32], [.95, .345], [0, .345]]; let ci = 0, debt = 0;
+  const radio = (y) => { for (let i = 1; i < PF.length; i++) if (y >= PF[i][0]) { const [a, ra] = PF[i - 1], [b, rb] = PF[i], k = Math.min(1, (a - y) / (a - b)); return ra + (rb - ra) * Math.max(0, k); } return .345; };
+  for (let i = 0; i < M; i++) crema.setMatrixAt(i, mx.makeScale(0, 0, 0));
 
   // descorchar
   let popT = -1; const tip = new T.Vector3();
@@ -52,9 +57,13 @@ window.Gifts3D = async function (canvas, opts = {}) {
     if (popT >= 0) { popT += dt; const p = popT;
       if (p < .5) bottle.rotation.z = -.1 + Math.sin(p * 60) * .035;
       else { const k = p - .5; bottle.rotation.z = -.1; cork.position.y = 1.8 + k * 6 - k * k * 1.4; cork.rotation.z = k * 9; cork.visible = k < 1.6;
-        if (k < 1.1) { tip.set(0, 1.9, 0); bottle.localToWorld(tip); world.worldToLocal(tip); for (let j = 0; j < 5; j++) { const i = fi++ % N; fa.set([tip.x, tip.y, tip.z], i * 3); fv.set([(Math.random() - .5) * 1.3 + .15, 2.2 + Math.random() * 2.2, (Math.random() - .5) * 1.3], i * 3); fl[i] = 1; } } }
-      if (p > 5) { popT = -1; cork.visible = true; cork.position.y = 1.8; cork.rotation.z = 0; } }
-    for (let i = 0; i < N; i++) if (fl[i] > 0) { fl[i] -= dt * .75; fv[i * 3 + 1] -= dt * 5; for (let k = 0; k < 3; k++) fa[i * 3 + k] += fv[i * 3 + k] * dt; if (fl[i] <= 0) fa[i * 3 + 1] = 999; } fat.needsUpdate = true;
+        if (k < 2.6) { tip.set(0, 1.9, 0); bottle.localToWorld(tip); world.worldToLocal(tip); const f = k < .9 ? 1 : 1 - (k - .9) / 1.7; // chorro fuerte que se va calmando
+          debt += dt * (520 * f + 40); while (debt > 1) { debt--; const i = fi++ % N, w = .35 + .75 * f; fa.set([tip.x + (Math.random() - .5) * .1, tip.y, tip.z + (Math.random() - .5) * .1], i * 3); fv.set([(Math.random() - .5) * w * 1.5 + .12, (1 + 3.4 * f) * (.55 + Math.random() * .6), (Math.random() - .5) * w * 1.5], i * 3); fl[i] = 1; }
+          for (let j = 0; j < 3; j++) if (Math.random() < dt * 60 * (.35 + .5 * f)) Object.assign(cr[ci++ % M], { t: .001, d: 2 + Math.random() * 1.5, a: Math.random() * 6.283, y: 1.9 + Math.random() * .1, v: .12 + Math.random() * .5, s: .045 + Math.random() * .055 }); } }
+      if (p > 6) { popT = -1; cork.visible = true; cork.position.y = 1.8; cork.rotation.z = 0; } }
+    for (let i = 0; i < M; i++) { const c = cr[i]; if (!c.t) continue; c.t += dt; c.y -= dt * c.v * Math.min(1, c.t * 1.6); const k = c.t / c.d, ra = radio(c.y) + c.s * .25, z = k >= 1 || c.y < .04 ? 0 : c.s * Math.min(1, c.t * 7) * (k > .7 ? (1 - k) / .3 : 1); if (!z) c.t = 0;
+      crema.setMatrixAt(i, mx.compose(vp.set(Math.cos(c.a) * ra, c.y, Math.sin(c.a) * ra), q0, vs.setScalar(z))); } crema.instanceMatrix.needsUpdate = true;
+    for (let i = 0; i < N; i++) if (fl[i] > 0) { fl[i] -= dt * .8; fv[i * 3 + 1] -= dt * 5; for (let k = 0; k < 3; k++) fa[i * 3 + k] += fv[i * 3 + k] * dt; if (fl[i] <= 0) fa[i * 3 + 1] = 999; } fat.needsUpdate = true;
     R.render(scene, cam); }
   requestAnimationFrame(loop);
   const setNight = (n) => { R.toneMappingExposure = n ? 1.05 : 1.2; scene.environmentIntensity = n ? .85 : 1.15; key.intensity = n ? 2.2 : 3; }; setNight(!!opts.night);

@@ -245,10 +245,10 @@ function render() {
   </section>
 
   <section id="canasta"><div class="split">
-    <div class="reveal"><h2>${U.potT}</h2><p class="lead">${U.potP}</p><div class="bar"><i id="barI"></i></div><p class="small" id="left"></p>
+    <div class="reveal"><h2>${U.potT}</h2><p class="lead">${U.potP}</p><div class="bar"${X.openPot ? " hidden" : ""}><i id="barI"></i></div><p class="small" id="left"></p>
       <label style="max-width:360px;margin-top:22px">${U.yourName}<input id="me" maxlength="40" autocomplete="name" placeholder="${esc(U.namePh)}" value="${esc(me)}"></label></div>
-    <div class="panel reveal"><div id="dishes"></div>
-      <div style="margin-top:18px"><button class="btn sm" id="otherB">${U.other}</button>
+    <div class="panel reveal">${X.openPot ? `<form id="libreF" class="libre"><label>${U.freeL}<input id="libreI" maxlength="50" required autocomplete="off" placeholder="${esc(U.freePh)}"></label><label>${U.freeC}<select id="libreC">${Object.entries(U.cats).map(([k, v]) => `<option value="${k}"${k === "main" ? " selected" : ""}>${v}</option>`).join("")}</select></label><button class="btn red">${U.freeB}</button></form>` : ""}<div id="dishes"></div>
+      <div style="margin-top:18px"${X.openPot ? " hidden" : ""}><button class="btn sm" id="otherB">${U.other}</button>
       <form id="otherF" class="row" hidden style="margin-top:12px"><input id="otherI" maxlength="50" placeholder="${esc(U.otherPh)}"><button class="btn" style="flex:0 0 auto">${esc(lang === "es" ? "Agregar" : "Add")}</button></form></div></div>
   </div></section>
 
@@ -317,7 +317,7 @@ async function drawGifts() {
     ${mine.length < MAXW ? `<article class="wish ghost" style="--i:${mine.length}"><span class="big">✨</span><h4>${U.addName}</h4>
       <form class="addw" id="addF"><input id="addN" maxlength="60" placeholder="${esc(U.addName)}" required><input id="addL" type="url" inputmode="url" maxlength="500" placeholder="${esc(U.addLink)}" required><input id="addP" inputmode="numeric" maxlength="9" placeholder="${esc(U.addPrice)}"><button class="btn red">${U.add}</button></form></article>` : `<p class="small">${U.full}</p>`}</div>`;
   // mesa misteriosa: todos los deseos mezclados y sin nombre
-  const all = X.live ? X.mystery.map((w, i) => ({ w: { ...w, es: w.label, en: w.label }, k: hash(w.label + i) }))
+  const all = X.live ? X.mystery.map((w, i) => ({ w: { ...w, img: window.fotoDe?.(w.label, i), es: w.label, en: w.label }, k: hash(w.label + i) }))
     : lists.flatMap((l, i) => l.map((w) => ({ w, k: hash(X.members[i].id + w.id) }))).sort((a, b) => a.k - b.k);
   $("#mystery").innerHTML = all.map(({ w, k }, i) => `<article class="wish wrapped" style="--i:${i % 12};--p:${(SK.wraps || ["#c2353b", "#2f6b4f", "#b98a2e", "#1d2f5c", "#d97c8a"])[k % 5]}">
     <figure>${pic(w.img)}<span class="paper" aria-hidden="true"></span></figure><div class="b"><h4>${esc(wname(w))}</h4><span class="price">${money(w.price)}</span><span class="whose">${U.whose}</span></div></article>`).join("");
@@ -326,14 +326,15 @@ async function drawGifts() {
 
 /* canasta */
 const dishName = (d) => d[lang] || d.es || d.en;
-async function allDishes() { const rows = await db.list("dishes"), custom = await db.list("custom"); return { rows, list: [...X.dishes, ...custom.map((c) => ({ id: c.id, cat: "extra", n: 1, en: c.label, es: c.label }))] }; }
+async function allDishes() { const rows = await db.list("dishes"), custom = await db.list("custom"); return { rows, list: [...(X.openPot ? [] : X.dishes), ...custom.map((c) => ({ id: c.id, cat: T.es.cats[c.cat] ? c.cat : "extra", n: 1, en: c.label, es: c.label }))] }; }
 async function drawDishes() {
   const { rows, list } = await allDishes(), U = u(); let missing = 0, total = 0;
   $("#dishes").innerHTML = Object.keys(U.cats).map((c) => { const items = list.filter((d) => d.cat === c); if (!items.length) return "";
     return `<div class="cat"><h3>${U.cats[c]}</h3>${items.map((d) => { const who = rows.filter((r) => r.id === d.id), mine = who.some((r) => r.mine), full = who.length >= d.n; total += d.n; missing += Math.max(0, d.n - who.length);
       return `<div class="dish${full ? " full" : ""}"><span class="art">${window.foodArt ? foodArt(d) : ""}</span><div class="n"><b>${esc(dishName(d))}</b>${d.n > 1 ? ` <small class="small">(${who.length}/${d.n})</small>` : ""}<div class="chips">${who.map((r) => `<span class="tag${r.mine ? " me" : ""}">${esc(r.name)}</span>`).join("")}</div></div>
         ${mine ? `<button class="btn sm" data-drop="${esc(d.id)}">${U.drop}</button>` : full ? `<span aria-hidden="true">✅</span>` : `<button class="btn sm" data-bring="${esc(d.id)}">${U.bring}</button>`}</div>`; }).join("")}</div>`; }).join("");
-  $("#barI").style.width = (total ? (1 - missing / total) * 100 : 0) + "%"; $("#left").textContent = U.left(missing);
+  $("#barI").style.width = (total ? (1 - missing / total) * 100 : 0) + "%"; $("#left").textContent = X.openPot ? U.freeN(list.length) : U.left(missing);
+  if (X.openPot && !list.length) $("#dishes").innerHTML = `<p class="vacia">${U.freeE}</p>`;
 }
 async function bring(id, label) {
   if (!needMe()) return;
@@ -424,7 +425,7 @@ function bind() {
     else if (b.dataset.me && !X.live) { meId = b.dataset.me; ls.set("imd_xmas_me", meId); const m = X.members.find((x) => x.id === meId); if (!me) { me = m.name; ls.set("imd_xmas_name", me); if ($("#me")) $("#me").value = me; } await drawGifts(); $("#mine").scrollIntoView({ behavior: "smooth", block: "nearest" }); }
     else if (b.dataset.delw) { await db.remove("wishes", (r) => r.id === b.dataset.delw && r.member === meId); toast(u().removed); drawGifts(); }
     else if (b.dataset.bring) bring(b.dataset.bring);
-    else if (b.dataset.drop) { await db.remove("dishes", (r) => r.id === b.dataset.drop && r.mine); toast(u().dropped); drawDishes(); drawTable(); }
+    else if (b.dataset.drop) { await db.remove("dishes", (r) => r.id === b.dataset.drop && r.mine); if (X.openPot) await db.remove("custom", (r) => r.id === b.dataset.drop && r.mine); toast(u().dropped); drawDishes(); drawTable(); }
     else if (b.id === "otherB") { $("#otherF").hidden = false; $("#otherI").focus(); }
     else if (b.dataset.go) { going = b.dataset.go; $$("[data-go]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); $("#howW").hidden = going !== "yes"; }
     else if (b.dataset.n) { howN = Math.max(1, Math.min(10, howN + +b.dataset.n)); $("#howN").textContent = howN; }
@@ -432,7 +433,8 @@ function bind() {
   });
   app.addEventListener("submit", async (e) => {
     e.preventDefault(); const f = e.target, U = u();
-    if (f.id === "otherF") { const label = $("#otherI").value.trim(); if (!label || !needMe()) return; const id = "x" + Date.now().toString(36); await db.add("custom", { id, label }); $("#otherI").value = ""; $("#otherF").hidden = true; bring(id, label); }
+    if (f.id === "libreF") { const label = $("#libreI").value.trim(); if (!label || !needMe()) return; const id = "x" + Date.now().toString(36), cat = $("#libreC").value; await db.add("custom", { id, label, cat, mine: true }); $("#libreI").value = ""; bring(id, label); }
+    else if (f.id === "otherF") { const label = $("#otherI").value.trim(); if (!label || !needMe()) return; const id = "x" + Date.now().toString(36); await db.add("custom", { id, label }); $("#otherI").value = ""; $("#otherF").hidden = true; bring(id, label); }
     else if (f.id === "addF") {
       if (!meId) return toast(U.pickMe);
       const label = $("#addN").value.trim(), link = $("#addL").value.trim(), price = +($("#addP").value.replace(/\D/g, "")) || 0;

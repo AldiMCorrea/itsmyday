@@ -137,6 +137,7 @@ function drawNames(names, avoid) {
   return null;
 }
 const baseURL = () => location.origin + location.pathname;
+const PER = (name) => window.PERSONAJES?.[X.code || new URLSearchParams(location.search).get("e")]?.[String(name).trim().toLowerCase()];
 const member = (name) => X.members.find((m) => m.name.toLowerCase() === String(name).trim().toLowerCase());
 /* deseos de una persona: los del archivo del evento + los que cargó desde la página */
 async function wishesOf(m) { const custom = (await db.list("wishes")).filter((w) => w.member === m.id); return [...m.wish, ...custom.map((c) => ({ ...c, custom: true, es: c.label, en: c.label }))]; }
@@ -308,7 +309,7 @@ function needMe() { me = ($("#me")?.value || me || "").trim(); if (!me) { toast(
 async function drawGifts() {
   const U = u(), lists = await Promise.all(X.members.map(wishesOf)), has = (i) => X.live ? X.members[i].done : lists[i].length > 0, withW = X.members.filter((_, i) => has(i)).length;
   $("#done").textContent = (X.live ? "" : "· ") + U.done(withW, X.members.length);
-  $("#fam").innerHTML = X.members.map((m, i) => `<button class="who" role="tab" data-me="${esc(m.id)}" aria-pressed="${m.id === meId}" style="--c:${esc(m.color)}"><span class="av">${esc(m.emoji)}${has(i) ? `<i class="ok" aria-hidden="true">✓</i>` : ""}</span><span>${esc(m.name)}${m.age ? `<small>${esc(U.age(m.age))}</small>` : ""}</span></button>`).join("");
+  $("#fam").innerHTML = X.members.map((m, i) => `<button class="who" role="tab" data-me="${esc(m.id)}" aria-pressed="${m.id === meId}" style="--c:${esc(PER(m.name)?.c || m.color)}"><span class="av${PER(m.name) ? " per" : ""}">${PER(m.name)?.svg || esc(m.emoji)}${has(i) ? `<i class="ok" aria-hidden="true">✓</i>` : ""}</span><span>${esc(m.name)}${m.age ? `<small>${esc(U.age(m.age))}</small>` : ""}</span></button>`).join("");
   const m = X.members.find((x) => x.id === meId), mine = m ? lists[X.members.indexOf(m)] : [];
   $("#mine").innerHTML = !m ? "" : `<div class="listhead"><div><h3>${m.emoji} ${esc(U.myList(m.name))}</h3>${m.kid ? `<p class="letter">${esc(U.letter(m.name))}</p>` : ""}</div></div>
     <div class="wishes">${mine.map((w, i) => `<article class="wish" style="--i:${i}"><figure>${pic(w.img)}</figure><span class="ribbon mine">${U.mine} ✨</span>
@@ -347,11 +348,13 @@ async function bring(id, label) {
 let going = "yes", howN = 1;
 async function drawTable(pop) {
   const box = $("#mesaBox"); if (!box) return;
-  const U = u(), rsvp = (await db.list("rsvp")).filter((r) => r.going === "yes"), { rows, list } = await allDishes();
-  const seats = rsvp.flatMap((r) => { const m = member(r.name), base = { name: r.name, emoji: m?.emoji, c: m?.color, mine: !!me && r.name.toLowerCase() === me.toLowerCase() };
+  const U = u(), all0 = await db.list("rsvp"), rsvp = all0.filter((r) => r.going === "yes"), { rows, list } = await allDishes(), low = (n) => String(n).trim().toLowerCase();
+  // X.sitAll: los participantes ya tienen su silla; el que avisa que no va la libera
+  const sit = X.sitAll ? X.members.filter((m) => !all0.some((r) => low(r.name) === low(m.name))).map((m) => ({ name: m.name, count: 1 })) : [];
+  const seats = [...rsvp, ...sit].flatMap((r) => { const m = member(r.name), base = { name: r.name, per: PER(r.name), emoji: m?.emoji, c: m?.color, mine: !!me && r.name.toLowerCase() === me.toLowerCase() };
     return [base, ...Array.from({ length: Math.max(0, (r.count || 1) - 1) }, () => ({ name: "+1", sub: U.plusOne(r.name), emoji: "🙂", c: base.c, mine: base.mine }))]; });
-  const people = seats.length; $("#tally").textContent = people ? "· " + U.going(people, rsvp.length) : "";
-  const all = [...seats, { empty: true }], n = all.length, wide = box.clientWidth >= 640;
+  const people = seats.length; $("#tally").textContent = X.sitAll ? (U.seated ? "· " + U.seated(people) : "") : people ? "· " + U.going(people, rsvp.length) : "";
+  const all = X.sitAll ? seats : [...seats, { empty: true }], n = all.length, wide = box.clientWidth >= 640;
   // lugares: una cabecera en cada punta y el resto repartido en los dos lados largos
   const ends = n >= 4 ? 2 : 0, side = Math.ceil((n - ends) / 2), pos = [], plates = [];
   for (let i = 0; i < n; i++) {
@@ -365,15 +368,16 @@ async function drawTable(pop) {
   const claimed = [...new Set(rows.map((r) => r.id))].map((id) => list.find((d) => d.id === id)).filter(Boolean);
   const bringBy = (name) => rows.filter((r) => r.name.toLowerCase() === name.toLowerCase()).map((r) => list.find((d) => d.id === r.id)).filter(Boolean);
   box.className = "mesa " + (wide ? "h" : "v");
-  box.innerHTML = `<div class="tabla"><div class="runner"></div>
+  const html = `<div class="tabla"><div class="runner"></div>
     <div class="centro">${claimed.map((d, i) => `<span class="plato" style="--i:${i}" title="${esc(dishName(d))}">${foodArt(d)}</span>`).join("")}
       ${[0, 1, 2].map((i) => `<span class="vela" style="--i:${i}"><i></i></span>`).join("")}</div></div>
     ${all.map((s, i) => s.empty ? "" : `<span class="cubierto" style="left:${plates[i][0]}%;top:${plates[i][1]}%;--i:${i}"><i></i></span>`).join("")}
     ${all.map((s, i) => { const [x, y] = pos[i];
       if (s.empty) return `<a class="seat empty" href="#rsvp" style="left:${x}%;top:${y}%;--i:${i}"><span class="av">＋</span><b>${U.seatMe}</b></a>`;
       const dish = s.name === "+1" ? [] : bringBy(s.name);
-      return `<div class="seat${s.mine ? " me" : ""}" style="left:${x}%;top:${y}%;--i:${i};--c:${esc(s.c || `hsl(${hash(s.sub || s.name) % 360} 60% 85%)`)}">
-        <span class="av">${s.emoji || esc(s.name[0].toUpperCase())}</span><b>${esc(s.name)}</b>${s.sub ? `<small>${esc(s.sub)}</small>` : ""}${dish.length ? `<small class="trae">🧺 ${dish.slice(0, 2).map((d) => esc(dishName(d))).join(" · ")}</small>` : ""}</div>`; }).join("")}`;
+      return `<div class="seat${s.mine ? " me" : ""}" style="left:${x}%;top:${y}%;--i:${i};--c:${esc(s.per?.c || s.c || `hsl(${hash(s.sub || s.name) % 360} 60% 85%)`)}">
+        <span class="av${s.per ? " per" : ""}">${s.per?.svg || s.emoji || esc(s.name[0].toUpperCase())}</span><b>${esc(s.name)}</b>${s.sub ? `<small>${esc(s.sub)}</small>` : ""}${dish.length ? `<small class="trae">🧺 ${dish.slice(0, 2).map((d) => esc(dishName(d))).join(" · ")}</small>` : ""}</div>`; }).join("")}`;
+  if (box._h !== html || !box.firstChild) { box._h = html; box.innerHTML = html; } // sin cambios no se redibuja (cada 30 s parpadeaba)
   if (pop) { const el = $(".seat.me", box); if (el) setTimeout(() => boom(el), 700); }
 }
 let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(drawTable, 200); });

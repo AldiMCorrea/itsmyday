@@ -2,5 +2,6 @@
    Si la persona cargó su propio link, se usa el suyo. Pestañas y arreglo de la viola son servicios: sin link de afiliado. */
 (() => {
 const L = [[/lo que sea|lo que venga|ni idea|no s[eé]( |$)|sorpresa|^algo$/, "1Qe9EkD"], [/pesta|viola/, null], [/mascarilla/, "2Dh2yzM"], [/skincare/, "1hTHxA4"], [/librer/, "2rRehBC"], [/mochila negra/, "1U7pPn4"], [/mochil/, "19xMci2"], [/cartera/, "2EHEhtf"], [/arom[aá]tica/, "2U8Ki7p"], [/planta/, "2QKG1E1"], [/chocolate|bomb[oó]n/, "347T3oS"], [/antiparra/, "2gu5vAR"], [/whisky/, "14toB83"], [/boxer/, "2mKDpSU"], [/gorra/, "2EL2hsG"], [/p[aá]del/, "1XsJxGz"], [/yoga/, "2Jf9HLP"], [/pep+a/, "2d4FRwX"], [/mu[ñn]ecas/, "1vyn35L"], [/disco/, "2BH3zyw"], [/zapa/, "2YDL9af"], [/dinosaurio/, "1NCcZk1"], [/monopoly/, "2eCAzD8"], [/teg\b/, "2oFPLLW"], [/pantal[oó]n/, "2R5XQGB"], [/perfume/, "14AN83Q"], [/rasti/, "23msv8M"], [/bebote/, "2v4VeXf"], [/remera/, "2ts7jcK"], [/pizarra/, "19NXzzz"]];
-window.linkDe = (label) => { const l = String(label || "").trim().toLowerCase(), m = L.find(([re]) => re.test(l)); return m && m[1] ? "https://meli.la/" + m[1] : ""; };
+window.linkDe = (label) => { if (!/[?&]e=8ac85e75(&|$)/.test(location.search)) return ""; // elegidos para los Ávila (talles y modelos): las demás familias usan su propia búsqueda
+  const l = String(label || "").trim().toLowerCase(), m = L.find(([re]) => re.test(l)); return m && m[1] ? "https://meli.la/" + m[1] : ""; };
 })();

@@ -9,11 +9,13 @@ const toast = (m) => { const t = $("#toast"); t.textContent = m; t.classList.add
 const money = (n) => n ? new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).format(n) : "";
 const shop = (u) => /mercadoli[bv]re|meli\.la/i.test(u) ? "Mercado Libre" : /amazon\./i.test(u) ? "Amazon" : "la tienda";
 const ml = (label) => "https://listado.mercadolibre.com.ar/" + encodeURIComponent(String(label).trim().toLowerCase().replace(/\s+/g, "-"));
-const page = () => `./?e=${encodeURIComponent(code)}${q}`;
+/* otra fiesta (Año Nuevo): window.FIESTA = { icon, night, paper, confetti, pages: { código: dirección } } */
+const F = window.FIESTA || {}, ICON = F.icon || "🎄";
+const page = () => F.pages?.[code] || `${F.page || "./"}?e=${encodeURIComponent(code)}${q}`;
 
 const cv = $("#sky"), cx = cv.getContext("2d"); let bits = [];
 function size() { const d = Math.min(devicePixelRatio || 1, 2); cv.width = innerWidth * d; cv.height = innerHeight * d; cx.setTransform(d, 0, 0, d, 0, 0); } size(); addEventListener("resize", size);
-function confetti(el) { const r = el ? el.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 3, width: 0, height: 0 }, x = r.left + r.width / 2, y = r.top + r.height / 2, c = ["#c2353b", "#f0c66e", "#2f6b4f", "#fffaf0", "#f3c4c0"];
+function confetti(el) { const r = el ? el.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 3, width: 0, height: 0 }, x = r.left + r.width / 2, y = r.top + r.height / 2, c = F.confetti || ["#c2353b", "#f0c66e", "#2f6b4f", "#fffaf0", "#f3c4c0"];
   for (let i = 0; i < 130; i++) { const a = Math.random() * 6.28, v = 4 + Math.random() * 10; bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 6, r: Math.random() * 6, c: c[i % 5], t: 0 }); } }
 (function loop() { cx.clearRect(0, 0, innerWidth, innerHeight); bits = bits.filter((b) => b.t < 160); for (const b of bits) { b.t++; b.vy += .24; b.x += b.vx; b.y += b.vy; b.r += .15; cx.save(); cx.translate(b.x, b.y); cx.rotate(b.r); cx.globalAlpha = 1 - b.t / 160; cx.fillStyle = b.c; cx.fillRect(-5, -3, 10, 6); cx.restore(); } requestAnimationFrame(loop); })();
 
@@ -31,7 +33,7 @@ async function boot() {
 function choose() {
   const w = d.me.wishes, slots = Array.from({ length: 5 }, (_, i) => w[i] || { label: "", link: "", price: "" });
   app.innerHTML = `${top}<main class="pn"><div class="wrap">
-    <p class="kicker">🎄 ${esc(d.title)}</p><h1>¡Hola, <i>${esc(d.me.name)}</i>!</h1>
+    <p class="kicker">${ICON} ${esc(F.titles?.[code] || d.title)}</p><h1>¡Hola, <i>${esc(d.me.name)}</i>!</h1>
     <p class="lead">Elegí hasta <b>5 regalos</b> que te encantaría recibir. Es sorpresa: nadie sabe quién los pidió, y al que le toque regalarte elige uno de estos 5.${d.budget ? `<br><span class="pill" style="margin-top:12px">💸 Tope sugerido: ${esc(d.budget.replace(/^Hasta/, "hasta").replace(" (sugerido)", ""))}</span>` : ""}</p>
     <p class="ruleta">🎡 <b>Cuando todos hayan elegido sus regalos, activamos la ruleta del amigo invisible.</b> Con este mismo link vas a descubrir a quién le regalás.</p>
     <form class="card" id="wf" style="margin-top:28px"><h2>Mis 5 regalos 🎁</h2><p class="small">Si tenés el link (de Mercado Libre o de cualquier tienda), pegalo así no hay confusiones. Si no, con el nombre alcanza.</p>
@@ -48,7 +50,7 @@ async function saveWishes() {
   const bad = ws.find((w) => w.link && !/^https:\/\/\S+$/i.test(w.link)); if (bad) return toast("El link tiene que empezar con https://");
   const max = +String(d.budget || "").replace(/\D/g, ""); if (max && ws.some((w) => +w.price > max * 1.15) && !saveWishes.ok) { saveWishes.ok = 1; return toast(`Alguno se pasa del tope sugerido (${d.budget.replace(" (sugerido)", "")}). Si igual lo querés, tocá Guardar de nuevo 🙂`); }
   try { await SUPA.rpc("person_wishes", { p_code: code, p_invite: invite, p_wishes: ws.map((w) => ({ ...w, price: w.price || null })) }); }
-  catch (e) { return toast(/locked/.test(e.message) ? "La página ya se activó: ya no se pueden cambiar 🎄" : "No se pudo guardar. Probá de nuevo 🙏"); }
+  catch (e) { return toast(/locked/.test(e.message) ? `La página ya se activó: ya no se pueden cambiar ${ICON}` : "No se pudo guardar. Probá de nuevo 🙏"); }
   d.me.wishes = ws; confetti($("#wf .btn")); toast("¡Guardado! Ahora es secreto 🤫");
   $("#wf .nav-btns .small").textContent = `Guardaste ${ws.length}. Podés cambiarlos hasta que se active la página.`;
 }
@@ -64,16 +66,16 @@ function reveal() {
     <div class="after"><p class="sub">Shh, es secreto 🤫</p>
       <div class="facts" style="justify-content:center">${d.budget ? `<span class="pill">💸 ${esc(d.budget)}</span>` : ""}</div>
       ${s.wishes.length ? `<h2 style="margin-top:46px;font-size:clamp(1.8rem,4vw,2.6rem)">${esc(s.name)} pidió estos ${s.wishes.length}</h2><p class="sub">Elegí uno para regalarle</p>
-        <div class="wishes" id="ws">${s.wishes.map((w, i) => card(w, i, ch === i)).join("")}</div>${s.wishes.some((w) => /meli\.la|mercadoli/.test(w.link || "")) ? `<p class="small" style="margin-top:18px;opacity:.75">Algunos links son de afiliado de Mercado Libre: si comprás, IT’S MY DAY puede recibir una comisión, sin costo extra para vos.</p>` : ""}`
+        <div class="wishes" id="ws">${s.wishes.map((w, i) => card(w, i, ch === i)).join("")}</div>${s.wishes.some((w) => /meli\.la|mercadoli/.test(w.link || window.linkDe?.(w.label) || "")) ? `<p class="small" style="margin-top:18px;opacity:.75">Algunos links son de afiliado de Mercado Libre: si comprás, IT’S MY DAY puede recibir una comisión, sin costo extra para vos.</p>` : ""}`
       : `<p class="lead" style="margin:30px auto 0">${esc(s.name)} todavía no eligió sus regalos. Volvé a este link más tarde.</p>`}
-      <p style="margin-top:40px"><a class="btn" href="${esc(page())}">Ver la página de la fiesta 🎄</a></p>
+      <p style="margin-top:40px"><a class="btn" href="${esc(page())}">Ver la página de la fiesta ${ICON}</a></p>
     ${window.Redes ? Redes("es", false) : ""}</div></main><footer>Hecho con <b>IT’S MY DAY</b></footer>`;
   const open = () => { const rv = $(".rv"); if (rv.classList.contains("shown")) return; $(".name").textContent = s.name; rv.classList.add("shown"); confetti($(".name")); setTimeout(() => confetti($(".name")), 500); navigator.vibrate?.([30, 40, 70]); };
   if (ch != null) open();
-  (async () => { const c = $(".stage canvas"); try { g3d = await Gifts3D(c, { mode: "single", night: false, onOpen: open }); if (ch != null) g3d.open(); } catch (e) { console.warn(e); $(".stage").addEventListener("click", open); } })();
+  (async () => { const c = $(".stage canvas"); try { g3d = await Gifts3D(c, { mode: "single", night: !!F.night, paper: F.paper, onOpen: open }); if (ch != null) g3d.open(); } catch (e) { console.warn(e); $(".stage").addEventListener("click", open); } })();
 }
-const card = (w, i, on) => { const link = w.link || ml(w.label);
-  return `<article class="wish${on ? " chosen" : ""}" style="--i:${i}"><figure><div class="noimg">${["🎁", "🎀", "✨", "💝", "🌟"][i % 5]}</div></figure>${on ? `<span class="ribbon mine">Lo regalás vos ✨</span>` : ""}
+const card = (w, i, on) => { const link = w.link || window.linkDe?.(w.label) || ml(w.label);
+  return `<article class="wish${on ? " chosen" : ""}" style="--i:${i}"><figure>${window.fotoDe?.(w.label, i) ? `<img src="assets/gifts/${fotoDe(w.label, i)}.jpg" alt="" loading="lazy">` : `<div class="noimg">${["🎁", "🎀", "✨", "💝", "🌟"][i % 5]}</div>`}</figure>${on ? `<span class="ribbon mine">Lo regalás vos ✨</span>` : ""}
     <div class="b"><h4>${esc(w.label)}</h4><span class="price">${[money(w.price), w.link ? "en " + shop(w.link) : "buscar en Mercado Libre"].filter(Boolean).join(" · ")}</span>
     <div class="acts">${on ? `<a class="btn red" target="_blank" rel="noopener" href="${esc(link)}">Comprar ↗</a><button class="btn sm" data-pick="-1">Cambiar</button>`
       : `<button class="btn red" data-pick="${i}">Elijo este 🎁</button><a class="btn sm" target="_blank" rel="noopener" href="${esc(link)}">Ver ↗</a>`}</div></div></article>`; };

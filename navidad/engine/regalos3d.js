@@ -100,7 +100,7 @@ window.Gifts3D = async function (canvas, opts = {}) {
   const gifts = [], blinkers = [];
   const PAL = { red: "#c62f36", cream: "#f6efe2", gold: "#d8a842", green: "#1f6b4a", navy: "#1d2f5c", blush: "#f3c4c0" };
   if (single) {
-    const one = gift({ w: 1.5, h: 1.35, d: 1.5, mat: paper(P.stars(PAL.red, "#f3d58a"), 1.2), rib: PAL.gold });
+    const one = gift({ w: 1.5, h: 1.35, d: 1.5, mat: paper(P.stars(opts.paper || PAL.red, "#f3d58a"), 1.2), rib: PAL.gold });
     world.add(one.g); gifts.push(one);
   } else {
     // arbolito

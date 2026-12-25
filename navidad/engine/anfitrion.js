@@ -3,7 +3,9 @@
 (() => {
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], app = $("#app");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const KEYS = "imd_pedido";
+/* window.ANFITRION (anfitrion-anio.html) cambia textos, colores y pasos para otra fiesta; sin eso, es Navidad */
+const A = { kind: "", icon: "🎄", title: "Navidad en familia", ph: "Navidad en lo de la abuela", h1: "Armá tu <i>Navidad</i>", name: "la Navidad", date: "2026-12-24", pot: true, page: "navidad.html", confetti: ["#c2353b", "#f0c66e", "#2f6b4f", "#fffaf0", "#f3c4c0"], ...window.ANFITRION };
+const KEYS = "imd_pedido" + (A.kind ? "_" + A.kind : "");
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 const col = (s) => `hsl(${hash(s) % 360} 65% 86%)`;
 const rid = () => Math.random().toString(36).slice(2, 8);
@@ -14,7 +16,7 @@ const digits = (p) => String(p || "").replace(/\D/g, "");
 /* papel picado */
 const cv = $("#sky"), cx = cv.getContext("2d"); let bits = [];
 function size() { const d = Math.min(devicePixelRatio || 1, 2); cv.width = innerWidth * d; cv.height = innerHeight * d; cx.setTransform(d, 0, 0, d, 0, 0); } size(); addEventListener("resize", size);
-function confetti(x = innerWidth / 2, y = innerHeight / 3) { const c = ["#c2353b", "#f0c66e", "#2f6b4f", "#fffaf0", "#f3c4c0"]; for (let i = 0; i < 140; i++) { const a = Math.random() * 6.28, v = 4 + Math.random() * 10; bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 6, r: Math.random() * 6, c: c[i % 5], t: 0 }); } }
+function confetti(x = innerWidth / 2, y = innerHeight / 3) { const c = A.confetti; for (let i = 0; i < 140; i++) { const a = Math.random() * 6.28, v = 4 + Math.random() * 10; bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 6, r: Math.random() * 6, c: c[i % 5], t: 0 }); } }
 (function loop() { cx.clearRect(0, 0, innerWidth, innerHeight); bits = bits.filter((b) => b.t < 160); for (const b of bits) { b.t++; b.vy += .24; b.x += b.vx; b.y += b.vy; b.r += .15; cx.save(); cx.translate(b.x, b.y); cx.rotate(b.r); cx.globalAlpha = 1 - b.t / 160; cx.fillStyle = b.c; cx.fillRect(-5, -3, 10, 6); cx.restore(); } requestAnimationFrame(loop); })();
 
 /* sugerencias para la canasta */
@@ -31,14 +33,14 @@ const DEF = ["Vitel toné", "Ensalada rusa", "Lechón", "Papas al horno", "Pan",
 const MANY = ["Pan dulce", "Sidra", "Fernet", "Coca-Cola", "Vino", "Cerveza", "Gaseosas", "Hielo"];
 
 /* estado */
-let st = { code: "", key: "", status: "draft", host: { title: "Navidad en familia", date: "2026-12-24", time: "21:00", budget: "", avoid: "" }, items: [], people: [] }, step = 0;
+let st = { code: "", key: "", status: "draft", host: { ...(A.kind ? { fiesta: A.kind } : {}), title: A.title, date: A.date, time: "21:00", budget: "", avoid: "" }, items: [], people: [] }, step = 0;
 const saved = (() => { const h = location.hash.slice(1).split("."); if (h.length === 2 && h[0] && h[1]) return { code: h[0], key: h[1] }; try { return JSON.parse(localStorage.getItem(KEYS)); } catch { return null; } })();
 
 async function boot() {
   if (saved?.code) {
-    try { const o = await SUPA.rpc("order_host", { p_code: saved.code, p_key: saved.key }); if (o) { st = { ...st, ...o, key: saved.key }; remember(); step = o.status === "draft" ? (o.people.length ? 2 : o.items.length ? 1 : 0) : 4; } } catch (e) { console.warn(e); }
+    try { const o = await SUPA.rpc("order_host", { p_code: saved.code, p_key: saved.key }); if (o) { st = { ...st, ...o, key: saved.key }; remember(); step = o.status === "draft" ? (o.people.length ? 2 : o.items.length || !A.pot ? 1 : 0) : 4; if (step === 1 && !A.pot) step = 2; } } catch (e) { console.warn(e); }
   }
-  if (!st.items.length) st.items = DEF.map((l) => ({ id: rid(), cat: Object.keys(SUG).find((c) => SUG[c].includes(l)), label: l, n: MANY.includes(l) ? 2 : 1 }));
+  if (A.pot && !st.items.length) st.items = DEF.map((l) => ({ id: rid(), cat: Object.keys(SUG).find((c) => SUG[c].includes(l)), label: l, n: MANY.includes(l) ? 2 : 1 }));
   render();
 }
 function remember() { const v = { code: st.code, key: st.key }; try { localStorage.setItem(KEYS, JSON.stringify(v)); } catch {} history.replaceState(null, "", "#" + st.code + "." + st.key); }
@@ -48,16 +50,16 @@ function render() {
   const sent = st.status !== "draft";
   app.innerHTML = `<header class="top"><span class="mark">IT’S MY DAY</span><span class="small">${SUPA.test ? "🧪 Modo prueba" : "Panel del anfitrión"}</span></header>
   <main class="pn"><div class="wrap">
-    <p class="kicker">🎄 ${esc(st.host.title || "Navidad en familia")}</p>
-    <p class="promo">🎁 Gratis para las primeras 100 familias que manden el formulario</p>
-    <h1>Armá tu <i>Navidad</i></h1>
+    <p class="kicker">${A.icon} ${esc(st.host.title || A.title)}</p>
+    <p class="promo">🎁 Gratis. La armamos nosotros</p>
+    <h1>${A.h1}</h1>
     <p class="lead">Completá estos pasos y nosotros armamos la página. Cuando nos llega todo, la activamos en <b>24 horas</b> y te avisamos por mail.</p>
-    ${sent ? "" : `<nav class="steps-bar" aria-label="Pasos">${STEPS.map((s, i) => `<button data-step="${i}" ${i === step ? 'aria-current="step"' : ""} class="${i < step ? "ok" : ""}" ${i > maxStep() ? "disabled" : ""}>${i < step ? "✓ " : `${i + 1}. `}${s}</button>`).join("")}</nav>`}
+    ${sent ? "" : `<nav class="steps-bar" aria-label="Pasos">${STEPS.map((s, i) => !A.pot && i === 1 ? "" : `<button data-step="${i}" ${i === step ? 'aria-current="step"' : ""} class="${i < step ? "ok" : ""}" ${i > maxStep() ? "disabled" : ""}>${i < step ? "✓ " : `${i + 1 - (!A.pot && i > 1)}. `}${s}</button>`).join("")}</nav>`}
     <div id="body"></div>
   </div></main>`;
   [s1, s2, s3, s4, done][sent ? 4 : step]();
 }
-const maxStep = () => !st.code ? 0 : !st.items.length ? 1 : !st.people.length ? 2 : 3;
+const maxStep = () => !st.code ? 0 : A.pot && !st.items.length ? 1 : !st.people.length ? 2 : 3;
 
 /* 1. datos del anfitrión */
 function s1() {
@@ -68,21 +70,21 @@ function s1() {
       ${f("last", 'Apellido <span class="req">*</span>', "text", 'required maxlength="40" autocomplete="family-name"')}
       ${f("phone", 'Celular con WhatsApp <span class="req">*</span> <span class="hint">con código de país, ej. +54 9 11 2345 6789</span>', "tel", 'required maxlength="30" autocomplete="tel" inputmode="tel"')}
       ${f("email", 'Mail <span class="req">*</span> <span class="hint">te avisamos cuando esté lista</span>', "email", 'required maxlength="80" autocomplete="email"')}
-      ${f("title", "Nombre de la fiesta", "text", 'maxlength="60" placeholder="Navidad en lo de la abuela"', "full")}
+      ${f("title", "Nombre de la fiesta", "text", 'maxlength="60" placeholder="' + A.ph + '"', "full")}
       ${f("date", 'Fecha <span class="req">*</span>', "date", "required")}
       ${f("time", 'Horario <span class="req">*</span>', "time", "required")}
       ${f("venue", 'Lugar <span class="req">*</span> <span class="hint">ej. Casa de la abuela Rosa</span>', "text", 'required maxlength="60"')}
       ${f("address", 'Dirección <span class="hint">opcional</span>', "text", 'maxlength="120" autocomplete="street-address"')}
       ${f("maps", 'Link de Google Maps <span class="hint">opcional: en Google Maps tocá Compartir → Copiar vínculo</span>', "url", 'maxlength="500" inputmode="url" placeholder="https://maps.app.goo.gl/…"', "full")}
     </div>
-    <div class="nav-btns"><span></span><button class="btn red">Siguiente: la canasta →</button></div></form>`;
+    <div class="nav-btns"><span></span><button class="btn red">Siguiente: ${A.pot ? "la canasta" : "participantes"} →</button></div></form>`;
 }
 async function save1() {
   for (const id of ["first", "last", "phone", "email", "title", "date", "time", "venue", "address", "maps"]) st.host[id] = $("#" + id).value.trim();
   if (st.host.maps && !/^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.)?google\.[a-z.]+\/maps|maps\.google\.[a-z.]+)/i.test(st.host.maps)) { toast("Ese link no es de Google Maps 🗺️"); $("#maps").focus(); return; }
   if (digits(st.host.phone).length < 8) { toast("Revisá el celular 📱"); $("#phone").focus(); return; }
   if (!st.code) { const r = await SUPA.rpc("order_create", { p_host: st.host }); st.code = r.code; st.key = r.key; remember(); }
-  await persist(); step = 1; render(); scrollTo({ top: 0, behavior: "smooth" });
+  await persist(); step = A.pot ? 1 : 2; render(); scrollTo({ top: 0, behavior: "smooth" });
 }
 
 /* 2. canasta */
@@ -111,7 +113,7 @@ function s3() {
         <span class="sugs">${[15000, 20000, 30000, 50000].map((n) => `<button type="button" class="sug" data-max="${n}">$${n.toLocaleString("es-AR")}</button>`).join("")}</span></label>
       <label><span>¿Quiénes no se pueden tocar? <span class="hint">parejas, una por línea: Mamá - Papá</span></span><textarea id="avoid" rows="2">${esc(st.host.avoid || "")}</textarea></label>
     </div>
-    <div class="nav-btns"><button type="button" class="btn sm" data-step="1">← Volver</button><button class="btn red">${hasLinks ? "Guardar cambios" : "Guardar y crear los links ✨"}</button></div></form>
+    <div class="nav-btns"><button type="button" class="btn sm" data-step="${A.pot ? 1 : 0}">← Volver</button><button class="btn red">${hasLinks ? "Guardar cambios" : "Guardar y crear los links ✨"}</button></div></form>
     ${hasLinks ? invites() : ""}</div>`;
 }
 const personRow = (p, i) => `<div class="person" data-id="${p.id}" style="--c:${col(p.name || p.id)}"><span class="av">${esc((p.name || "?")[0].toUpperCase())}</span>
@@ -129,7 +131,7 @@ function invites(nav = true) {
 }
 /* un solo mensaje para el grupo de la familia: cada uno toca SU link y elige sus regalos */
 function groupMsg() {
-  return `🎄 ¡Hola, familia! Armamos ${st.host.title ? `"${st.host.title}"` : "la Navidad"} con amigo invisible 🎁\n`
+  return `${A.icon} ¡Hola, familia! Armamos ${st.host.title ? `"${st.host.title}"` : A.name} con amigo invisible 🎁\n`
     + `Cada uno toque el link con SU nombre y elija hasta 5 regalos que le gustarían${st.host.budget ? ` (tope ${st.host.budget.replace(" (sugerido)", "")}, sugerido)` : ""}. Es sorpresa: nadie ve quién pidió qué 🤫\n🎡 Cuando estemos todos, se activa la ruleta del amigo invisible y cada uno descubre a quién le regala con su mismo link.\n\n`
     + st.people.map((p) => `${p.name} 👉 ${link(p)}`).join("\n");
 }
@@ -154,17 +156,17 @@ function s4() {
     <div class="summary">
       <div><b>Anfitrión</b>${esc(h.first)} ${esc(h.last)} · ${esc(h.phone)} · ${esc(h.email)}</div>
       <div><b>La fiesta</b>${esc(h.title)} · ${esc(when)} · ${esc(h.time)} h<br>${esc(h.venue)}${h.address ? " · " + esc(h.address) : ""}${h.maps ? ` · <a href="${esc(h.maps)}" target="_blank" rel="noopener">mapa ↗</a>` : ""}</div>
-      <div><b>Canasta (${st.items.length})</b>${st.items.map((i) => esc(i.label) + (i.n > 1 ? ` ×${i.n}` : "")).join(" · ")}</div>
+      ${A.pot ? `<div><b>Canasta (${st.items.length})</b>${st.items.map((i) => esc(i.label) + (i.n > 1 ? ` ×${i.n}` : "")).join(" · ")}</div>` : `<div><b>Cena</b>Cada invitado escribe en la página qué lleva, y todos ven la lista.</div>`}
       <div><b>Amigo invisible (${st.people.length})</b>${st.people.map((p) => esc(p.name) + (p.count ? " ✓" : "")).join(" · ")}<br><span class="small">${done} de ${st.people.length} ya eligieron sus regalos${done < st.people.length ? ". Los que falten pueden elegir hasta que activemos la página." : "."}${h.budget ? ` · Tope: ${esc(h.budget)}` : ""}</span></div>
     </div>
-    <div class="nav-btns"><button class="btn sm" data-step="2">← Volver</button><button class="btn red" id="send">Enviar a IT’S MY DAY 🎄</button></div></div>`;
+    <div class="nav-btns"><button class="btn sm" data-step="2">← Volver</button><button class="btn red" id="send">Enviar a IT’S MY DAY ${A.icon}</button></div></div>`;
 }
 function done() {
-  const h = st.host, active = st.status === "active", page = `${base}?e=${st.code}${q}`;
+  const h = st.host, active = st.status === "active", page = A.kind ? `${base}${A.page}?e=${st.code}${q}` : `${base}?e=${st.code}${q}`;
   $("#body").innerHTML = `<div class="card done-big"><div class="em">${active ? "🎉" : "🎁"}</div>
     <h2>${active ? "¡Tu página está lista!" : "¡Recibimos todo!"}</h2>
     <p class="lead" style="margin:10px auto 0">${active ? "Ya se sorteó el amigo invisible. Cada uno descubre a quién le regala desde su link personal." : `Estamos armando tu página. Va a estar lista en <b>24 horas</b> y te llega un mail a <b>${esc(h.email)}</b>.`}</p>
-    ${active ? `<p style="margin-top:22px"><a class="btn red" href="${esc(page)}">Ver la página 🎄</a></p>` : `<span class="clockbig">⏳ Activación en 24 h</span>`}
+    ${active ? `<p style="margin-top:22px"><a class="btn red" href="${esc(page)}">Ver la página ${A.icon}</a></p>` : `<span class="clockbig">⏳ Activación en 24 h</span>`}
     <div style="text-align:left;margin-top:34px">${invites(false)}</div>
     <p class="keep">Guardá este link para volver a tu panel: <b>${esc(location.href)}</b></p>${window.Redes ? Redes("es", false) : ""}</div>`;
 }
@@ -185,7 +187,7 @@ app.addEventListener("submit", async (e) => {
 });
 app.addEventListener("click", async (e) => {
   const b = e.target.closest("button,a"); if (!b) return;
-  if (b.dataset.step) { const s = +b.dataset.step; if (s > maxStep()) return; if (step === 1) await persist().catch(() => {}); step = s; render(); scrollTo({ top: 0, behavior: "smooth" }); }
+  if (b.dataset.step) { const s = +b.dataset.step; if (s > maxStep()) return; if (step === 1 && A.pot) await persist().catch(() => {}); step = s; render(); scrollTo({ top: 0, behavior: "smooth" }); }
   else if (b.dataset.sug) { st.items.push({ id: rid(), cat: b.dataset.cat, label: b.dataset.sug, n: MANY.includes(b.dataset.sug) ? 2 : 1 }); const box = b.closest(".cat2"); $(".items", box).insertAdjacentHTML("beforeend", item(st.items.at(-1))); b.setAttribute("aria-pressed", "true"); }
   else if (b.dataset.q) { const row = b.closest(".item"), it = st.items.find((i) => i.id === row.dataset.id); it.n = Math.max(1, Math.min(10, it.n + +b.dataset.q)); row.outerHTML = item(it); }
   else if (b.hasAttribute("data-del")) { const row = b.closest(".item"), it = st.items.find((i) => i.id === row.dataset.id); st.items = st.items.filter((i) => i !== it); row.remove(); const s = $(`.sug[data-sug="${CSS.escape(it.label)}"]`); s?.setAttribute("aria-pressed", "false"); }

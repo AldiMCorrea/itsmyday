@@ -10,7 +10,7 @@ const ls = { get: (k) => { try { return localStorage.getItem(k); } catch { retur
 const params = new URLSearchParams(location.search);
 let lang = params.get("lang") || ls.get("imd_lang") || "es"; // por defecto en español; EN con el botón o ?lang=en
 if (!["en", "es"].includes(lang)) lang = "es";
-let night = (params.get("theme") || ls.get("imd_xmas_theme") || (X.theme === "summer" ? "summer" : "snow")) === "snow";
+let night = (params.get("theme") || ls.get(window.SKIN?.themeKey || "imd_xmas_theme") || (X.theme === "summer" ? "summer" : "snow")) === "snow";
 const db = X.live ? SUPA.event(X.code) : makeBackend(X.slug, X.demo ? X.seed : {});
 const country = X.detectCountry ? guessCountry(X.country) : X.country, store = STORES[country] || STORES.US;
 const MAXW = 5;
@@ -34,7 +34,7 @@ const T = {
     potT: "Potluck <i>dinner</i>", potP: "Tap what you're bringing so we don't end up with four panettones.", left: (n) => n ? `${n} things still missing` : "Everything's covered! 🎉",
     cats: { start: "Starters", main: "Mains", side: "Sides", dessert: "Desserts", drink: "Drinks", deco: "Decor & things we need", extra: "Ice & extras" },
     bring: "I'll bring it", drop: "Not anymore", other: "+ Bring something else", otherPh: "What are you bringing?", brought: (d) => `Done! You're bringing ${d} 🙌`, dropped: "Removed",
-    talk: (n) => `Talk to ${n}`, music: "Christmas music", whereT: "Where is <i>it?</i>", whereP: "See you there!", directions: "Get directions", openMap: "Open in Google Maps ↗", ownT: "Want one for <i>your family?</i>", ownP: "Fill in the host panel: party details, the potluck and who plays Secret Santa. Your page is ready within 24 hours and we let you know by email.", ownB: "Host panel 🎄", demoT: "✨ This is a sample page. <b>Make one for your family, free</b> for the first 100 families", demoB: "Make mine 🎄", promo: "🎁 Free for the first 100 families",
+    talk: (n) => `Talk to ${n}`, music: "Christmas music", whereT: "Where is <i>it?</i>", whereP: "See you there!", directions: "Get directions", openMap: "Open in Google Maps ↗", ownT: "Want one for <i>your family?</i>", ownP: "Fill in the host panel: party details, the potluck and who plays Secret Santa. Your page is ready within 24 hours and we let you know by email.", ownB: "Host panel 🎄", demoT: "✨ This is a sample page. <b>Make one for your family: it’s free</b>", demoB: "Make mine 🎄", promo: "🎁 Free for every family",
     letterT: "Write a letter to <i>Santa</i>", letterP: "Tell him how you behaved this year (or not 😅) and what you'd love. It goes straight to the North Pole.",
     letterL: "Your letter", signL: "Signed", sendL: "Send to the North Pole ✉️", sentL: "On its way to the North Pole 🛷", moreL: "Write another one", letterOk: "Santa got your letter 🎅",
     sample: { text: "Dear Santa,\nI know I behaved terribly this year and I probably deserve a lump of coal. But I'm SO tired of getting socks every single year, so let's make a deal: this year you give me something cool and I'll be good next year.\nLove you lots.", sign: "Valentina" }, ho: "Ho ho ho!", liveGiftsT: "The <i>gifts</i>", liveCta: "See the gifts 🎁", liveGifts: "Everyone picks up to 5 gifts from their personal link. Nobody knows who asked for what.", roulette: (n, f) => `🎡 <b>The Secret Santa wheel spins once all ${n} have picked their gifts.</b> ${f ? `${f} to go.` : "Everyone is in! Spinning soon."}`, liveWait: (k, n) => `The Secret Santa wheel spins once everyone has picked their gifts. <b>${k} of ${n} have picked</b> 🎁<br>Pick yours from your personal link (it came by WhatsApp).`, liveAI: "The names are already drawn 🎩 Open your personal link (the same one you used to pick your gifts) to find out who you're giving to and choose one of their 5 gifts.", yourName: "Your name", namePh: "e.g. Aunt Marta", needName: "Write your name first ✍️",
@@ -67,7 +67,7 @@ const T = {
     potT: "Cena a la <i>canasta</i>", potP: "Tocá lo que vas a llevar así no terminamos con cuatro pan dulces.", left: (n) => n ? `Faltan ${n} cosas` : "¡Está todo cubierto! 🎉",
     cats: { start: "Entradas", main: "Principal", side: "Guarniciones", dessert: "Postres", drink: "Bebidas", deco: "Deco y cosas que faltan", extra: "Hielo y extras" },
     bring: "Lo llevo yo", drop: "Ya no", other: "+ Llevo otra cosa", otherPh: "¿Qué llevás?", brought: (d) => `¡Listo! Llevás ${d} 🙌`, dropped: "Lo sacamos",
-    talk: (n) => `Hablar con ${n}`, music: "Música de Navidad", whereT: "¿Dónde <i>es?</i>", whereP: "¡Nos vemos ahí!", directions: "Cómo llegar", openMap: "Abrir en Google Maps ↗", ownT: "¿Querés una así para <i>tu familia?</i>", ownP: "Completá el panel del anfitrión: los datos de la fiesta, la canasta y quiénes juegan al amigo invisible. Tu página queda lista en 24 horas y te avisamos por mail.", ownB: "Panel del anfitrión 🎄", demoT: "✨ Esta es una página de ejemplo. <b>Armá la de tu familia gratis</b>: primeras 100 familias", demoB: "Armar la mía 🎄", promo: "🎁 Gratis para las primeras 100 familias",
+    talk: (n) => `Hablar con ${n}`, music: "Música de Navidad", whereT: "¿Dónde <i>es?</i>", whereP: "¡Nos vemos ahí!", directions: "Cómo llegar", openMap: "Abrir en Google Maps ↗", ownT: "¿Querés una así para <i>tu familia?</i>", ownP: "Completá el panel del anfitrión: los datos de la fiesta, la canasta y quiénes juegan al amigo invisible. Tu página queda lista en 24 horas y te avisamos por mail.", ownB: "Panel del anfitrión 🎄", demoT: "✨ Esta es una página de ejemplo. <b>Armá la de tu familia, es gratis</b>", demoB: "Armar la mía 🎄", promo: "🎁 Gratis para todas las familias",
     letterT: "Escribile una carta a <i>Papá Noel</i>", letterP: "Contale cómo te portaste este año (o no 😅) y qué te gustaría. Le llega directo al Polo Norte.",
     letterL: "Tu carta", signL: "Firma", sendL: "Mandar al Polo Norte ✉️", sentL: "Va camino al Polo Norte 🛷", moreL: "Escribir otra", letterOk: "Papá Noel recibió tu carta 🎅",
     sample: { text: "Hola, viejito pascuero:\nSé que me porté horrible este año y probablemente merezca un carbón. Pero sabés que estoy cansada de recibir medias todos los años, así que hagamos un trato: vos este año me regalás algo piola y yo me porto bien el próximo.\nTe quiero mucho.", sign: "Valentina" }, ho: "¡Jo jo jo!", liveGiftsT: "Los <i>regalos</i>", liveCta: "Ver los regalos 🎁", liveGifts: "Cada uno elige hasta 5 regalos desde su link personal. Nadie sabe quién pidió qué.", roulette: (n, f) => `🎡 <b>La ruleta del amigo invisible se activa cuando los ${n} hayan elegido sus regalos.</b> ${f ? `Faltan ${f}.` : "¡Ya están todos! Se activa en breve."}`, liveWait: (k, n) => `La ruleta del amigo invisible se activa cuando todos hayan elegido sus regalos. <b>Ya eligieron ${k} de ${n}</b> 🎁<br>Elegí los tuyos desde tu link personal (te llegó por WhatsApp).`, liveAI: "El sorteo ya está hecho 🎩 Abrí tu link personal (el mismo con el que elegiste tus regalos) para descubrir a quién le regalás y elegir uno de sus 5 regalos.", yourName: "Tu nombre", namePh: "Ej.: Tía Marta", needName: "Primero escribí tu nombre ✍️",
@@ -84,6 +84,9 @@ const T = {
     theyWant: (n) => `${n} pidió`, ideas: "Todavía no pidió nada. Algunas ideas:", ideaQ: ["regalo navidad mujer", "regalo navidad hombre", "regalo divertido", "regalo para relajarse"],
     ideaL: ["Para ella", "Para él", "Algo divertido", "Algo para relajarse"], back: "Volver a la página de la familia", bad: "Este link no funciona. Pedile uno nuevo a quien organizó.", made: "Hecho con" },
 };
+/* otra fiesta con el mismo motor (ej. engine/anio-nuevo.js): window.SKIN cambia textos, colores, cielo y secciones */
+const SK = window.SKIN || {}; for (const l of ["es", "en"]) Object.assign(T[l], SK.t?.[l]);
+const HOST = SK.host || "anfitrion.html", THEME = SK.themeKey || "imd_xmas_theme";
 const u = () => T[lang], tx = () => X.text[lang];
 const money = (n) => country === "AR" && n ? new Intl.NumberFormat(lang === "es" ? "es-AR" : "en-US", { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).format(n) : "";
 const wname = (w) => w[lang] || w.es || w.en || w.label;
@@ -98,12 +101,12 @@ const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 function size() { const d = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); }
 function seedSky() { flakes = Array.from({ length: Math.round(Math.min(W, 1000) / (night ? 8 : 26)) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: .8 + Math.random() * 2.6, s: .3 + Math.random() * .8, w: Math.random() * 6.28 })); }
 function confetti(x = W / 2, y = H / 2, n = 110) {
-  const c = ["#c2353b", "#f0c66e", "#2f6b4f", "#fffaf0", "#f3c4c0"];
+  const c = SK.confetti || ["#c2353b", "#f0c66e", "#2f6b4f", "#fffaf0", "#f3c4c0"];
   for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = 4 + Math.random() * 9; bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 6, r: Math.random() * 6.28, c: c[i % 5], t: 0, w: 6 + Math.random() * 6 }); }
 }
 function frame() {
   cx.clearRect(0, 0, W, H);
-  if (!still) for (const f of flakes) {
+  if (SK.sky) SK.sky(cx, W, H, night, still); else if (!still) for (const f of flakes) {
     if (night) { f.y += f.s; f.w += .01; f.x += Math.sin(f.w) * .4; if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; } cx.globalAlpha = .45 + f.r / 7; cx.fillStyle = "#fff"; cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.28); cx.fill(); }
     else { f.y -= f.s * .2; f.w += .02; f.x += Math.sin(f.w) * .25; if (f.y < -5) { f.y = H + 5; f.x = Math.random() * W; } cx.globalAlpha = .25 + .45 * Math.abs(Math.sin(f.w * 1.6)); cx.fillStyle = "#e9b949";
       const r = f.r * 1.6; cx.beginPath(); cx.moveTo(f.x, f.y - r); cx.lineTo(f.x + r * .28, f.y - r * .28); cx.lineTo(f.x + r, f.y); cx.lineTo(f.x + r * .28, f.y + r * .28); cx.lineTo(f.x, f.y + r); cx.lineTo(f.x - r * .28, f.y + r * .28); cx.lineTo(f.x - r, f.y); cx.lineTo(f.x - r * .28, f.y - r * .28); cx.fill(); }
@@ -114,7 +117,7 @@ function frame() {
 }
 size(); seedSky(); addEventListener("resize", () => { size(); seedSky(); }); frame();
 function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 3200); }
-function setNight(n) { night = n; ls.set("imd_xmas_theme", n ? "snow" : "summer"); document.body.classList.toggle("night", n); $('meta[name="theme-color"]').content = n ? "#0f1a2e" : "#fff6ee"; seedSky(); g3d?.setNight(n); $$("[data-night]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.night === String(n)))); }
+function setNight(n) { night = n; ls.set(THEME, n ? "snow" : "summer"); document.body.classList.toggle("night", n); $('meta[name="theme-color"]').content = (SK.themeColor || ["#fff6ee", "#0f1a2e"])[+n]; seedSky(); g3d?.setNight(n); $$("[data-night]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.night === String(n)))); }
 document.documentElement.lang = lang; setNight(night);
 const boom = (el) => { const r = el.getBoundingClientRect(); confetti(r.left + r.width / 2, r.top + r.height / 2); };
 async function start3D(mode, onOpen) {
@@ -134,13 +137,14 @@ function drawNames(names, avoid) {
   return null;
 }
 const baseURL = () => location.origin + location.pathname;
+const PER = (name) => window.PERSONAJES?.[X.code || new URLSearchParams(location.search).get("e")]?.[String(name).trim().toLowerCase()];
 const member = (name) => X.members.find((m) => m.name.toLowerCase() === String(name).trim().toLowerCase());
 /* deseos de una persona: los del archivo del evento + los que cargó desde la página */
 async function wishesOf(m) { const custom = (await db.list("wishes")).filter((w) => w.member === m.id); return [...m.wish, ...custom.map((c) => ({ ...c, custom: true, es: c.label, en: c.label }))]; }
 const topBar = (nav = true) => `<header class="top"><span class="mark">IT’S MY DAY</span>
-  ${nav ? `<nav><a href="#regalos">${u().nav[0]}</a><a href="#canasta">${u().nav[1]}</a><a href="#mesa">${u().nav[2]}</a><a href="#ai">${u().nav[3]}</a><a href="#carta">🎅</a></nav>` : ""}
+  ${nav ? `<nav><a href="#regalos">${u().nav[0]}</a><a href="#canasta">${u().nav[1]}</a><a href="#mesa">${u().nav[2]}</a><a href="#ai">${u().nav[3]}</a><a href="#${SK.wish ? "deseo" : "carta"}">${SK.navIcon || "🎅"}</a></nav>` : ""}
   <div class="sw"><button data-music aria-pressed="${!!window.Villancicos?.playing}" title="${u().music}" aria-label="${u().music}">${window.Villancicos?.playing ? "🔊" : "🎵"}</button></div>
-  <div class="sw"><button data-night="false" aria-pressed="${!night}" title="${u().day}">☀️</button><button data-night="true" aria-pressed="${night}" title="${u().night}">❄️</button></div>
+  <div class="sw"><button data-night="false" aria-pressed="${!night}" title="${u().day}">☀️</button><button data-night="true" aria-pressed="${night}" title="${u().night}">${SK.nightIcon || "❄️"}</button></div>
   <div class="sw"><button data-lang="es" aria-pressed="${lang === "es"}">ES</button><button data-lang="en" aria-pressed="${lang === "en"}">EN</button></div></header>`;
 const pic = (img) => img ? `<img src="assets/gifts/${esc(img)}.jpg" alt="" loading="lazy">` : `<div class="noimg">🎁</div>`;
 
@@ -218,14 +222,14 @@ function rouletteNote() {
 function render() {
   const t = tx(), U = u(), mapQ = mapQuery(), where = X.address || X.mapsLink ? (X.address || X.venue[lang]) : "", waHost = X.host?.phone ? `https://wa.me/${String(X.host.phone).replace(/\D/g, "")}` : "";
   app.innerHTML = `${topBar()}
-  ${X.live ? "" : `<div class="demo-cinta"><span>${U.demoT}</span><a class="btn red sm" href="anfitrion.html">${U.demoB}</a>
+  ${X.live ? "" : `<div class="demo-cinta"><span>${U.demoT}</span><a class="btn red sm" href="${HOST}">${U.demoB}</a>
     <a class="mini-red" target="_blank" rel="noopener" href="https://www.instagram.com/itsmyday.app/" aria-label="Instagram">IG</a><a class="mini-red" target="_blank" rel="noopener" href="https://www.tiktok.com/@itsmyday.app" aria-label="TikTok">TT</a></div>`}
   <section class="hero">
-    <div><p class="kicker">${esc(t.family)} · ${lang === "es" ? "Navidad" : "Christmas"} ${new Date(X.start).getFullYear()}</p>
+    <div><p class="kicker">${esc(t.family)} · ${SK.kicker ? SK.kicker[lang] : `${lang === "es" ? "Navidad" : "Christmas"} ${new Date(X.start).getFullYear()}`}</p>
       <h1>${pinkTitle(t.title)}</h1>
       <p class="intro">${esc(t.intro)}</p>${rouletteNote()}
       <div class="cta"><a class="btn red" href="#regalos">${X.live ? U.liveCta : U.cta}</a><a class="btn sm" href="#ai">${U.drawCta}</a></div>
-      <div class="clock" id="clock"></div>
+      ${U.clockNote ? `<p class="clockn">${U.clockNote}</p>` : ""}<div class="clock" id="clock"></div>
       <div class="facts"><span class="pill">📅 ${esc(t.when)}</span><a class="pill" href="${esc(X.map)}" target="_blank" rel="noopener">📍 ${esc(X.venue[lang])}</a>${waHost ? `<a class="pill" href="${esc(waHost)}" target="_blank" rel="noopener">💬 ${esc(U.talk(X.host.first))}</a>` : ""}</div>
     </div>
     <div class="stage"><canvas aria-label="🎁"></canvas><p class="tap">${U.tap}</p></div>
@@ -242,10 +246,10 @@ function render() {
   </section>
 
   <section id="canasta"><div class="split">
-    <div class="reveal"><h2>${U.potT}</h2><p class="lead">${U.potP}</p><div class="bar"><i id="barI"></i></div><p class="small" id="left"></p>
+    <div class="reveal"><h2>${U.potT}</h2><p class="lead">${U.potP}</p><div class="bar"${X.openPot ? " hidden" : ""}><i id="barI"></i></div><p class="small" id="left"></p>
       <label style="max-width:360px;margin-top:22px">${U.yourName}<input id="me" maxlength="40" autocomplete="name" placeholder="${esc(U.namePh)}" value="${esc(me)}"></label></div>
-    <div class="panel reveal"><div id="dishes"></div>
-      <div style="margin-top:18px"><button class="btn sm" id="otherB">${U.other}</button>
+    <div class="panel reveal">${X.openPot ? `<form id="libreF" class="libre"><label>${U.freeL}<input id="libreI" maxlength="50" required autocomplete="off" placeholder="${esc(U.freePh)}"></label><label>${U.freeC}<select id="libreC">${Object.entries(U.cats).map(([k, v]) => `<option value="${k}"${k === "main" ? " selected" : ""}>${v}</option>`).join("")}</select></label><button class="btn red">${U.freeB}</button></form>` : ""}<div id="dishes"></div>
+      <div style="margin-top:18px"${X.openPot ? " hidden" : ""}><button class="btn sm" id="otherB">${U.other}</button>
       <form id="otherF" class="row" hidden style="margin-top:12px"><input id="otherI" maxlength="50" placeholder="${esc(U.otherPh)}"><button class="btn" style="flex:0 0 auto">${esc(lang === "es" ? "Agregar" : "Add")}</button></form></div></div>
   </div></section>
 
@@ -253,6 +257,7 @@ function render() {
     <div class="mesa" id="mesaBox"></div>
   </section>
 
+  ${SK.extra ? SK.extra(lang) : ""}
   ${where ? `<section id="donde"><div class="split">
     <div class="reveal"><h2>${U.whereT}</h2><p class="lead">${esc(X.venue[lang])}${X.address ? `<br>${esc(X.address)}` : ""}</p><p class="lead">${U.whereP}</p>
       <p style="margin-top:20px"><a class="btn red" target="_blank" rel="noopener" href="${esc(X.mapsLink || "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(where))}">📍 ${U.directions}</a></p></div>
@@ -263,7 +268,7 @@ function render() {
   <section id="rsvp"><div class="split">
     <div class="reveal"><h2>${U.rsvpT}</h2><p class="lead">${U.rsvpP}</p></div>
     <form class="panel form reveal" id="rsvpF">
-      <div class="seg"><button type="button" data-go="yes" aria-pressed="true">${U.yes} 🎄</button><button type="button" data-go="no" aria-pressed="false">${U.no}</button></div>
+      <div class="seg"><button type="button" data-go="yes" aria-pressed="true">${U.yes} ${SK.icon || "🎄"}</button><button type="button" data-go="no" aria-pressed="false">${U.no}</button></div>
       <div id="howW"><p style="font-weight:500;margin-bottom:8px">${U.how}</p><div class="stepper"><button type="button" data-n="-1" aria-label="−">−</button><b id="howN">1</b><button type="button" data-n="1" aria-label="+">+</button></div></div>
       <button class="btn">${U.send}</button></form>
   </div></section>
@@ -272,18 +277,19 @@ function render() {
     <div class="reveal"><h2>${U.aiT}</h2><p class="lead">${U.aiP}</p></div>
     <div class="panel reveal" id="aiBody"></div>
   </div></section>
-  <section id="carta"><div class="split">
+  ${SK.wish ? SK.wish(lang) : `<section id="carta"><div class="split">
     <div class="reveal"><h2>${U.letterT}</h2><p class="lead">${U.letterP}</p></div>
     <div><form id="cartaF"><div class="desk"><div class="hoja"><label>${U.letterL}<textarea name="msg" required rows="7" maxlength="3000"></textarea></label>
       <label>${U.signL}<input name="name" required maxlength="60" autocomplete="name"></label></div><div class="pocket" aria-hidden="true"></div></div><button class="btn red">${U.sendL}</button></form>
       <div class="env" id="env" hidden><div class="puffs" aria-hidden="true">${"<i></i>".repeat(9)}</div><div class="envelope"><div class="sheet"></div><div class="front"></div><div class="flap"></div><span class="seal" aria-hidden="true">❄</span><p>${U.sentL}</p></div><button class="btn sm" data-more>${U.moreL}</button></div></div>
   </div>
-  <div class="camino" aria-hidden="true"><div class="santa"><span class="bubble">${U.ho}</span>${SANTA}</div></div></section>
+  <div class="camino" aria-hidden="true"><div class="santa"><span class="bubble">${U.ho}</span>${SANTA}</div></div></section>`}
   ${window.Redes ? Redes(lang) : ""}
   <section class="armala"><div class="reveal"><p class="kicker">IT’S MY DAY</p><p class="promo">${U.promo}</p><h2>${U.ownT}</h2><p class="lead" style="margin-inline:auto">${U.ownP}</p>
-    <p style="margin-top:26px"><a class="btn red" href="anfitrion.html">${U.ownB}</a></p></div></section>
+    <p style="margin-top:26px"><a class="btn red" href="${HOST}">${U.ownB}</a></p></div></section>
   <footer>${esc(U.made)} <b>IT’S MY DAY</b> · itsmyday.app${window.Credito ? " · " + Credito(lang) : ""}</footer>
   ${waHost ? `<a class="btn wa hostwa" href="${esc(waHost)}" target="_blank" rel="noopener" aria-label="${esc(U.talk(X.host.first))}">💬 <span>${esc(U.talk(X.host.first))}</span></a>` : ""}`;
+  SK.after?.({ lang, toast, confetti, boom, still, X });
   tick(); drawGifts(); drawDishes(); drawTable(); drawAI(); observe();
   start3D("pile", async () => { const all = (await Promise.all(X.members.map(wishesOf))).flat(), w = all[Math.floor(Math.random() * all.length)]; if (w) toast(U.giftToast(wname(w))); });
 }
@@ -291,7 +297,7 @@ function observe() { const io = new IntersectionObserver((es) => es.forEach((e) 
 
 /* cuenta regresiva */
 function tick() {
-  const el = $("#clock"); if (!el) return; const ms = new Date(X.start) - Date.now(), U = u();
+  const el = $("#clock"); if (!el) return; const ms = new Date(X.count || X.start) - Date.now(), U = u();
   if (ms <= 0) { el.innerHTML = `<span><b>${U.merry}</b></span>`; return; }
   const s = Math.floor(ms / 1000), v = [Math.floor(s / 86400), Math.floor(s % 86400 / 3600), Math.floor(s % 3600 / 60), s % 60];
   el.innerHTML = v.map((n, i) => `<span><b>${String(n).padStart(2, "0")}</b><small>${[U.days, U.hours, U.min, U.sec][i]}</small></span>`).join("");
@@ -303,7 +309,7 @@ function needMe() { me = ($("#me")?.value || me || "").trim(); if (!me) { toast(
 async function drawGifts() {
   const U = u(), lists = await Promise.all(X.members.map(wishesOf)), has = (i) => X.live ? X.members[i].done : lists[i].length > 0, withW = X.members.filter((_, i) => has(i)).length;
   $("#done").textContent = (X.live ? "" : "· ") + U.done(withW, X.members.length);
-  $("#fam").innerHTML = X.members.map((m, i) => `<button class="who" role="tab" data-me="${esc(m.id)}" aria-pressed="${m.id === meId}" style="--c:${esc(m.color)}"><span class="av">${esc(m.emoji)}${has(i) ? `<i class="ok" aria-hidden="true">✓</i>` : ""}</span><span>${esc(m.name)}${m.age ? `<small>${esc(U.age(m.age))}</small>` : ""}</span></button>`).join("");
+  $("#fam").innerHTML = X.members.map((m, i) => `<button class="who" role="tab" data-me="${esc(m.id)}" aria-pressed="${m.id === meId}" style="--c:${esc(PER(m.name)?.c || m.color)}"><span class="av${PER(m.name) ? " per" : ""}">${PER(m.name)?.svg || esc(m.emoji)}${has(i) ? `<i class="ok" aria-hidden="true">✓</i>` : ""}</span><span>${esc(m.name)}${m.age ? `<small>${esc(U.age(m.age))}</small>` : ""}</span></button>`).join("");
   const m = X.members.find((x) => x.id === meId), mine = m ? lists[X.members.indexOf(m)] : [];
   $("#mine").innerHTML = !m ? "" : `<div class="listhead"><div><h3>${m.emoji} ${esc(U.myList(m.name))}</h3>${m.kid ? `<p class="letter">${esc(U.letter(m.name))}</p>` : ""}</div></div>
     <div class="wishes">${mine.map((w, i) => `<article class="wish" style="--i:${i}"><figure>${pic(w.img)}</figure><span class="ribbon mine">${U.mine} ✨</span>
@@ -312,23 +318,24 @@ async function drawGifts() {
     ${mine.length < MAXW ? `<article class="wish ghost" style="--i:${mine.length}"><span class="big">✨</span><h4>${U.addName}</h4>
       <form class="addw" id="addF"><input id="addN" maxlength="60" placeholder="${esc(U.addName)}" required><input id="addL" type="url" inputmode="url" maxlength="500" placeholder="${esc(U.addLink)}" required><input id="addP" inputmode="numeric" maxlength="9" placeholder="${esc(U.addPrice)}"><button class="btn red">${U.add}</button></form></article>` : `<p class="small">${U.full}</p>`}</div>`;
   // mesa misteriosa: todos los deseos mezclados y sin nombre
-  const all = X.live ? X.mystery.map((w, i) => ({ w: { ...w, es: w.label, en: w.label }, k: hash(w.label + i) }))
+  const all = X.live ? X.mystery.map((w, i) => ({ w: { ...w, img: window.fotoDe?.(w.label, i), es: w.label, en: w.label }, k: hash(w.label + i) }))
     : lists.flatMap((l, i) => l.map((w) => ({ w, k: hash(X.members[i].id + w.id) }))).sort((a, b) => a.k - b.k);
-  $("#mystery").innerHTML = all.map(({ w, k }, i) => `<article class="wish wrapped" style="--i:${i % 12};--p:${["#c2353b", "#2f6b4f", "#b98a2e", "#1d2f5c", "#d97c8a"][k % 5]}">
+  $("#mystery").innerHTML = all.map(({ w, k }, i) => `<article class="wish wrapped" style="--i:${i % 12};--p:${(SK.wraps || ["#c2353b", "#2f6b4f", "#b98a2e", "#1d2f5c", "#d97c8a"])[k % 5]}">
     <figure>${pic(w.img)}<span class="paper" aria-hidden="true"></span></figure><div class="b"><h4>${esc(wname(w))}</h4><span class="price">${money(w.price)}</span><span class="whose">${U.whose}</span></div></article>`).join("");
   if (sponsored() && !$("#regalos .aff")) $("#mystery").insertAdjacentHTML("afterend", `<p class="small aff">${esc(store.amazon ? U.affAMZ : U.affML)}</p>`);
 }
 
 /* canasta */
 const dishName = (d) => d[lang] || d.es || d.en;
-async function allDishes() { const rows = await db.list("dishes"), custom = await db.list("custom"); return { rows, list: [...X.dishes, ...custom.map((c) => ({ id: c.id, cat: "extra", n: 1, en: c.label, es: c.label }))] }; }
+async function allDishes() { const rows = await db.list("dishes"), custom = await db.list("custom"); return { rows, list: [...(X.openPot ? [] : X.dishes), ...custom.map((c) => ({ id: c.id, cat: T.es.cats[c.cat] ? c.cat : "extra", n: 1, en: c.label, es: c.label }))] }; }
 async function drawDishes() {
   const { rows, list } = await allDishes(), U = u(); let missing = 0, total = 0;
   $("#dishes").innerHTML = Object.keys(U.cats).map((c) => { const items = list.filter((d) => d.cat === c); if (!items.length) return "";
     return `<div class="cat"><h3>${U.cats[c]}</h3>${items.map((d) => { const who = rows.filter((r) => r.id === d.id), mine = who.some((r) => r.mine), full = who.length >= d.n; total += d.n; missing += Math.max(0, d.n - who.length);
       return `<div class="dish${full ? " full" : ""}"><span class="art">${window.foodArt ? foodArt(d) : ""}</span><div class="n"><b>${esc(dishName(d))}</b>${d.n > 1 ? ` <small class="small">(${who.length}/${d.n})</small>` : ""}<div class="chips">${who.map((r) => `<span class="tag${r.mine ? " me" : ""}">${esc(r.name)}</span>`).join("")}</div></div>
         ${mine ? `<button class="btn sm" data-drop="${esc(d.id)}">${U.drop}</button>` : full ? `<span aria-hidden="true">✅</span>` : `<button class="btn sm" data-bring="${esc(d.id)}">${U.bring}</button>`}</div>`; }).join("")}</div>`; }).join("");
-  $("#barI").style.width = (total ? (1 - missing / total) * 100 : 0) + "%"; $("#left").textContent = U.left(missing);
+  $("#barI").style.width = (total ? (1 - missing / total) * 100 : 0) + "%"; $("#left").textContent = X.openPot ? U.freeN(list.length) : U.left(missing);
+  if (X.openPot && !list.length) $("#dishes").innerHTML = `<p class="vacia">${U.freeE}</p>`;
 }
 async function bring(id, label) {
   if (!needMe()) return;
@@ -341,11 +348,13 @@ async function bring(id, label) {
 let going = "yes", howN = 1;
 async function drawTable(pop) {
   const box = $("#mesaBox"); if (!box) return;
-  const U = u(), rsvp = (await db.list("rsvp")).filter((r) => r.going === "yes"), { rows, list } = await allDishes();
-  const seats = rsvp.flatMap((r) => { const m = member(r.name), base = { name: r.name, emoji: m?.emoji, c: m?.color, mine: !!me && r.name.toLowerCase() === me.toLowerCase() };
+  const U = u(), all0 = await db.list("rsvp"), rsvp = all0.filter((r) => r.going === "yes"), { rows, list } = await allDishes(), low = (n) => String(n).trim().toLowerCase();
+  // X.sitAll: los participantes ya tienen su silla; el que avisa que no va la libera
+  const sit = X.sitAll ? X.members.filter((m) => !all0.some((r) => low(r.name) === low(m.name))).map((m) => ({ name: m.name, count: 1 })) : [];
+  const seats = [...rsvp, ...sit].flatMap((r) => { const m = member(r.name), base = { name: r.name, per: PER(r.name), emoji: m?.emoji, c: m?.color, mine: !!me && r.name.toLowerCase() === me.toLowerCase() };
     return [base, ...Array.from({ length: Math.max(0, (r.count || 1) - 1) }, () => ({ name: "+1", sub: U.plusOne(r.name), emoji: "🙂", c: base.c, mine: base.mine }))]; });
-  const people = seats.length; $("#tally").textContent = people ? "· " + U.going(people, rsvp.length) : "";
-  const all = [...seats, { empty: true }], n = all.length, wide = box.clientWidth >= 640;
+  const people = seats.length; $("#tally").textContent = X.sitAll ? (U.seated ? "· " + U.seated(people) : "") : people ? "· " + U.going(people, rsvp.length) : "";
+  const all = X.sitAll ? seats : [...seats, { empty: true }], n = all.length, wide = box.clientWidth >= 640;
   // lugares: una cabecera en cada punta y el resto repartido en los dos lados largos
   const ends = n >= 4 ? 2 : 0, side = Math.ceil((n - ends) / 2), pos = [], plates = [];
   for (let i = 0; i < n; i++) {
@@ -359,15 +368,16 @@ async function drawTable(pop) {
   const claimed = [...new Set(rows.map((r) => r.id))].map((id) => list.find((d) => d.id === id)).filter(Boolean);
   const bringBy = (name) => rows.filter((r) => r.name.toLowerCase() === name.toLowerCase()).map((r) => list.find((d) => d.id === r.id)).filter(Boolean);
   box.className = "mesa " + (wide ? "h" : "v");
-  box.innerHTML = `<div class="tabla"><div class="runner"></div>
+  const html = `<div class="tabla"><div class="runner"></div>
     <div class="centro">${claimed.map((d, i) => `<span class="plato" style="--i:${i}" title="${esc(dishName(d))}">${foodArt(d)}</span>`).join("")}
       ${[0, 1, 2].map((i) => `<span class="vela" style="--i:${i}"><i></i></span>`).join("")}</div></div>
     ${all.map((s, i) => s.empty ? "" : `<span class="cubierto" style="left:${plates[i][0]}%;top:${plates[i][1]}%;--i:${i}"><i></i></span>`).join("")}
     ${all.map((s, i) => { const [x, y] = pos[i];
       if (s.empty) return `<a class="seat empty" href="#rsvp" style="left:${x}%;top:${y}%;--i:${i}"><span class="av">＋</span><b>${U.seatMe}</b></a>`;
       const dish = s.name === "+1" ? [] : bringBy(s.name);
-      return `<div class="seat${s.mine ? " me" : ""}" style="left:${x}%;top:${y}%;--i:${i};--c:${esc(s.c || `hsl(${hash(s.sub || s.name) % 360} 60% 85%)`)}">
-        <span class="av">${s.emoji || esc(s.name[0].toUpperCase())}</span><b>${esc(s.name)}</b>${s.sub ? `<small>${esc(s.sub)}</small>` : ""}${dish.length ? `<small class="trae">🧺 ${dish.slice(0, 2).map((d) => esc(dishName(d))).join(" · ")}</small>` : ""}</div>`; }).join("")}`;
+      return `<div class="seat${s.mine ? " me" : ""}" style="left:${x}%;top:${y}%;--i:${i};--c:${esc(s.per?.c || s.c || `hsl(${hash(s.sub || s.name) % 360} 60% 85%)`)}">
+        <span class="av${s.per ? " per" : ""}">${s.per?.svg || s.emoji || esc(s.name[0].toUpperCase())}</span><b>${esc(s.name)}</b>${s.sub ? `<small>${esc(s.sub)}</small>` : ""}${dish.length ? `<small class="trae">🧺 ${dish.slice(0, 2).map((d) => esc(dishName(d))).join(" · ")}</small>` : ""}</div>`; }).join("")}`;
+  if (box._h !== html || !box.firstChild) { box._h = html; box.innerHTML = html; } // sin cambios no se redibuja (cada 30 s parpadeaba)
   if (pop) { const el = $(".seat.me", box); if (el) setTimeout(() => boom(el), 700); }
 }
 let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(drawTable, 200); });
@@ -419,7 +429,7 @@ function bind() {
     else if (b.dataset.me && !X.live) { meId = b.dataset.me; ls.set("imd_xmas_me", meId); const m = X.members.find((x) => x.id === meId); if (!me) { me = m.name; ls.set("imd_xmas_name", me); if ($("#me")) $("#me").value = me; } await drawGifts(); $("#mine").scrollIntoView({ behavior: "smooth", block: "nearest" }); }
     else if (b.dataset.delw) { await db.remove("wishes", (r) => r.id === b.dataset.delw && r.member === meId); toast(u().removed); drawGifts(); }
     else if (b.dataset.bring) bring(b.dataset.bring);
-    else if (b.dataset.drop) { await db.remove("dishes", (r) => r.id === b.dataset.drop && r.mine); toast(u().dropped); drawDishes(); drawTable(); }
+    else if (b.dataset.drop) { await db.remove("dishes", (r) => r.id === b.dataset.drop && r.mine); if (X.openPot) await db.remove("custom", (r) => r.id === b.dataset.drop && r.mine); toast(u().dropped); drawDishes(); drawTable(); }
     else if (b.id === "otherB") { $("#otherF").hidden = false; $("#otherI").focus(); }
     else if (b.dataset.go) { going = b.dataset.go; $$("[data-go]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); $("#howW").hidden = going !== "yes"; }
     else if (b.dataset.n) { howN = Math.max(1, Math.min(10, howN + +b.dataset.n)); $("#howN").textContent = howN; }
@@ -427,7 +437,8 @@ function bind() {
   });
   app.addEventListener("submit", async (e) => {
     e.preventDefault(); const f = e.target, U = u();
-    if (f.id === "otherF") { const label = $("#otherI").value.trim(); if (!label || !needMe()) return; const id = "x" + Date.now().toString(36); await db.add("custom", { id, label }); $("#otherI").value = ""; $("#otherF").hidden = true; bring(id, label); }
+    if (f.id === "libreF") { const label = $("#libreI").value.trim(); if (!label || !needMe()) return; const id = "x" + Date.now().toString(36), cat = $("#libreC").value; await db.add("custom", { id, label, cat, mine: true }); $("#libreI").value = ""; bring(id, label); }
+    else if (f.id === "otherF") { const label = $("#otherI").value.trim(); if (!label || !needMe()) return; const id = "x" + Date.now().toString(36); await db.add("custom", { id, label }); $("#otherI").value = ""; $("#otherF").hidden = true; bring(id, label); }
     else if (f.id === "addF") {
       if (!meId) return toast(U.pickMe);
       const label = $("#addN").value.trim(), link = $("#addL").value.trim(), price = +($("#addP").value.replace(/\D/g, "")) || 0;

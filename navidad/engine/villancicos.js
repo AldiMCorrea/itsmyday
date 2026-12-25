@@ -16,7 +16,7 @@ const WISH = { bpm: 112, beats: 3, pickup: 1, mel: [
   ["E5", 1], ["E5", .5], ["F5", .5], ["E5", .5], ["D5", .5], ["C5", 1], ["A4", 1], ["G4", .5], ["G4", .5], ["A4", 1], ["D5", 1], ["B4", 1], ["C5", 3]],
   bars: ["C", "F", "D", "G", "A", "F", "G", "C"] };
 const CH = { C: ["C3", "E4", "G4"], F: ["F2", "A3", "C4"], G: ["G2", "B3", "D4"], D: ["D3", "F#4", "A4"], A: ["A2", "C4", "E4"] };
-const SONGS = [JINGLE, WISH, JINGLE];
+const SONGS = window.CANCIONES || [JINGLE, WISH, JINGLE]; // engine/anio-nuevo.js trae las suyas
 
 let ctx = null, out = null, verb = null, timer = null, playing = false, song = 0, step = 0, nextT = 0, bar = 0;
 function setup() {

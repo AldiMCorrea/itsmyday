@@ -11,7 +11,7 @@ const shop = (u) => /mercadoli[bv]re|meli\.la/i.test(u) ? "Mercado Libre" : /ama
 const ml = (label) => "https://listado.mercadolibre.com.ar/" + encodeURIComponent(String(label).trim().toLowerCase().replace(/\s+/g, "-"));
 /* otra fiesta (Año Nuevo): window.FIESTA = { icon, night, paper, confetti, pages: { código: dirección } } */
 const F = window.FIESTA || {}, ICON = F.icon || "🎄";
-const page = () => F.pages?.[code] || `navidad.html?e=${encodeURIComponent(code)}${q}`;
+const page = () => F.pages?.[code] || `${F.page || "navidad.html"}?e=${encodeURIComponent(code)}${q}`;
 
 const cv = $("#sky"), cx = cv.getContext("2d"); let bits = [];
 function size() { const d = Math.min(devicePixelRatio || 1, 2); cv.width = innerWidth * d; cv.height = innerHeight * d; cx.setTransform(d, 0, 0, d, 0, 0); } size(); addEventListener("resize", size);

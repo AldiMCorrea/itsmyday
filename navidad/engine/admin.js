@@ -67,7 +67,7 @@ async function reach() {
   const max = Math.max(1, ...s.days.map((d) => d.n));
   $("#alcance").innerHTML = `<div class="card alcance"><h3>📈 ${t("Alcance", "Reach")}</h3>
     <div class="kpis"><div><b>${s.people}</b><span>${t("personas entraron", "people visited")}</span></div><div><b>${s.today}</b><span>${t("hoy", "today")}</span></div>
-      <div><b>${forms}</b><span>${t("empezaron el formulario", "started the form")}</span></div><div><b>${sent}</b><span>${t("lo enviaron · quedan", "sent it ·")} <b>${Math.max(0, 100 - sent)}</b> ${t("gratis", "free spots left")}</span></div></div>
+      <div><b>${forms}</b><span>${t("empezaron el formulario", "started the form")}</span></div><div><b>${sent}</b><span>${t("lo enviaron", "sent it")}</span></div></div>
     ${s.days.length ? `<div class="dias">${s.days.map((d) => `<i style="height:${Math.max(4, d.n / max * 100)}%" title="${esc(d.day)}: ${d.n}"><em>${d.n}</em></i>`).join("")}</div><p class="small">${t("Personas por día (últimos 14 días)", "People per day (last 14 days)")}</p>` : ""}
     <div class="two"><div><b class="small">📍 ${t("Desde dónde entraron", "Where they visited from")}</b>${placesHTML(s.places)}</div></div>
     <div class="two"><div><b class="small">${t("De dónde vinieron", "Traffic source")}</b>${s.srcs.map((x) => `<p><span>${esc(x.src)}</span><b>${x.n}</b></p>`).join("") || `<p class="small">${t("Todavía nada", "Nothing yet")}</p>`}</div>
@@ -109,9 +109,9 @@ async function open(code) {
   view = code;
   cur = orders.find((o) => o.code === code); people = await SUPA.admin.people(code);
   const [claims, extras, rsvp] = await Promise.all([evList(code, "claim"), evList(code, "extra"), evList(code, "rsvp")]);
-  const h = cur.host, page = `${base}?e=${cur.code}${q}`, names = Object.fromEntries(people.map((p) => [p.id, p.name]));
-  const mail = `mailto:${encodeURIComponent(h.email)}?subject=${encodeURIComponent(`¡Tu página "${h.title}" está lista! 🎄`)}&body=${encodeURIComponent(`¡Hola ${h.first}!\n\nTu página ya está activa:\n${page}\n\nYa sorteamos el amigo invisible. Cada participante entra a su mismo link personal (el que usó para elegir sus regalos) y descubre a quién le regala.\nCompartí la página con los invitados para que elijan qué llevan a la canasta y confirmen si van.\n\n¡Felices fiestas!\nIT'S MY DAY`)}`;
-  const wa = `https://wa.me/${digits(h.phone)}?text=${encodeURIComponent(`¡Hola ${h.first}! Tu página "${h.title}" ya está lista 🎄\n${page}\nCada uno descubre su amigo invisible desde su link personal.`)}`;
+  const h = cur.host, anio = h.fiesta === "anio" || cur.code === "8ac85e75", ic = anio ? "🥂" : "🎄", page = cur.code === "8ac85e75" ? location.origin + "/newyear2027/FamiliaAvila" : anio ? `${location.origin}/newyear2027/fiesta.html?e=${cur.code}${q}` : `${base}?e=${cur.code}${q}`, names = Object.fromEntries(people.map((p) => [p.id, p.name]));
+  const mail = `mailto:${encodeURIComponent(h.email)}?subject=${encodeURIComponent(`¡Tu página "${h.title}" está lista! ${ic}`)}&body=${encodeURIComponent(`¡Hola ${h.first}!\n\nTu página ya está activa:\n${page}\n\nYa sorteamos el amigo invisible. Cada participante entra a su mismo link personal (el que usó para elegir sus regalos) y descubre a quién le regala.\nCompartí la página con los invitados para que ${anio ? "anoten" : "elijan"} qué llevan a la canasta y confirmen si van.\n\n¡Felices fiestas!\nIT'S MY DAY`)}`;
+  const wa = `https://wa.me/${digits(h.phone)}?text=${encodeURIComponent(`¡Hola ${h.first}! Tu página "${h.title}" ya está lista ${ic}\n${page}\nCada uno descubre su amigo invisible desde su link personal.`)}`;
   app.innerHTML = `${top()}<main class="pn"><div class="wrap"><button class="btn sm" id="back">← ${t("Pedidos", "Orders")}</button>
     <p class="kicker" style="margin-top:22px"><span class="st ${cur.status}">${STATUS()[cur.status]}</span> ${cur.sent_at ? t("· enviado ", "· sent ") + ago(cur.sent_at) : ""}</p><h1>${esc(h.title)}</h1>
     <div class="summary">

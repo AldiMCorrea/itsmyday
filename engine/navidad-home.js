@@ -28,9 +28,9 @@
   const AX = '<svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="26" fill="#000"/><g transform="translate(26,26) scale(.68)"><path d="M0,4 L36.63,50 L0,96" fill="none" stroke="#fff" stroke-width="17"/><path d="M100,4 L63.37,50 L100,96" fill="none" stroke="#35D6E8" stroke-width="17"/></g></svg>';
   const MAIL = "itsmypartydotapp@gmail.com";
   const T = {
-    es: { k: "🎄 Nuevo · Navidad 2026", t: "Este año, <em>cero medias</em>", p: "Armá la página de Navidad de tu familia: amigo invisible donde cada uno pide 5 regalos que de verdad quiere (y nadie sabe de quién son), cena a la canasta, la mesa con todos y una carta a Papá Noel.", free: "🎁 Gratis para las primeras 100 familias", b1: "Armar la de mi familia 🎄", b2: "Ver un ejemplo", ho: "¡Jo jo jo!",
+    es: { k: "🎄 Nuevo · Navidad 2026", t: "Este año, <em>cero medias</em>", p: "Armá la página de Navidad de tu familia: amigo invisible donde cada uno pide 5 regalos que de verdad quiere (y nadie sabe de quién son), cena a la canasta, la mesa con todos y una carta a Papá Noel.", free: "🎁 Gratis para todas las familias", b1: "Armar la de mi familia 🎄", b2: "Ver un ejemplo", ho: "¡Jo jo jo!",
       rt: "Seguinos en nuestras redes", rp: "Somos una empresa nueva y cada seguidor nos ayuda un montón a crecer 💛", ig: "Seguir en Instagram", tt: "Seguir en TikTok", help: "¿Necesitás ayuda? Escribinos a", by: "Creado por", nav: "Navidad 🎄" },
-    en: { k: "🎄 New · Christmas 2026", t: "This year, <em>no more socks</em>", p: "Make your family’s Christmas page: Secret Santa where everyone asks for 5 gifts they actually want (and nobody knows whose they are), potluck dinner, a table with everyone and a letter to Santa.", free: "🎁 Free for the first 100 families", b1: "Make my family’s 🎄", b2: "See an example", ho: "Ho ho ho!",
+    en: { k: "🎄 New · Christmas 2026", t: "This year, <em>no more socks</em>", p: "Make your family’s Christmas page: Secret Santa where everyone asks for 5 gifts they actually want (and nobody knows whose they are), potluck dinner, a table with everyone and a letter to Santa.", free: "🎁 Free for every family", b1: "Make my family’s 🎄", b2: "See an example", ho: "Ho ho ho!",
       rt: "Follow us", rp: "We’re a brand-new company and every follow helps us grow 💛", ig: "Follow on Instagram", tt: "Follow on TikTok", help: "Need help? Email us at", by: "Made by", nav: "Christmas 🎄" },
   };
   const NY = {
@@ -47,7 +47,7 @@
   const red = document.createElement("section"); red.id = "redes";
   function draw() {
     const x = T[lang()], y = NY[lang()];
-    ny.innerHTML = `<div class="ny-t"><p class="xm-k">${y.k}</p><h2>${y.t}</h2><p class="lead">${y.p}</p><p class="xm-free">${x.free}</p><div class="xm-b"><a class="btn" href="/navidad/anfitrion.html?src=home">${y.b}</a></div></div>
+    ny.innerHTML = `<div class="ny-t"><p class="xm-k">${y.k}</p><h2>${y.t}</h2><p class="lead">${y.p}</p><p class="xm-free">${x.free}</p><div class="xm-b"><a class="btn" href="/newyear2027/anfitrion.html?src=home">${y.b}</a><a class="btn ghost" href="/newyear2027/fiesta.html?src=home">${x.b2}</a></div></div>
       <div class="ny-v"><video src="assets/site/v/anio-phone.mp4" poster="assets/site/v/anio-phone.jpg" muted loop playsinline preload="none" aria-label="${y.v}"></video><button class="ny-p" type="button"></button></div>`; play();
     sec.innerHTML = `<div class="xm-in"><p class="xm-k">${x.k}</p><h2>${x.t}</h2><p class="lead">${x.p}</p><p class="xm-free">${x.free}</p>
       <div class="xm-b"><a class="btn" href="/navidad/anfitrion.html?src=home">${x.b1}</a><a class="btn ghost" href="/navidad/?src=home">${x.b2}</a></div></div>

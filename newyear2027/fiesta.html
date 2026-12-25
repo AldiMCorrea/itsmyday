@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Año Nuevo 2027 · IT’S MY DAY</title>
+<meta property="og:title" content="Año Nuevo 2027 🥂">
+<meta property="og:description" content="Mirá quiénes vienen, qué trae cada uno y pedí tu deseo.">
+<meta property="og:image" content="https://itsmyday.app/newyear2027/portada.jpg">
+<meta name="description" content="Recibimos el 2027 juntos: cena a la canasta, la mesa, las 12 uvas y tu deseo al cielo.">
+<meta name="theme-color" content="#07080f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🥂%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;1,400;1,500&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<link rel="stylesheet" href="engine/navidad.css?v=202612251814">
+<link rel="stylesheet" href="engine/anio-nuevo.css?v=202612251814">
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div id="app"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="engine/stores.js?v=202612251814"></script>
+<script src="engine/backend.js?v=202612251814"></script>
+<script src="engine/supa.js?v=202612251814"></script>
+<script src="engine/redes.js?v=202612251814"></script>
+<script src="engine/anio-nuevo.js?v=202612251814"></script>
+<script src="engine/anio3d.js?v=202612251814"></script>
+<script src="engine/anio-fotos.js?v=202612251814"></script><script src="engine/anio-personajes.js?v=202612251814"></script>
+<script src="engine/comidas.js?v=202612251814"></script>
+<script src="engine/villancicos.js?v=202612251814"></script>
+<script>
+const CODIGO = "", FAMILIA = "", CONTACTO = ""; // lo completa tools/copiar-anio.sh con el pedido de la familia
+/* ?e=CÓDIGO → la fiesta de un anfitrión (Supabase, solo si ya está activa). Sin código → la demo. */
+(async () => {
+  const add = (src) => new Promise((ok, no) => document.body.appendChild(Object.assign(document.createElement("script"), { src, onload: ok, onerror: no })));
+  const code = new URLSearchParams(location.search).get("e") || CODIGO;
+  if (!code) { await add("events/navidad-demo.js"); const t = XMAS.text; XMAS.slug = "anio-demo"; XMAS.start = "2026-12-31T21:00:00-03:00";
+    Object.assign(t.es, { title: "Año Nuevo en lo de la abuela", when: "31 de diciembre · 21 h", intro: "Despedimos el 2026 como más nos gusta: todos juntos, con la mesa llena y las copas listas." }); Object.assign(t.en, { title: "New Year at Grandma's", when: "Dec 31 · 9 pm", intro: "We're saying goodbye to 2026 the way we love: all together, with a full table and glasses ready." }); }
+  else {
+    let o = null; try { o = await SUPA.rpc("event_public", { p_code: code }); } catch (e) { console.warn(e); }
+    if (!o) { document.getElementById("app").innerHTML = '<main class="rv"><h1>🥂</h1><p class="sub">Esta página todavía no está activa. Volvé en un ratito.</p></main>'; return; }
+    const h = o.host; if (CONTACTO) h.first = CONTACTO; h.title = (h.title || "").replace(/navidad|nochebuena/ig, "Año Nuevo").replace(/<3/g, "♥").replace(/Año nuevo/g, "Año Nuevo").replace(/en Familia/g, "en familia"); const hue = (s) => { let x = 0; for (const c of s) x = (x * 31 + c.charCodeAt(0)) % 360; return `hsl(${x} 65% 86%)`; };
+    const when = new Date(h.date + "T12:00"), es = when.toLocaleDateString("es-AR", { day: "numeric", month: "long" }), en = when.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    window.XMAS = { live: true, status: o.status, code: o.code, slug: "o-" + o.code, country: "AR", detectCountry: false, amazonTags: {}, affiliate: { ml: true },
+      start: `${h.date}T${h.time || "21:00"}:00-03:00`, theme: "snow", address: h.address || "", mapsLink: h.maps || "", host: { first: h.first, phone: h.phone },
+      venue: { es: h.venue, en: h.venue }, map: h.maps || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(h.address || h.venue),
+      text: { es: { family: h.first ? `Organiza ${h.first}` : "", title: FAMILIA ? `Año Nuevo familia ${FAMILIA} ♥` : h.title || "Año Nuevo en familia", intro: "Despedimos el 2026 como más nos gusta: todos juntos, con la mesa llena y las copas listas.", when: `${es} · ${h.time} h`, budget: h.budget || "" },
+              en: { family: h.first ? `Hosted by ${h.first}` : "", title: FAMILIA ? `New Year with the ${FAMILIA} family ♥` : h.title || "New Year together", intro: "We're saying goodbye to 2026 the way we love: all together, with a full table and glasses ready.", when: `${en} · ${h.time}`, budget: h.budget || "" } },
+      members: o.people.map((p) => ({ id: p.id, name: p.name, emoji: p.name[0].toUpperCase(), color: hue(p.name), done: p.done, wish: [] })),
+      mystery: o.mystery, dishes: o.items.map((i) => ({ id: i.id, cat: i.cat, n: i.n || 1, es: i.label, en: i.label })), seed: {}, santa: { avoid: "" } };
+  }
+  XMAS.openPot = XMAS.sitAll = true; // la canasta arranca vacía: cada uno escribe lo que lleva
+  XMAS.count = new URLSearchParams(location.search).has("cuenta") ? new Date(Date.now() + 13000).toISOString() : "2027-01-01T00:00:00-03:00";
+  await add("engine/navidad.js?v=202612251814"); await add("engine/glass.js?v=202612251814");
+})();
+</script>
+<script src="engine/visitas.js?v=202612251814" defer></script>
+</body>
+</html>

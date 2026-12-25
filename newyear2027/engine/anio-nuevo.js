@@ -102,7 +102,7 @@ setInterval(() => { const ms = midnight(), s = Math.ceil(ms / 1000);
 
 window.SKIN = {
   themeKey: "imd_anio_theme", themeColor: ["#fbf6ea", "#07080f"], confetti: ["#e2b04a", "#f3d58c", "#fff4d6", "#d9d9e3", "#f2a0ae"], wraps: ["#1b1d2e", "#a87a24", "#6d2338", "#2a3a66", "#4a4a55"],
-  host: "/navidad/anfitrion.html", icon: "🥂", navIcon: "🎆", nightIcon: "🌙", kicker: { es: "Año Nuevo 2027", en: "New Year 2027" }, sky, extra, wish,
+  host: "/newyear2027/anfitrion.html", icon: "🥂", navIcon: "🎆", nightIcon: "🌙", kicker: { es: "Año Nuevo 2027", en: "New Year 2027" }, sky, extra, wish,
   after(o) { api = o; lang = o.lang; still = o.still; },
   pop() { party(1600); },
   t: {

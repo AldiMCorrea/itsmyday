@@ -66,7 +66,7 @@ function reveal() {
     <div class="after"><p class="sub">Shh, es secreto 🤫</p>
       <div class="facts" style="justify-content:center">${d.budget ? `<span class="pill">💸 ${esc(d.budget)}</span>` : ""}</div>
       ${s.wishes.length ? `<h2 style="margin-top:46px;font-size:clamp(1.8rem,4vw,2.6rem)">${esc(s.name)} pidió estos ${s.wishes.length}</h2><p class="sub">Elegí uno para regalarle</p>
-        <div class="wishes" id="ws">${s.wishes.map((w, i) => card(w, i, ch === i)).join("")}</div>${s.wishes.some((w) => /meli\.la|mercadoli/.test(w.link || "")) ? `<p class="small" style="margin-top:18px;opacity:.75">Algunos links son de afiliado de Mercado Libre: si comprás, IT’S MY DAY puede recibir una comisión, sin costo extra para vos.</p>` : ""}`
+        <div class="wishes" id="ws">${s.wishes.map((w, i) => card(w, i, ch === i)).join("")}</div>${s.wishes.some((w) => /meli\.la|mercadoli/.test(w.link || window.linkDe?.(w.label) || "")) ? `<p class="small" style="margin-top:18px;opacity:.75">Algunos links son de afiliado de Mercado Libre: si comprás, IT’S MY DAY puede recibir una comisión, sin costo extra para vos.</p>` : ""}`
       : `<p class="lead" style="margin:30px auto 0">${esc(s.name)} todavía no eligió sus regalos. Volvé a este link más tarde.</p>`}
       <p style="margin-top:40px"><a class="btn" href="${esc(page())}">Ver la página de la fiesta ${ICON}</a></p>
     ${window.Redes ? Redes("es", false) : ""}</div></main><footer>Hecho con <b>IT’S MY DAY</b></footer>`;
@@ -74,7 +74,7 @@ function reveal() {
   if (ch != null) open();
   (async () => { const c = $(".stage canvas"); try { g3d = await Gifts3D(c, { mode: "single", night: !!F.night, paper: F.paper, onOpen: open }); if (ch != null) g3d.open(); } catch (e) { console.warn(e); $(".stage").addEventListener("click", open); } })();
 }
-const card = (w, i, on) => { const link = w.link || ml(w.label);
+const card = (w, i, on) => { const link = w.link || window.linkDe?.(w.label) || ml(w.label);
   return `<article class="wish${on ? " chosen" : ""}" style="--i:${i}"><figure>${window.fotoDe?.(w.label, i) ? `<img src="assets/gifts/${fotoDe(w.label, i)}.jpg" alt="" loading="lazy">` : `<div class="noimg">${["🎁", "🎀", "✨", "💝", "🌟"][i % 5]}</div>`}</figure>${on ? `<span class="ribbon mine">Lo regalás vos ✨</span>` : ""}
     <div class="b"><h4>${esc(w.label)}</h4><span class="price">${[money(w.price), w.link ? "en " + shop(w.link) : "buscar en Mercado Libre"].filter(Boolean).join(" · ")}</span>
     <div class="acts">${on ? `<a class="btn red" target="_blank" rel="noopener" href="${esc(link)}">Comprar ↗</a><button class="btn sm" data-pick="-1">Cambiar</button>`

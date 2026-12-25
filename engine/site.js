@@ -21,7 +21,7 @@
   addEventListener("pointermove", (e) => { if (calm || e.pointerType !== "mouse" || !inView) return; const t = $(".tilt"); if (t && !live) { t.style.setProperty("--rx", (.5 - e.clientY / innerHeight) * 7 + "deg"); t.style.setProperty("--ry", (e.clientX / innerWidth - .5) * 11 + "deg"); } }, { passive: true });
 
   function prices() { const x = u(), card = ([n, pr, sub, l, b], k) => `<article class="tier ${k ? "" : "sel"}"><header><h3>${n}</h3></header><p class="pr"><b>${pr}</b><span>${sub}</span></p><ul class="ft">${l.map((i) => `<li>${i}</li>`).join("")}</ul><a class="btn ${k ? "out" : ""}" href="#ask" data-design="${k}">${b}</a></article>`;
-    $("#prices").innerHTML = `<div class="prH"><h2>${x.cT}</h2><p class="lead">${x.cP}</p></div><div class="tiers dos">${card(x.free, 0)}${card(x.full, 1)}</div><div class="aff"><h3>${x.aff[0]}</h3><p>${x.aff[1]}</p></div>`; }
+    $("#prices").innerHTML = `<div class="prH"><h2>${x.cT}</h2><p class="lead">${x.cP}</p></div><div class="tiers dos">${card(x.free, 0)}${card(x.full, 1)}</div>`; }
   const bubble = (a) => { const b = $("#bub"), m = u().say[a]; b.hidden = !m; if (!m) return; b.textContent = m[1]; b.className = "bub " + m[0]; if (!calm) b.animate([{ transform: "translateX(-50%) scale(.3)", opacity: 0 }, { transform: "translateX(-50%) scale(1.08)", opacity: 1, offset: .6 }, { transform: "translateX(-50%)" }], { duration: 380, easing: "ease-out" }); };
 
   function draw() { live = false; const x = u(); document.documentElement.lang = lang; document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.lang === lang));

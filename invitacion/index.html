@@ -10,7 +10,7 @@
 <link rel="icon" href="assets/toys/star.webp">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Outfit:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;1,500&display=swap">
-<link rel="stylesheet" href="engine/site.css?v=202612291847"><link rel="stylesheet" href="engine/pedido.css?v=202612291847">
+<link rel="stylesheet" href="engine/site.css?v=202612291924"><link rel="stylesheet" href="engine/pedido.css?v=202612291924">
 <style>
 main{max-width:1180px;margin:auto;padding:110px clamp(20px,4vw,40px) 80px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:20px clamp(32px,5vw,72px);align-items:start}
 main h1{grid-column:1/-1;font-weight:500;font-size:clamp(2rem,5vw,3rem);line-height:1.05;letter-spacing:-.03em;margin:0}.bar{justify-content:space-between}.pd{margin-top:10px}
@@ -24,7 +24,7 @@ main h1{grid-column:1/-1;font-weight:500;font-size:clamp(2rem,5vw,3rem);line-hei
 <header class="bar"><a class="logo" href="/">IT’S MY DAY</a><div class="lang" role="group" aria-label="Idioma del panel / Panel language"><button data-ui="en">EN</button><button data-ui="es">ES</button></div></header>
 <main><h1 id="h"></h1><form class="pd" id="f"></form>
 <div class="ver"><canvas id="cv" role="img" width="1080" height="1920"></canvas><div class="acts" id="acts"></div><p class="pd-s" id="msg" role="status"></p></div></main>
-<script src="engine/invita.js?v=202612291847"></script>
+<script src="engine/invita.js?v=202612291924"></script>
 <script>(() => {
 const $ = (s) => document.querySelector(s), esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`), get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 let ui = get("imd_admin_lang") || ((navigator.language || "").startsWith("es") ? "es" : "en"); const t = (es, en) => (ui === "en" ? en : es);
@@ -39,7 +39,7 @@ function form() {
   <fieldset><legend>${t("Datos", "Details")}</legend><div class="g2">${fld("name", t("Nombre o título", "Name or title"), "text", INVITA.DEMO[d.th][0], "w")}${["kid", "big", "any"].includes(INVITA.TH[d.th].t) ? fld("age", t("Edad (opcional)", "Age (optional)"), "number") : ""}${fld("kick", t("Frase de arriba", "Top line"), "text", INVITA.KICK[d.lang][INVITA.TH[d.th].t])}${fld("date", t("Fecha", "Date"), "date")}${fld("time", t("Hora", "Time"), "time")}${fld("place", t("Lugar", "Place"))}${fld("addr", t("Dirección", "Address"))}${fld("link", t("Link de la página", "Page link"), "text", "itsmyday.app/…", "w")}</div></fieldset>
   <fieldset><legend>${t("Idioma de la invitación", "Invitation language")}</legend>${seg("lang", [["es", t("Español", "Spanish")], ["en", t("Inglés", "English")]])}</fieldset>
   <fieldset><legend>${t("Tamaño", "Size")}</legend>${seg("size", [["story", t("Historia y WhatsApp", "Story & WhatsApp")], ["post", t("Publicación", "Post")]])}</fieldset>
-  <fieldset><legend>${t("Personalizada (US$50)", "Personalized (US$50)")}</legend><div class="g2"><label>${t("Foto", "Photo")}<input type="file" id="photo" accept="image/*"></label><label>${t("Color principal", "Main color")}<span class="color"><input type="color" id="color" value="${d.color || "#6d4bb5"}"><button type="button" class="btn glass sm" id="orig" ${d.color || d.photo ? "" : "hidden"}>${t("Volver al original", "Back to original")}</button></span></label></div></fieldset>`;
+  <fieldset><legend>${t("Tarjeta con foto y color (US$5)", "Card with photo and color (US$5)")}</legend><div class="g2"><label>${t("Foto", "Photo")}<input type="file" id="photo" accept="image/*"></label><label>${t("Color principal", "Main color")}<span class="color"><input type="color" id="color" value="${d.color || "#6d4bb5"}"><button type="button" class="btn glass sm" id="orig" ${d.color || d.photo ? "" : "hidden"}>${t("Volver al original", "Back to original")}</button></span></label></div></fieldset>`;
   $("#acts").innerHTML = `<button class="btn" id="dl">${t("Descargar", "Download")}</button><button class="btn glass" id="sh" ${navigator.canShare ? "" : "hidden"}>${t("Compartir", "Share")}</button><button class="btn glass" id="cp">${t("Copiar mensaje", "Copy message")}</button>`;
 }
 const say = (m) => { $("#msg").textContent = m; }; let h;
@@ -57,5 +57,5 @@ document.addEventListener("click", async (e) => { const b = e.target.closest("bu
 });
 form(); paint();
 })()</script>
-<script src="/engine/visitas.js?v=202612291847" defer></script>
+<script src="/engine/visitas.js?v=202612291924" defer></script>
 </body></html>

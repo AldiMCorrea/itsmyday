@@ -15,15 +15,15 @@
 <link rel="icon" href="/assets/toys/star.webp">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Outfit:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/engine/site.css?v=202612291847"><link rel="stylesheet" href="/engine/pedido.css?v=202612291847">
+<link rel="stylesheet" href="/engine/site.css?v=202612291924"><link rel="stylesheet" href="/engine/pedido.css?v=202612291924">
 <style>main{max-width:760px;margin:auto;padding:120px clamp(20px,5vw,40px) 90px}main h1{font-weight:500;font-size:clamp(2.3rem,8vw,3.6rem);line-height:1.05;letter-spacing:-.035em;margin:0}.bar{justify-content:space-between}</style>
 </head>
 <body>
 <header class="bar"><a class="logo" href="/">IT’S MY DAY</a><div class="lang" role="group" aria-label="Idioma"><button data-lang="en">EN</button><button data-lang="es">ES</button></div></header>
 <main><h1 id="h"></h1><p class="lead" id="p"></p><div id="form"></div></main>
-<script src="/engine/supa.js?v=202612291847"></script><script src="/engine/pedido.js?v=202612291847"></script>
+<script src="/engine/supa.js?v=202612291924"></script><script src="/engine/pedido.js?v=202612291924"></script>
 <script>(() => { const q = new URLSearchParams(location.search), $ = (s) => document.querySelector(s); let l; try { l = localStorage.getItem("imd_site"); } catch {} l = q.get("lang") || l || ((navigator.language || "").startsWith("en") ? "en" : "es");
 const go = (n) => { l = n === "en" ? "en" : "es"; document.documentElement.lang = l; $("#h").textContent = l === "en" ? "Let’s make your party page" : "Armemos la página de tu fiesta"; $("#p").textContent = l === "en" ? "Pick the kind of party and tell us the details. It’s free with our templates." : "Elegí el tipo de fiesta y contanos los datos. Con nuestras plantillas es gratis."; document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.lang === l)); PEDIDO.mount($("#form"), l); };
 document.querySelectorAll("[data-lang]").forEach((b) => b.onclick = () => { try { localStorage.setItem("imd_site", b.dataset.lang); } catch {} go(b.dataset.lang); }); go(l); })()</script>
-<script src="/engine/visitas.js?v=202612291847" defer></script>
+<script src="/engine/visitas.js?v=202612291924" defer></script>
 </body></html>

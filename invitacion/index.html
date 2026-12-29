@@ -10,7 +10,7 @@
 <link rel="icon" href="assets/toys/star.webp">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Great+Vibes&family=Outfit:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;1,500&display=swap">
-<link rel="stylesheet" href="engine/site.css?v=202612291931"><link rel="stylesheet" href="engine/pedido.css?v=202612291931">
+<link rel="stylesheet" href="engine/site.css?v=202612292007"><link rel="stylesheet" href="engine/pedido.css?v=202612292007">
 <style>
 main{max-width:1180px;margin:auto;padding:110px clamp(20px,4vw,40px) 80px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:20px clamp(32px,5vw,72px);align-items:start}
 main .lead{grid-column:1/-1;margin:-8px 0 0}main h1{grid-column:1/-1;font-weight:500;font-size:clamp(2rem,5vw,3rem);line-height:1.05;letter-spacing:-.03em;margin:0}.bar{justify-content:space-between}.pd{margin-top:10px}
@@ -24,12 +24,13 @@ main .lead{grid-column:1/-1;margin:-8px 0 0}main h1{grid-column:1/-1;font-weight
 <header class="bar"><a class="logo" href="/">IT’S MY DAY</a><div class="lang" role="group" aria-label="Idioma del panel / Panel language"><button data-ui="en">EN</button><button data-ui="es">ES</button></div></header>
 <main><h1 id="h"></h1><p class="lead" id="p"></p><form class="pd" id="f"></form>
 <div class="ver"><canvas id="cv" role="img" width="1080" height="1920"></canvas><div class="acts" id="acts"></div><p class="pd-s" id="msg" role="status"></p></div></main>
-<script src="engine/invita.js?v=202612291931"></script>
+<script src="engine/invita.js?v=202612292007"></script>
 <script>(() => {
 const $ = (s) => document.querySelector(s), esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`), get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 let ui = get("imd_admin_lang") || ((navigator.language || "").startsWith("es") ? "es" : "en"); const t = (es, en) => (ui === "en" ? en : es);
 let d = { th: "sirenas", lang: ui, size: "story", kick: "", name: "", age: "", date: "", time: "", place: "", addr: "", link: "", color: "", photo: "" };
 let pedido = false, libre = false;
+const MP = "https://mpago.la/2dW8DKR";   // Mercado Pago (Argentina): solo se muestra en español
 const MAIL = "itsmypartydotapp@gmail.com", paga = () => !libre && !!(d.photo || d.color), conMarca = () => ({ ...d, marca: paga() });
 /* abierta desde el panel: sin marca de agua (dura mientras la pestaña siga abierta) */
 try { libre = sessionStorage.getItem("imd_libre") === "1"; } catch {}
@@ -53,11 +54,11 @@ function form() {
   acts();
 }
 function acts() {
-  $("#acts").innerHTML = `${paga() ? `<a class="btn" id="pide" href="${esc(correo())}">${t("Pedila por US$5", "Order it for US$5")}</a>` : `<button class="btn" id="dl">${t("Descargar", "Download")}</button><button class="btn glass" id="sh" ${navigator.canShare ? "" : "hidden"}>${t("Compartir", "Share")}</button>`}<button class="btn glass" id="cp">${t("Copiar mensaje", "Copy message")}</button>`;
+  $("#acts").innerHTML = `${paga() ? `<a class="btn" id="pide" href="${esc(correo())}">${t("Pedila por US$5", "Order it for US$5")}</a>${ui === "es" ? `<a class="btn glass" id="mp" href="${MP}" target="_blank" rel="noopener noreferrer">Pagar con Mercado Pago</a>` : ""}` : `<button class="btn" id="dl">${t("Descargar", "Download")}</button><button class="btn glass" id="sh" ${navigator.canShare ? "" : "hidden"}>${t("Compartir", "Share")}</button>`}<button class="btn glass" id="cp">${t("Copiar mensaje", "Copy message")}</button>`;
 }
 function correo() { const l = [[t("Diseño", "Design"), INVITA.TH[d.th][ui]], [t("Color", "Color"), d.color || t("el original", "original")], [t("Tamaño", "Size"), d.size === "post" ? t("Publicación", "Post") : t("Historia y WhatsApp", "Story & WhatsApp")], [t("Idioma", "Language"), d.lang === "en" ? t("Inglés", "English") : t("Español", "Spanish")], [t("Nombre o título", "Name or title"), d.name], [t("Edad", "Age"), ["kid", "big", "any"].includes(INVITA.TH[d.th].t) ? d.age : ""], [t("Frase de arriba", "Top line"), d.kick], [t("Fecha", "Date"), d.date], [t("Hora", "Time"), d.time], [t("Lugar", "Place"), d.place], [t("Dirección", "Address"), d.addr], [t("Link", "Link"), d.link]].filter((i) => i[1]).map((i) => i.join(": ")).join("\n");
   return `mailto:${MAIL}?subject=${encodeURIComponent(t("Quiero mi tarjeta por US$5", "I want my US$5 card"))}&body=${encodeURIComponent(t("¡Hola! Quiero esta tarjeta sin marca de agua:", "Hi! I’d like this card without the watermark:") + "\n\n" + l + (d.photo ? "\n\n" + t("Adjunto la foto a este mail.", "My photo is attached to this email.") : ""))}`; }
-const aviso = () => paga() ? t("La tarjeta con tu foto o tu color cuesta US$5 y te llega sin marca de agua.", "A card with your photo or color is US$5 and comes without the watermark.") : "";
+const aviso = () => paga() ? t("La tarjeta con tu foto o tu color cuesta US$5 y te llega sin marca de agua. Primero pedila por mail: te confirmamos el monto en pesos y la pagás por Mercado Pago.", "A card with your photo or color is US$5 and comes without the watermark.") : "";
 const say = (m) => { $("#msg").textContent = m; }; let h;
 const paint = () => (acts(), INVITA.draw($("#cv"), conMarca())).then(() => say(aviso()), (e) => { console.warn(e); say(t("No se pudo cargar una imagen. Probá de nuevo.", "An image didn’t load. Try again.")); });
 const file = async () => { const c = document.createElement("canvas"); await INVITA.draw(c, conMarca()); const b = await new Promise((ok) => c.toBlob(ok, "image/jpeg", .94)); return new File([b], `invitacion-${(d.name || INVITA.DEMO[d.th][0]).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/gi, "-").toLowerCase().replace(/^-|-$/g, "")}-${d.size === "post" ? "post" : "historia"}.jpg`, { type: "image/jpeg" }); };
@@ -74,5 +75,5 @@ document.addEventListener("click", async (e) => { if (e.target.closest("#pide"))
 });
 form(); paint();
 })()</script>
-<script src="/engine/visitas.js?v=202612291931" defer></script>
+<script src="/engine/visitas.js?v=202612292007" defer></script>
 </body></html>

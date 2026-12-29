@@ -5,7 +5,7 @@ window.PEDIDO = (() => {
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   // campos: [clave, español, inglés, tipo, obligatorio, ejemplo es, ejemplo en]
   const TIPOS = [
-    { id: "anio-nuevo", ic: "🥂", es: "Año Nuevo", en: "New Year", url: "/newyear2027/anfitrion.html" },
+    { id: "anio-nuevo", ic: "🥂", es: "Año Nuevo", en: "New Year", url: "/newyear2027/anfitrion.html", hasta: new Date(2027, 0, 1) },
     { id: "casamiento", ic: "💍", es: "Casamiento", en: "Wedding", tpl: [["Viñedo y champagne", "Vineyard & champagne"]], c: [["uno", "Nombre de una persona", "First partner", "text", 1], ["dos", "Nombre de la otra persona", "Second partner", "text", 1], ["historia", "¿Cómo se conocieron?", "How did you two meet?", "area", 0]] },
     { id: "cumple-infantil", ic: "🎂", es: "Cumple infantil", en: "Kids’ birthday", tpl: [["Sirenas y mar", "Mermaids & sea"], ["Dinosaurios", "Dinosaurs"]], c: [["quien", "¿Quién cumple?", "Who’s the birthday kid?", "text", 1], ["edad", "¿Cuántos cumple?", "Turning how old?", "number", 1], ["gustos", "¿Qué le encanta?", "What do they love?", "area", 0, "Los delfines, el color violeta, bailar…", "Dolphins, purple, dancing…"]] },
     { id: "baby-shower", ic: "🍼", es: "Baby shower", en: "Baby shower", tpl: [["Bosque de peluches", "Plush forest"]], c: [["bebe", "Nombre del bebé, si ya lo eligieron", "Baby’s name, if you’ve picked one", "text", 0], ["padres", "Mamá, papá o familia", "Parents or family", "text", 1], ["gustos", "Colores o tema que te gustan", "Colors or theme you like", "area", 0]] },
@@ -13,6 +13,7 @@ window.PEDIDO = (() => {
     { id: "quince", ic: "👑", es: "Quinceañera", en: "Quinceañera / Sweet 16", c: [["quien", "¿Quién cumple?", "Whose party is it?", "text", 1], ["gustos", "Tema, colores y qué le encanta", "Theme, colors and what they love", "area", 0]] },
     { id: "otra", ic: "🎉", es: "Otra fiesta", en: "Something else", c: [["que", "¿Qué festejan?", "What are you celebrating?", "text", 1, "Bautismo, graduación, aniversario…", "Graduation, anniversary, shower…"], ["quien", "¿Para quién es?", "Who is it for?", "text", 1], ["gustos", "¿Qué les gusta?", "What do they love?", "area", 0]] },
   ];
+  if (Date.now() > TIPOS[0].hasta) TIPOS.shift();   // Año Nuevo se oculta solo el 1 de enero
   const FN = [["rsvp", "Confirmar asistencia", "RSVPs"], ["regalos", "Lista de regalos", "Gift list"], ["juegos", "Juegos", "Games"], ["fotos", "Álbum de fotos", "Photo album"], ["musica", "Pedir canciones", "Song requests"], ["cartas", "Cartas y mensajes", "Letters & messages"]];
   const EX = [["personajes", "Personajes parecidos a ustedes", "Characters that look like you"], ["juego", "Un juego propio", "Your own game"], ["tema", "Un tema nuevo", "A brand-new theme"], ["video", "Video de invitación", "Invitation video"], ["mesas", "Plano de mesas", "Seating map"], ["dominio", "Dirección web propia", "Your own web address"]];
   const T = {

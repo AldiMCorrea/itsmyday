@@ -15,6 +15,12 @@
     en: { k: "🥂 New · New Year 2027", t: "Start 2027 <em>together</em>", p: "Secret Santa with gifts people actually want, a potluck list for dinner, everyone seated at the table, the 12 grapes and a countdown to the toast.", b: "Make my family’s 🥂", v: "Video: tour of a sample New Year page", pl: "Pause video", pp: "Play video" },
   };
   const ANIO = Date.now() < new Date(2027, 0, 1);
+  // San Valentín toma el lugar de Año Nuevo: del 1 de enero al 14 de febrero de 2027
+  const VAL = !ANIO && Date.now() < new Date(2027, 1, 15);
+  const SV = {
+    es: { t: "Una carta para San Valentín", p: "Escribila, mandá el link y esperá el sí. El botón de «No» se escapa.", b: "Escribir mi carta gratis", a: "Juli", q: "¿Querés ser mi San Valentín?", s: "Sí", n: "No" },
+    en: { t: "A letter for Valentine’s Day", p: "Write it, send the link and wait for the yes. The “No” button runs away.", b: "Write my free letter", a: "Julie", q: "Will you be my Valentine?", s: "Yes", n: "No" } };
+  const sv = document.createElement("section"); sv.id = "sanvalentin";
   const INV = [["boda", "Casamiento floral", "Floral wedding"], ["nena", "Baby shower nena", "Baby girl shower"], ["sirenas", "Sirenas y mar", "Mermaids & sea"], ["quince", "Quince", "Quinceañera"], ["dinos", "Dinosaurios", "Dinosaurs"], ["nene", "Baby shower nene", "Baby boy shower"], ["disco", "Bola disco", "Disco ball"], ["peluches", "Bosque de peluches", "Plush forest"], ["globos", "Globos y confeti", "Balloons & confetti"], ...(ANIO ? [["anio", "Año Nuevo 2027", "New Year 2027"]] : [])];
   const lang = () => (localStorage.getItem("imd_site") || document.documentElement.lang || "es").startsWith("es") ? "es" : "en";
   const sec = document.createElement("section"); sec.id = "invitaciones";
@@ -28,6 +34,7 @@
     const x = T[lang()], y = NY[lang()];
     if (ANIO) ny.innerHTML = `<div class="ny-t"><p class="xm-k">${y.k}</p><h2>${y.t}</h2><p class="lead">${y.p}</p><p class="xm-free">${x.free}</p><div class="xm-b"><a class="btn" href="/newyear2027/anfitrion.html?src=home">${y.b}</a><a class="btn ghost" href="/newyear2027/fiesta.html?src=home">${x.b2}</a></div></div>
       <div class="ny-v"><video src="assets/site/v/anio-phone.mp4" poster="assets/site/v/anio-phone.jpg" muted loop playsinline preload="none" aria-label="${y.v}"></video><button class="ny-p" type="button"></button></div>`; if (ANIO) play();
+    const v = SV[lang()]; if (VAL) sv.innerHTML = `<div><h2>${v.t}</h2><p class="lead">${v.p}</p><a class="btn" href="/sanvalentin/?src=home">${v.b}</a></div><a class="sv-c" href="/sanvalentin/?src=home" tabindex="-1" aria-hidden="true"><img src="assets/site/ramo-valentin.webp" alt="" width="220" height="220" loading="lazy"><b>${v.a}</b><span>${v.q}</span><i>${v.s}</i><i>${v.n}</i></a>`;
     sec.innerHTML = `<div class="in-h"><div><h2>${x.it}</h2><p class="lead">${x.ip}</p></div><a class="btn" href="/invitacion/?src=home">${x.ib}</a></div>
       <ul class="in-l" tabindex="0" aria-label="${x.nav}">${INV.map(([k, a, b]) => { const n = lang() === "es" ? a : b; return `<li><a href="/invitacion/?d=${k}&src=home" aria-label="${x.ia}: ${n}"><img src="assets/site/inv/${k}-${lang()}.jpg" alt="" width="400" height="711" loading="lazy"><span>${n}</span></a></li>`; }).join("")}</ul>`;
     red.innerHTML = `<h2>${x.rt}</h2><p class="lead">${x.rp}</p>
@@ -42,7 +49,7 @@
   function mount() {
     const hero = document.querySelector("main .hero"), main = document.querySelector("main");
     if (!hero || !main) return;
-    hero.after(...(ANIO ? [ny, sec] : [sec])); main.append(red); draw();
+    hero.after(...(ANIO ? [ny, sec] : VAL ? [sv, sec] : [sec])); main.append(red); draw();
     // site.js vuelve a dibujar el menú y los textos al cambiar de idioma
     const foot = document.getElementById("foot");
     if (foot) new MutationObserver(draw).observe(foot, { childList: true });

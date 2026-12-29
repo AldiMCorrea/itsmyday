@@ -30,6 +30,7 @@ async function list() {
   app.innerHTML = `${top()}<main class="pn"><div class="wrap"><p class="kicker">${t("Pedidos de páginas", "Page orders")}</p><h1>${n ? `<i>${n}</i> ${t("para atender", "to handle")}` : t("Todo al día ✨", "All caught up ✨")}</h1>
     <p class="lead">${t("Prometimos activarlas en 24 horas desde que el anfitrión las envía.", "We promise to activate each page within 24 hours of the host sending it.")}</p>
     <div id="alcance"></div>
+    <button class="btn sm" id="suelta" style="margin:18px 0">💌 ${t("Tarjeta suelta (US$5)", "Single card (US$5)")}</button>
     <div class="orders">${orders.map((o) => { const late = o.status === "sent" && Date.now() - new Date(o.sent_at) > 24 * 3600e3;
       return `<button class="order" data-open="${esc(o.code)}"><span class="t"><b>${o.host.fiesta === "pedido" ? `${esc(o.host.icono)} ${o.host.plan === "medida" ? t("[A MEDIDA] ", "[CUSTOM] ") : ""}` : ""}${esc(o.host.title || "Navidad")}</b><span class="small">${esc(o.host.first)} ${esc(o.host.last)} · ${esc(o.host.date)} ${esc(o.host.time)} · ${esc(o.host.venue)}</span></span>
         <span class="st ${o.status}">${o.host.fiesta === "pedido" && o.status !== "draft" ? (o.status === "sent" ? t("Para responder", "To answer") : t("Respondido", "Answered")) : STATUS()[o.status]}</span><span class="small">${o.status === "sent" ? (late ? "⚠️ " : "") + t("enviado ", "sent ") + ago(o.sent_at) : o.status === "active" ? t("activada ", "activated ") + ago(o.activated_at) : ""}</span></button>`; }).join("") || `<p class="small">${t("Todavía no hay pedidos.", "No orders yet.")}</p>`}</div>
@@ -149,6 +150,7 @@ app.addEventListener("click", async (e) => {
   if (b.dataset.lang) { LANG = b.dataset.lang; try { localStorage.setItem("imd_admin_lang", LANG); } catch {} document.documentElement.lang = LANG; view === "login" ? login() : view === "list" ? list() : open(view); }
   else if (b.dataset.open) open(b.dataset.open);
   else if (b.id === "back") list();
+  else if (b.id === "suelta") { try { localStorage.setItem("imd_invita", JSON.stringify({ libre: 1 })); window.open(location.pathname.includes("/navidad/") ? "/invitacion/" : "invitacion.html", "_blank", "noopener"); } catch { toast(t("No se pudo abrir la invitación", "Couldn’t open the invitation")); } }
   else if (b.id === "invita") { // pasa los datos por este navegador (no por la dirección) y abre el generador
     try { localStorage.setItem("imd_invita", JSON.stringify(INVITA.fromOrder(cur.host, b.dataset.page || ""))); window.open(location.pathname.includes("/navidad/") ? "/invitacion/" : "invitacion.html", "_blank", "noopener"); } catch (e) { console.warn(e); toast(t("No se pudo abrir la invitación", "Couldn’t open the invitation")); } }
   else if (b.id === "copyp") { try { await navigator.clipboard.writeText(pedidoHTML.txt); toast(t("Copiado ✨", "Copied ✨")); } catch { toast(t("No se pudo copiar", "Couldn’t copy")); } }

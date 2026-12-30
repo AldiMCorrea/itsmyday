@@ -55,6 +55,15 @@ const fake = {
   fotos_info({ p_code, p_key }) { const o = load().orders[p_code]; return o && o.status !== "draft" && o.host.plan === "medida" && ["extras", "cero"].includes(o.host.nivel) ? { title: o.host.title, tipo: o.host.tipo, lang: o.host.lang, activa: o.status === "active", mia: !!p_key && o.key === p_key } : null; },
   fotos_ver({ p_code, p_after, p_guest }) { const f = (load().orders[p_code]?.fiesta || []).filter((e) => e.type === "photos" && (!p_guest || e.guest === p_guest)); return { ids: f.map((e) => e.id), fotos: f.filter((e) => e.id > (p_after || 0)).slice(0, 4).map((e) => ({ id: e.id, src: e.data.src, n: e.data.n })) }; },
   fotos_subir({ p_code, p_src, p_nombre, p_guest }) { const d = load(), o = d.orders[p_code]; if (o?.status !== "active") err("not_active"); if (p_src.length > 260000) err("bad"); const l = (o.fiesta ||= []), id = Math.max(0, ...l.map((e) => Math.floor(e.id))) + 1; if (l.filter((e) => e.type === "photos").length >= 200) err("full"); l.push({ id, type: "photos", guest: p_guest, data: { src: p_src, n: p_nombre } }); save(d); return { id }; },
+  /* entrada con QR y Panel Premium (tools/supabase/panel-premium.sql). En la prueba, la clave de la puerta es la del anfitrión sin guiones */
+  pases_o(d, c, k, p) { const o = d.orders[c]; return o?.status === "active" && o.host.plan === "medida" && o.host.nivel === "cero" ? (k && o.key === k ? [o, "anfi"] : p && o.key.replace(/-/g, "") === p ? [o, "puerta"] : []) : []; },
+  pases_lista({ p_code, p_door, p_v }) { const [o, rol] = fake.pases_o(load(), p_code, null, p_door); if (!rol) return null; const l = [...(o.pases || [])].sort((a, b) => a.n.localeCompare(b.n)), v = JSON.stringify(l); return { v, title: o.host.title, tipo: o.host.tipo, lang: o.host.lang, ...(v === p_v ? {} : { lista: l }) }; },
+  panel_datos({ p_code, p_key, p_v }) { const [o, rol] = fake.pases_o(load(), p_code, p_key); if (rol !== "anfi") return null; const { phone, email, ...h } = o.host, f = o.fiesta || [], r = { host: h, items: o.items, puerta: o.key.replace(/-/g, ""), pases: [...(o.pases || [])].sort((a, b) => a.n.localeCompare(b.n)), resp: f.filter((e) => ["rsvp", "gifts", "letters", "fund", "songs", "votes"].includes(e.type)).map((e) => ({ ...e.data, _id: e.id, _t: e.type })), fotos: f.filter((e) => e.type === "photos").length, extra: o.panel || {}, ev: o.panelV || 0 }, v = JSON.stringify(r); return v === p_v ? { v } : { ...r, v }; },
+  panel_guardar({ p_code, p_key, p_data, p_ev }) { const d = load(), [o, rol] = fake.pases_o(d, p_code, p_key); if (rol !== "anfi") err("forbidden"); if ((o.panelV || 0) !== p_ev) err("cambio"); o.panel = p_data; o.panelV = p_ev + 1; save(d); return o.panelV; },
+  pases_guardar({ p_code, p_key, p_lista }) { const d = load(), [o, rol] = fake.pases_o(d, p_code, p_key); if (rol !== "anfi") err("forbidden"); const l = (o.pases ||= []); for (const x of p_lista) { const n = String(x.n || "").trim().slice(0, 80), y = { n, c: Math.min(50, Math.max(1, +x.c || 1)), m: String(x.m || "").trim().slice(0, 30) }; if (!n) continue; const v = x.id && l.find((g) => g.id === x.id); if (v) Object.assign(v, y); else if (!x.id) l.push({ id: uuid(), ...y, e: [] }); } if (l.length > 600) err("full"); save(d); },
+  pases_quitar({ p_code, p_key, p_id }) { const d = load(), [o, rol] = fake.pases_o(d, p_code, p_key); if (rol !== "anfi") err("forbidden"); o.pases = o.pases.filter((g) => g.id !== p_id); save(d); },
+  pase_ver({ p_code, p_id }) { const o = load().orders[p_code], g = o?.status === "active" && (o.pases || []).find((x) => x.id === p_id); return g ? { ...g, title: o.host.title, tipo: o.host.tipo, lang: o.host.lang, date: o.host.date, time: o.host.time, venue: o.host.venue } : null; },
+  puerta_marcar({ p_code, p_door, p_id, p_n, p_ev }) { const d = load(), [o, rol] = fake.pases_o(d, p_code, null, p_door); if (!rol) err("forbidden"); const g = o.pases.find((x) => x.id === p_id); if (!g) err("not_found"); if (!g.e.some((e) => e.ev === p_ev)) { const s = g.e.reduce((a, e) => a + e.n, 0), n = Math.min(Math.max(p_n, -s), g.c - s); if (n) g.e.push({ ev: p_ev, n, at: new Date().toISOString() }); save(d); } return g; },
   order_activate({ p_code }) { const d = load(), o = d.orders[p_code], ids = o.people.map((p) => p.id), nm = o.people.map((p) => p.name.trim().toLowerCase());
     if (ids.length < 3) err("need_3");
     const bad = new Set((o.host.avoid || "").split("\n").filter((l) => l.includes(" - ")).flatMap((l) => { const [a, b] = l.split(" - ").map((x) => x.trim().toLowerCase()); return [a + "|" + b, b + "|" + a]; }));
@@ -71,7 +80,7 @@ const fakeAdmin = {
 };
 
 window.SUPA = {
-  test: TEST,
+  test: TEST, fake,
   async rpc(fn, body = {}) { if (TEST) { await new Promise((r) => setTimeout(r, 120)); return structuredClone(fake[fn](body) ?? null); } return call("/rest/v1/rpc/" + fn, { method: "POST", body, auth: fn === "order_activate" || fn === "visit_stats" }); },
   admin: {
     in: () => TEST || !!token,

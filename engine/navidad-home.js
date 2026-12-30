@@ -18,9 +18,12 @@
   // San Valentín: primero en la portada hasta el 14 de febrero de 2027
   const VAL = Date.now() < new Date(2027, 1, 15);
   const SV = {
-    es: { t: "Una carta para San Valentín", p: "Escribila, mandá el link y esperá el sí. El botón de «No» se escapa.", b: "Escribir mi carta gratis", a: "Juli", q: "¿Querés ser mi San Valentín?", s: "Sí", n: "No" },
-    en: { t: "A letter for Valentine’s Day", p: "Write it, send the link and wait for the yes. The “No” button runs away.", b: "Write my free letter", a: "Julie", q: "Will you be my Valentine?", s: "Yes", n: "No" } };
+    es: { t: "Una carta para San Valentín", p: "Escribila, mandá el link y esperá el sí. El botón de «No» se escapa.", b: "Escribir mi carta gratis", q: "¿Querés ser mi San Valentín?" },
+    en: { t: "A letter for Valentine’s Day", p: "Write it, send the link and wait for the yes. The “No” button runs away.", b: "Write my free letter", q: "Will you be my Valentine?" } };
   const sv = document.createElement("section"); sv.id = "sanvalentin";
+  // los enamorados en 3D se cargan recién al acercarse al banner; el mismo dibujo se conserva al cambiar de idioma
+  const duo = document.createElement("div"); duo.className = "sv-3d"; duo.setAttribute("aria-hidden", "true");
+  if (VAL) { const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); mountLove(duo, { calm: matchMedia("(prefers-reduced-motion:reduce)").matches }).catch((x) => { console.warn("3D", x); duo.innerHTML = '<img src="assets/site/ramo-valentin.webp" alt="" width="300" height="300">'; }); }, { rootMargin: "300px" }); io.observe(sv); }
   const INV = [["boda", "Casamiento floral", "Floral wedding"], ["nena", "Baby shower nena", "Baby girl shower"], ["sirenas", "Sirenas y mar", "Mermaids & sea"], ["quince", "Quince", "Quinceañera"], ["dinos", "Dinosaurios", "Dinosaurs"], ["nene", "Baby shower nene", "Baby boy shower"], ["disco", "Bola disco", "Disco ball"], ["peluches", "Bosque de peluches", "Plush forest"], ["globos", "Globos y confeti", "Balloons & confetti"], ...(ANIO ? [["anio", "Año Nuevo 2027", "New Year 2027"]] : [])];
   const lang = () => (localStorage.getItem("imd_site") || document.documentElement.lang || "es").startsWith("es") ? "es" : "en";
   const sec = document.createElement("section"); sec.id = "invitaciones";
@@ -34,7 +37,7 @@
     const x = T[lang()], y = NY[lang()];
     if (ANIO) ny.innerHTML = `<div class="ny-t"><p class="xm-k">${y.k}</p><h2>${y.t}</h2><p class="lead">${y.p}</p><p class="xm-free">${x.free}</p><div class="xm-b"><a class="btn" href="/newyear2027/anfitrion.html?src=home">${y.b}</a><a class="btn ghost" href="/newyear2027/fiesta.html?src=home">${x.b2}</a></div></div>
       <div class="ny-v"><video src="assets/site/v/anio-phone.mp4" poster="assets/site/v/anio-phone.jpg" muted loop playsinline preload="none" aria-label="${y.v}"></video><button class="ny-p" type="button"></button></div>`; if (ANIO) play();
-    const v = SV[lang()]; if (VAL) sv.innerHTML = `<div><h2>${v.t}</h2><p class="lead">${v.p}</p><a class="btn" href="/sanvalentin/?src=home">${v.b}</a></div><a class="sv-c" href="/sanvalentin/?src=home" tabindex="-1" aria-hidden="true"><img src="assets/site/ramo-valentin.webp" alt="" width="220" height="220" loading="lazy"><b>${v.a}</b><span>${v.q}</span><i>${v.s}</i><i>${v.n}</i></a>`;
+    const v = SV[lang()]; if (VAL) sv.innerHTML = `<div><h2>${v.t}</h2><p class="lead">${v.p}</p><a class="btn" href="/sanvalentin/?src=home">${v.b}</a></div><div class="sv-c"><p>${v.q}</p></div>`; if (VAL) sv.lastElementChild.append(duo);
     sec.innerHTML = `<div class="in-h"><div><h2>${x.it}</h2><p class="lead">${x.ip}</p></div><a class="btn" href="/invitacion/?src=home">${x.ib}</a></div>
       <ul class="in-l" tabindex="0" aria-label="${x.nav}">${INV.map(([k, a, b]) => { const n = lang() === "es" ? a : b; return `<li><a href="/invitacion/?d=${k}&src=home" aria-label="${x.ia}: ${n}"><img src="assets/site/inv/${k}-${lang()}.jpg" alt="" width="400" height="711" loading="lazy"><span>${n}</span></a></li>`; }).join("")}</ul>`;
     red.innerHTML = `<h2>${x.rt}</h2><p class="lead">${x.rp}</p>

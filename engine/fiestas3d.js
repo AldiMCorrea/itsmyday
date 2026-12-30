@@ -59,3 +59,12 @@ window.loveDolls = (K) => {
     const k = calm ? 1 : 1 + Math.pow(Math.max(0, S(B)), 6) * .22; heart.scale.setScalar(k); heart.position.y = 2.24 + (calm ? 0 : S(t * 1.6) * .04); heart.rotation.y = calm ? 0 : S(t * 1.1) * .5; };
   return { g, pose };
 };
+/* Los enamorados solos, para el banner de San Valentín. Al tocarlos saltan */
+window.mountLove = async function (host, { calm = false } = {}) {
+  const K = addWedding(await loadToys()), { T } = K, S = Math.sin, L = loveDolls(K), r = new T.WebGLRenderer({ alpha: true, antialias: true }); r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = 1.06; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
+  const sc = new T.Scene(), cam = new T.PerspectiveCamera(22, 1, .1, 60), { k, f } = K.lights(); sc.environment = K.env(r); sc.environmentIntensity = .7; k.position.set(-3, 7, 6); k.castShadow = true; k.shadow.mapSize.set(1024, 1024); Object.assign(k.shadow.camera, { left: -3, right: 3, top: 4, bottom: -2 }); k.shadow.normalBias = .03; k.shadow.radius = 6; const floor = new T.Mesh(new T.PlaneGeometry(20, 10), new T.ShadowMaterial({ color: "#2a0008", opacity: .45 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; sc.add(k, f, floor, L.g);
+  let vis = true, hop = 0, last = 0; const el = r.domElement, draw = (now) => { const t = calm ? .6 : now / 1000, B = t * 4.1, b = calm ? 0 : Math.abs(S(B / 2)), sq = 1 - (1 - b) * (calm ? 0 : .05); L.pose(t, B, calm); L.g.position.y = b * .12 + S(hop * Math.PI) * .5; L.g.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq)); L.g.rotation.set(0, calm ? 0 : S(B / 4) * .22, calm ? 0 : S(B / 2) * .04); r.render(sc, cam); };
+  const size = () => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.setSize(w, h, false); cam.aspect = w / h; const t = Math.tan(cam.fov * Math.PI / 360), d = Math.max(1.5 / t, 1.25 / t / cam.aspect) + .6; cam.position.set(0, 1.75, d); cam.lookAt(0, 1.27, 0); cam.updateProjectionMatrix(); draw(performance.now()); };
+  host.replaceChildren(el); el.addEventListener("click", () => { hop = 1; }); new ResizeObserver(size).observe(host); new IntersectionObserver(([e]) => { vis = e.isIntersecting; }).observe(host); size();
+  if (!calm) requestAnimationFrame(function go(n) { requestAnimationFrame(go); const dt = Math.min(50, n - last) / 1000; last = n; if (!vis || document.hidden) return; hop = Math.max(0, hop - dt * 1.5); draw(n); });
+};

@@ -113,3 +113,14 @@ label .sugs{margin-top:6px}
 /* páginas automáticas: vista y links de regalos */
 .auto2{display:grid;grid-template-columns:auto minmax(0,1fr);gap:34px;margin-top:20px;align-items:start}.telv{width:360px;height:700px;border:9px solid #17131a;border-radius:42px;background:#fff}.auto2 h3{margin:0 0 6px}.regs{display:grid;gap:10px;margin:16px 0;max-height:420px;overflow:auto;padding:4px}.reg{display:grid;grid-template-columns:auto minmax(90px,1fr) minmax(0,1.7fr);gap:12px;align-items:center}.reg [type=checkbox]{width:22px;height:22px}.reg [type=url]{min-width:0;width:100%;box-sizing:border-box}
 @media(max-width:900px){.auto2{grid-template-columns:minmax(0,1fr)}.telv{width:100%;max-width:360px;box-sizing:border-box;margin:auto}}@media(max-width:520px){.reg{grid-template-columns:auto 1fr}.reg [type=url]{grid-column:1/-1}}
+
+/* panel de pedidos: pestañas, resumen y tarjetas (como Estilo Mayorista) */
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.pills button{border:0;font:inherit;font-weight:500;color:var(--soft);padding:9px 16px;border-radius:99px;background:rgb(var(--dark)/.06);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}
+.pills button.on{color:#fff;background:var(--accent)}
+.pills.chips{margin:22px 0 0}.pills.chips button{font-size:.88rem;padding:7px 13px}.pills.chips span{opacity:.65;margin-left:7px}
+.pnk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:22px}
+.pnk .card{margin:0;padding:18px 20px}.pnk small{display:block;color:var(--soft);font-size:.82rem}.pnk b{display:block;font:500 2.2rem var(--title);color:var(--accent);margin-top:4px}
+.pn .orders{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.pn .orders .order{flex-direction:column;align-items:flex-start;padding:20px}
+.pn .orders .order .t{min-width:0;width:100%}.pn .orders .order .st{order:-1}

@@ -111,3 +111,15 @@ window.mountEncuentro = async function (host, { calm = false, look } = {}) {
   if (!calm) requestAnimationFrame(function go(n) { if (!el.isConnected) return r.dispose(); requestAnimationFrame(go); const dt = Math.min(50, n - last) / 1000; last = n; if (!vis || document.hidden) return; t += dt; if (t > 16) otra(); draw(dt); });
   return { otra, viste };
 };
+/* Bandera de tela que flamea: toma el dibujo (svg) que ya está en el elemento y lo reemplaza cuando está lista */
+window.mountBandera = async function (host) {
+  const T = await import("three"), svg = host.querySelector("svg"), im = new Image(); im.src = "data:image/svg+xml," + encodeURIComponent(svg.outerHTML); await im.decode();
+  const c = document.createElement("canvas"); c.width = 1000; c.height = 600; c.getContext("2d").drawImage(im, 0, 0, 1000, 600); const tx = new T.CanvasTexture(c); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 8;
+  const r = new T.WebGLRenderer({ alpha: true, antialias: true }), sc = new T.Scene(), cam = new T.PerspectiveCamera(24, 1, .1, 30), W = 3, H = 1.8, g = new T.PlaneGeometry(W, H, 72, 40), p = g.attributes.position, b = p.array.slice(), S = Math.sin;
+  const m = new T.Mesh(g, new T.MeshPhysicalMaterial({ map: tx, side: T.DoubleSide, roughness: .55 })), sol = new T.DirectionalLight("#fff6ee", 3.6), rel = new T.DirectionalLight("#ffb3c4", .7); sol.position.set(-4.2, 2.2, 2.4); rel.position.set(4, -1, 2); sc.add(m, sol, rel, new T.AmbientLight("#ffffff", .8)); m.rotation.set(.04, -.2, -.02);
+  // olas que viajan de izquierda a derecha y crecen hacia la punta, con caída de la tela
+  const tela = (t) => { for (let i = 0; i < p.count; i++) { const x = b[i * 3], y = b[i * 3 + 1], u = x / W + .5, v = y / H, k = .3 + u * .7, f = u * 8.2 - t * 3.5 + v * 1.1; p.setXYZ(i, x - k * .05 * (1 + S(f * 2)), y + k * .05 * S(u * 5 - t * 2.4) - u * u * .05, k * (.3 * S(f) + .08 * S(u * 15 - t * 5.4 - v * 2.6) + .04 * S(v * 6 + t * 2))); } p.needsUpdate = true; g.computeVertexNormals(); r.render(sc, cam); };
+  const el = r.domElement; const size = () => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.setSize(w, h, false); cam.aspect = w / h; const n = Math.tan(cam.fov * Math.PI / 360); cam.position.set(0, 0, Math.max(1.12 / n, 1.7 / n / cam.aspect)); cam.updateProjectionMatrix(); };
+  let vis = true; host.replaceChildren(el); size(); tela(0); new ResizeObserver(size).observe(host); new IntersectionObserver((es) => { vis = es.at(-1).isIntersecting; }).observe(host);
+  requestAnimationFrame(function go(n) { requestAnimationFrame(go); if (vis && !document.hidden && el.isConnected) tela(n / 1000); });
+};

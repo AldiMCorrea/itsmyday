@@ -18,3 +18,6 @@ form{display:grid;gap:15px}.dos{display:grid;grid-template-columns:1fr 1fr;gap:1
 /* bandera LGBTIQ+: tela en 3D, grande, arriba y al centro */
 main:has(.orgullo){align-content:center;padding-top:14px;row-gap:18px}.orgullo{display:grid;justify-items:center;gap:4px;font-weight:600;font-size:1.15rem;text-align:center;pointer-events:none}.flg{display:grid;place-items:center;width:270px;height:172px}.flg svg{width:200px;height:auto}.flg canvas{display:block;width:100%;height:100%}.flg svg svg{width:auto}
 @media(max-width:800px){.flg{width:232px;height:148px}.flg>svg{width:172px}main:has(.orgullo){row-gap:14px}}
+/* papel con grano, fibras y corazones en relieve (tools/papel.mjs) */
+.carta{background:#fbf1e5 url(../assets/valentin/papel.webp) 50% 0/480px;box-shadow:inset 0 0 0 1px #fff9,inset 0 0 60px #d9a98a40,0 34px 80px #0006}
+.sb .f0,.sb .f1,.sb .f2{background-image:url(../assets/valentin/papel.webp);background-size:360px;background-blend-mode:multiply}

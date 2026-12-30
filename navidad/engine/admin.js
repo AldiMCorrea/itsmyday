@@ -12,7 +12,22 @@ const digits = (p) => String(p || "").replace(/\D/g, "");
 const STATUS = () => t({ draft: "Completando", sent: "Para activar", active: "Activa" }, { draft: "Filling in", sent: "To activate", active: "Active" });
 const ago = (d) => { if (!d) return ""; const m = Math.round((Date.now() - new Date(d)) / 60000), v = m < 60 ? `${m} min` : m < 1440 ? `${Math.round(m / 60)} h` : `${Math.round(m / 1440)} ${t("días", "days")}`; return t(`hace ${v}`, `${v} ago`); };
 const top = () => `<header class="top"><span class="mark">IT’S MY DAY</span><span class="small">${SUPA.test ? t("🧪 Modo prueba", "🧪 Test mode") : t("Pedidos", "Orders")}</span><span class="langs"><button class="btn sm${LANG === "es" ? " on" : ""}" data-lang="es">ES</button><button class="btn sm${LANG === "en" ? " on" : ""}" data-lang="en">EN</button></span>${SUPA.admin.in() && !SUPA.test ? `<button class="btn sm" id="out">${t("Salir", "Log out")}</button>` : ""}</header>`;
-let orders = [], cur = null, people = [], tab = "pedidos", filtro = "todos";
+let orders = [], cur = null, people = [], tab = "pedidos", filtro = "todos", pagos = null;
+/* plantillas que se pueden mostrar o mandar a un cliente */
+const PLANTILLAS = [["Casamiento", "Wedding", "/wedding/", "/assets/site/p/casamiento-pc-es.jpg"], ["Quinceañera", "Quinceañera", "/quince/", "/assets/site/p/quince-pc-es.jpg"], ["Cumple de dinosaurios", "Dinosaur birthday", "/birthdayboy/", "/birthdayboy/assets/dinos/og.jpg"], ["Cumple de sirenas", "Mermaid birthday", "/birthdaygirl/", "/birthdaygirl/assets/sea/og.jpg"], ["Cumple de grandes", "Grown-up birthday", "/birthday/", "/assets/site/p/cumple-grandes-pc-es.jpg"], ["Baby shower", "Baby shower", "/babyshower/", "/assets/site/p/baby-shower-pc-es.jpg"], ["Navidad", "Christmas", "/navidad/", ""], ["Año Nuevo", "New Year", "/newyear2027/", "/newyear2027/portada.jpg"], ["Amigo invisible", "Secret Santa", "/amigoinvisible/", "/assets/site/og-amigo.jpg"], ["Carta de San Valentín", "Valentine’s letter", "/sanvalentin/", "/assets/site/og-carta.jpg"]];
+/* fechas y cobros */
+const dias = (d) => { if (!d) return null; const h = new Date(); h.setHours(0, 0, 0, 0); const n = Math.round((new Date(d + "T00:00") - h) / 864e5); return Number.isNaN(n) ? null : n; };
+const falta = (d) => { const n = dias(d); return n === null ? "" : n < 0 ? t("ya pasó", "past") : n === 0 ? t("¡es hoy!", "today!") : n === 1 ? t("es mañana", "tomorrow") : t(`faltan ${n} días`, `in ${n} days`); };
+const plata = (n, m) => `${m === "USD" ? "US$" : "$"}${Number(n).toLocaleString("es-AR")}`;
+const suma = (l) => ["ARS", "USD"].map((m) => [m, l.filter((p) => p.currency === m).reduce((a, p) => a + Number(p.amount), 0)]).filter(([, v]) => v).map(([m, v]) => plata(v, m)).join(" + ");
+const cobro = (o) => { if (!pagos) return ""; const l = pagos.filter((p) => p.order_code === o.code); if (l.some((p) => p.kind === "saldo")) return `<span class="cob ok">${t("Pagado", "Paid")} · ${suma(l)}</span>`; if (l.length) return `<span class="cob ok">${t("Seña pagada", "Deposit paid")} · ${suma(l)}</span>`; return o.host.plan === "medida" ? `<span class="cob no">${t("Seña pendiente", "Deposit pending")}</span>` : ""; };
+function cobrosHTML() {
+  if (!pagos) return `<div class="card" style="margin-top:30px"><h2>💵 ${t("Cobros", "Payments")}</h2><p class="small">${t("No se pudieron leer los cobros.", "Couldn’t load the payments.")}</p></div>`;
+  const l = pagos.filter((p) => p.order_code === cur.code), tipo = { sena: t("Seña", "Deposit"), saldo: t("Saldo", "Balance") };
+  return `<div class="card cobros" style="margin-top:30px"><h2>💵 ${t("Cobros", "Payments")}</h2><div class="pot">${l.map((p) => `<p><span>${tipo[p.kind]} · ${esc(p.paid_on.split("-").reverse().join("/"))}</span><b>${plata(p.amount, p.currency)} <button class="btn sm" data-delpay="${p.id}">${t("Quitar", "Remove")}</button></b></p>`).join("") || `<p class="small">${t("Todavía no anotaste ningún cobro.", "No payments recorded yet.")}</p>`}</div>
+    <div class="payf"><select id="payk" aria-label="${t("Tipo", "Type")}"><option value="sena">${tipo.sena}</option><option value="saldo"${l.length ? " selected" : ""}>${tipo.saldo}</option></select><input id="paya" type="number" min="1" inputmode="decimal" placeholder="${t("Monto", "Amount")}" aria-label="${t("Monto", "Amount")}"><select id="paym" aria-label="${t("Moneda", "Currency")}"><option>ARS</option><option>USD</option></select><button class="btn red sm" id="addpay">${t("Anotar cobro", "Add payment")}</button></div></div>`;
+}
+const leerPagos = async () => { try { pagos = await SUPA.admin.payments(); } catch { pagos = null; } };
 
 function login() {
   view = "login";
@@ -23,21 +38,25 @@ function login() {
 async function list() {
   view = "list";
   try { orders = await SUPA.admin.list(); } catch (e) { if (e.status === 401) return login(); toast(t("No se pudieron leer los pedidos", "Couldn’t load the orders")); orders = []; }
-  const rank = { sent: 0, draft: 1, active: 2 };
-  orders.sort((a, b) => rank[a.status] - rank[b.status] || String(b.sent_at || b.created_at).localeCompare(String(a.sent_at || a.created_at)));
+  await leerPagos();
+  /* primero lo que hay que atender; dentro de cada grupo, la fiesta más cercana (las pasadas al final) */
+  const rank = { sent: 0, draft: 1, active: 2 }, cerca = (o) => { const d = dias(o.host.date); return d === null ? 1e5 : d < 0 ? 2e5 - d : d; };
+  orders.sort((a, b) => rank[a.status] - rank[b.status] || cerca(a) - cerca(b));
   const n = orders.filter((o) => o.status === "sent").length;
-  const tabs = `<nav class="pills">${[["pedidos", `📋 ${t("Pedidos", "Orders")}${n ? ` (${n})` : ""}`], ["visitas", `📈 ${t("Visitas", "Visits")}`]].map(([k, l]) => `<button class="${tab === k ? "on" : ""}" data-tab="${k}" aria-pressed="${tab === k}">${l}</button>`).join("")}</nav>`;
+  const tabs = `<nav class="pills">${[["pedidos", `📋 ${t("Pedidos", "Orders")}${n ? ` (${n})` : ""}`], ["plantillas", `🎨 ${t("Plantillas", "Templates")}`], ["visitas", `📈 ${t("Visitas", "Visits")}`]].map(([k, l]) => `<button class="${tab === k ? "on" : ""}" data-tab="${k}" aria-pressed="${tab === k}">${l}</button>`).join("")}</nav>`;
   if (tab === "visitas") { app.innerHTML = `${top()}<main class="pn"><div class="wrap">${tabs}<div id="alcance"><p class="small">${t("Cargando…", "Loading…")}</p></div></div></main>`; reach(); return; }
+  if (tab === "plantillas") { app.innerHTML = `${top()}<main class="pn"><div class="wrap">${tabs}<div class="plant">${PLANTILLAS.map(([es, en, url, img]) => `<div class="card">${img ? `<img src="${img}" alt="" >` : `<div class="sinfoto">🎄</div>`}<b>${t(es, en)}</b><div class="cta"><a class="btn sm" target="_blank" rel="noopener" href="${url}">${t("Ver demo", "View demo")}</a><button class="btn sm" data-copia="${url}">${t("Copiar link", "Copy link")}</button></div></div>`).join("")}</div></div></main>`; return; }
   setTimeout(potSummaries, 0);
+  const mes = new Date().toLocaleDateString("sv").slice(0, 7), delMes = pagos ? suma(pagos.filter((p) => p.paid_on.startsWith(mes))) || "$0" : "—";
   const por = (s) => orders.filter((o) => o.status === s).length, hoy = new Date().toLocaleDateString("sv"), vienen = orders.filter((o) => o.host.date >= hoy).length;
-  const kpis = `<div class="pnk">${[[t("Para atender", "To handle"), n], [t("Activas", "Active"), por("active")], [t("Fiestas por venir", "Upcoming parties"), vienen], [t("Pedidos en total", "Total orders"), orders.length]].map(([a, b]) => `<div class="card"><small>${a}</small><b>${b}</b></div>`).join("")}</div>`;
+  const kpis = `<div class="pnk">${[[t("Para atender", "To handle"), n], [t("Activas", "Active"), por("active")], [t("Fiestas por venir", "Upcoming parties"), vienen], [t("Pedidos en total", "Total orders"), orders.length], [t("Cobrado este mes", "Collected this month"), delMes]].map(([a, b]) => `<div class="card"><small>${a}</small><b>${b}</b></div>`).join("")}</div>`;
   const chips = `<div class="pills chips">${[["todos", t("Todos", "All"), orders.length], ["sent", t("Para atender", "To handle"), n], ["active", t("Activas", "Active"), por("active")], ["draft", t("Completando", "Filling in"), por("draft")]].map(([k, l, c]) => `<button class="${filtro === k ? "on" : ""}" data-filtro="${k}" aria-pressed="${filtro === k}">${l}<span>${c}</span></button>`).join("")}</div>`;
   app.innerHTML = `${top()}<main class="pn"><div class="wrap">${tabs}<p class="kicker">${t("Pedidos de páginas", "Page orders")}</p><h1>${n ? `<i>${n}</i> ${t("para atender", "to handle")}` : t("Todo al día ✨", "All caught up ✨")}</h1>
     <p class="lead">${t("Las páginas con plantilla se arman solas: revisalas, poné los links de asociados y activalas en 30 minutos. Las de Año Nuevo, también en 30.", "Template pages build themselves: review them, add the affiliate links and activate them within 30 minutes. New Year pages, within 30 too.")}</p>
     <button class="btn sm" id="suelta" style="margin:18px 0">💌 ${t("Tarjeta suelta (US$5)", "Single card (US$5)")}</button>
     ${kpis}${chips}<div class="orders">${orders.filter((o) => filtro === "todos" || o.status === filtro).map((o) => { const late = o.status === "sent" && Date.now() - new Date(o.sent_at) > (o.host.fn ? .5 : 24) * 3600e3;
-      return `<button class="order" data-open="${esc(o.code)}"><span class="t"><b>${o.host.fiesta === "pedido" ? `${esc(o.host.icono)} ${o.host.plan === "medida" ? t("[A MEDIDA] ", "[CUSTOM] ") : ""}` : ""}${esc(o.host.title || "Navidad")}</b><span class="small">${esc(o.host.first)} ${esc(o.host.last)} · ${esc(o.host.date)} ${esc(o.host.time)} · ${esc(o.host.venue)}</span></span>
-        <span class="st ${o.status}">${o.host.fiesta === "pedido" && o.status !== "draft" ? (o.host.fn ? STATUS()[o.status] : o.status === "sent" ? t("Para responder", "To answer") : t("Respondido", "Answered")) : STATUS()[o.status]}</span><span class="small">${o.status === "sent" ? (late ? "⚠️ " : "") + t("enviado ", "sent ") + ago(o.sent_at) : o.status === "active" ? t("activada ", "activated ") + ago(o.activated_at) : ""}</span></button>`; }).join("") || `<p class="small">${t("No hay pedidos acá.", "No orders here.")}</p>`}</div>
+      const wa = digits(o.host.phone).length > 6 ? `<a class="btn wa sm" target="_blank" rel="noopener" href="https://wa.me/${digits(o.host.phone)}">WhatsApp</a>` : ""; return `<div class="ocard"><button class="order" data-open="${esc(o.code)}"><span class="t"><b>${o.host.fiesta === "pedido" ? `${esc(o.host.icono)} ${o.host.plan === "medida" ? t("[A MEDIDA] ", "[CUSTOM] ") : ""}` : ""}${esc(o.host.title || "Navidad")}</b><span class="small">${esc(o.host.first)} ${esc(o.host.last)} · ${esc(o.host.date)} ${esc(o.host.time)} · ${esc(o.host.venue)}</span><span class="small cuenta">${falta(o.host.date)}</span>${cobro(o)}</span>
+        <span class="st ${o.status}">${o.host.fiesta === "pedido" && o.status !== "draft" ? (o.host.fn ? STATUS()[o.status] : o.status === "sent" ? t("Para responder", "To answer") : t("Respondido", "Answered")) : STATUS()[o.status]}</span><span class="small">${o.status === "sent" ? (late ? "⚠️ " : "") + t("enviado ", "sent ") + ago(o.sent_at) : o.status === "active" ? t("activada ", "activated ") + ago(o.activated_at) : ""}</span></button>${wa}</div>`; }).join("") || `<p class="small">${t("No hay pedidos acá.", "No orders here.")}</p>`}</div>
     <p class="small" style="margin-top:22px">${t("Link para mandarle a un anfitrión nuevo:", "Link to send to a new host:")} <b>https://itsmyday.app/pedir</b> · ${t("Año Nuevo", "New Year")}: <b>https://itsmyday.app/newyear2027/anfitrion.html</b></p></div></main>`;
 }
 /* alcance: visitas anónimas (una por día, página y navegador) y cuántos llegaron al formulario */
@@ -138,7 +157,7 @@ function pedidoHTML() {
 }
 async function open(code) {
   view = code;
-  cur = orders.find((o) => o.code === code); if (cur.host.fiesta === "pedido") { app.innerHTML = pedidoHTML(); scrollTo(0, 0); return; } people = await SUPA.admin.people(code);
+  cur = orders.find((o) => o.code === code); await leerPagos(); if (cur.host.fiesta === "pedido") { app.innerHTML = pedidoHTML(); $(".wrap").insertAdjacentHTML("beforeend", cobrosHTML()); scrollTo(0, 0); return; } people = await SUPA.admin.people(code);
   const [claims, extras, rsvp] = await Promise.all([evList(code, "claim"), evList(code, "extra"), evList(code, "rsvp")]);
   const h = cur.host, anio = h.fiesta === "anio" || cur.code === "8ac85e75", ic = anio ? "🥂" : "🎄", page = cur.code === "8ac85e75" ? location.origin + "/newyear2027/FamiliaAvila" : anio ? `${location.origin}/newyear2027/fiesta.html?e=${cur.code}${q}` : `${base}?e=${cur.code}${q}`, names = Object.fromEntries(people.map((p) => [p.id, p.name]));
   const mail = `mailto:${encodeURIComponent(h.email)}?subject=${encodeURIComponent(`¡Tu página "${h.title}" está lista! ${ic}`)}&body=${encodeURIComponent(`¡Hola ${h.first}!\n\nTu página ya está activa:\n${page}\n\nYa sorteamos el amigo invisible. Cada participante entra a su mismo link personal (el que usó para elegir sus regalos) y descubre a quién le regala.\nCompartí la página con los invitados para que ${anio ? "anoten" : "elijan"} qué llevan a la canasta y confirmen si van.\n\n¡Felices fiestas!\nIT'S MY DAY`)}`;
@@ -161,6 +180,7 @@ async function open(code) {
       : `<h2>${t("Activar", "Activate")}</h2><p class="lead">${t("Sortea el amigo invisible y publica la página. Después ya no se pueden cambiar los regalos.", "Runs the Secret Friend draw and publishes the page. Gifts can’t be changed after that.")}${people.some((p) => !p.wishes.length) ? ` <b>${t("Ojo:", "Heads up:")}</b> ${people.filter((p) => !p.wishes.length).map((p) => esc(p.name)).join(", ")} ${t("todavía no eligió.", "hasn’t picked yet.")}` : ""}</p>
         <button class="btn red" id="act" style="margin-top:18px">🎩 ${t("Activar y sortear", "Activate and draw")}</button>`}</div>
   </div></main>`;
+  $(".wrap").insertAdjacentHTML("beforeend", cobrosHTML());
 }
 
 app.addEventListener("submit", async (e) => { e.preventDefault(); if (e.target.id === "lf") { try { await SUPA.admin.login($("#em").value.trim(), $("#pw").value); list(); } catch { toast(t("Mail o contraseña incorrectos", "Wrong email or password")); } } });
@@ -168,6 +188,11 @@ app.addEventListener("click", async (e) => {
   const dw = e.target.closest("[data-draw]"); if (dw) { const l = dw.nextElementSibling; l.hidden = !l.hidden; dw.textContent = l.hidden ? t("Mostrar 👀", "Show 👀") : t("Ocultar 🙈", "Hide 🙈"); return; }
   const b = e.target.closest("button,a"); if (!b) return;
   if (b.dataset.lang) { LANG = b.dataset.lang; try { localStorage.setItem("imd_admin_lang", LANG); } catch {} document.documentElement.lang = LANG; view === "login" ? login() : view === "list" ? list() : open(view); }
+  else if (b.dataset.copia) { try { await navigator.clipboard.writeText(location.origin + b.dataset.copia); toast(t("Link copiado ✨", "Link copied ✨")); } catch { toast(t("No se pudo copiar", "Couldn’t copy")); } }
+  else if (b.id === "addpay") { const amount = Number($("#paya").value); if (!(amount > 0)) { $("#paya").focus(); return toast(t("Poné el monto", "Enter the amount")); }
+    b.disabled = true; try { await SUPA.admin.addPayment({ order_code: cur.code, kind: $("#payk").value, amount, currency: $("#paym").value, paid_on: new Date().toLocaleDateString("sv") }); await leerPagos(); $(".cobros").outerHTML = cobrosHTML(); toast(t("Cobro anotado ✓", "Payment saved ✓")); } catch { b.disabled = false; toast(t("No se pudo guardar", "Couldn’t save")); } }
+  else if (b.dataset.delpay) { if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = t("¿Seguro?", "Sure?"); return; }
+    b.disabled = true; try { await SUPA.admin.delPayment(b.dataset.delpay); await leerPagos(); $(".cobros").outerHTML = cobrosHTML(); } catch { b.disabled = false; toast(t("No se pudo quitar", "Couldn’t remove it")); } }
   else if (b.dataset.filtro) { filtro = b.dataset.filtro; list(); }
   else if (b.dataset.tab) { tab = b.dataset.tab; list(); }
   else if (b.dataset.open) open(b.dataset.open);

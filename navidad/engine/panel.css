@@ -124,3 +124,15 @@ label .sugs{margin-top:6px}
 .pn .orders{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
 .pn .orders .order{flex-direction:column;align-items:flex-start;padding:20px}
 .pn .orders .order .t{min-width:0;width:100%}.pn .orders .order .st{order:-1}
+
+/* letras 3D de fondo, plantillas y cobros */
+.pn{position:relative;isolation:isolate}
+.pn::before{content:"IT’S\A MY DAY";white-space:pre;position:fixed;inset:0;z-index:-1;display:grid;place-content:center;text-align:center;font:400 clamp(4rem,19vw,17rem)/.95 "Bagel Fat One",var(--title);color:#cfd3dc;opacity:.22;pointer-events:none;text-shadow:0 1px 0 #b7bcc8,0 3px 0 #a9aebb,0 5px 0 #969cab,0 7px 0 #838999,0 9px 0 #707687,0 18px 30px rgb(0 0 0/.35)}
+.night .pn::before{opacity:.11}
+.ocard{display:flex;flex-direction:column;align-items:flex-start;gap:8px}.ocard .order{flex:1}
+.cuenta{display:block;font-weight:500}.cob{display:inline-block;margin-top:6px;font-size:.8rem;font-weight:600;padding:3px 10px;border-radius:99px}
+.cob.ok{background:#d8efdf;color:#1d5a3c}.cob.no{background:#fde7b8;color:#6b4a07}
+.plant{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px}
+.plant .card{margin:0;padding:14px;display:grid;gap:10px}.plant img,.plant .sinfoto{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:14px}
+.plant .sinfoto{display:grid;place-items:center;font-size:3.4rem;background:rgb(var(--dark)/.06)}.plant .cta{margin:0;gap:8px}
+.payf{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.payf select,.payf input{font:inherit;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;width:auto}.payf input{width:130px}

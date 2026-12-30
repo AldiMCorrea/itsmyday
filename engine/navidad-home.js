@@ -25,7 +25,7 @@
   const duo = document.createElement("div"); duo.className = "sv-3d"; duo.setAttribute("aria-hidden", "true");
   if (VAL) { const io = new IntersectionObserver((es) => { if (!es.some((e) => e.isIntersecting)) return; io.disconnect(); mountLove(duo, { calm: matchMedia("(prefers-reduced-motion:reduce)").matches }).catch((x) => { console.warn("3D", x); duo.innerHTML = '<img src="assets/site/ramo-valentin.webp" alt="" width="300" height="300">'; }); }, { rootMargin: "300px" }); io.observe(sv); }
   const INV = [["boda", "Casamiento floral", "Floral wedding"], ["nena", "Baby shower nena", "Baby girl shower"], ["sirenas", "Sirenas y mar", "Mermaids & sea"], ["quince", "Quince", "Quinceañera"], ["dinos", "Dinosaurios", "Dinosaurs"], ["nene", "Baby shower nene", "Baby boy shower"], ["disco", "Bola disco", "Disco ball"], ["peluches", "Bosque de peluches", "Plush forest"], ["globos", "Globos y confeti", "Balloons & confetti"], ...(ANIO ? [["anio", "Año Nuevo 2027", "New Year 2027"]] : [])];
-  const lang = () => (localStorage.getItem("imd_site") || document.documentElement.lang || "es").startsWith("es") ? "es" : "en";
+  const lang = () => (document.documentElement.lang || "es").startsWith("es") ? "es" : "en";
   const sec = document.createElement("section"); sec.id = "invitaciones";
   const ny = document.createElement("section"); ny.id = "anionuevo";
   let quiet = matchMedia("(prefers-reduced-motion:reduce)").matches, seen = false;

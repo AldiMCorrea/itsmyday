@@ -35,10 +35,13 @@ footer{color:var(--soft);padding:20px var(--pad) 40px;display:flex;justify-conte
 @media(max-width:640px){.invi{grid-template-columns:minmax(0,1fr)}.tarj{margin-inline:auto}}
 @media(min-width:901px){#prices{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);column-gap:clamp(40px,6vw,100px);align-items:center}#prices .prH{grid-column:1/-1}#prices .tiers{grid-template-columns:minmax(0,1fr)}#prices .invi{grid-template-columns:minmax(0,1fr) auto;gap:32px;margin-top:44px}}
 @media(min-width:901px) and (max-width:1180px){#prices .invi{grid-template-columns:minmax(0,1fr);justify-items:center}}
-/* la web gratis en MacBook y celular, al lado del plan gratis */
-.mk{position:relative;margin:36px 0 0;min-width:0;padding-bottom:62px}.mk .tilt{min-width:0;max-width:720px}.mk .ny-p{right:auto;left:0;bottom:0}.mk .lid,.mk .iph,.mk .scr video{transition:none}
-@media(min-width:901px){#prices .mk{margin:44px 0 0;align-self:center}#prices .invi{grid-column:1/-1;margin-top:clamp(56px,6vw,88px)}}
-@media(max-width:900px){.mk{margin-top:44px;padding-bottom:64px}}
+/* la web gratis en MacBook y celular con tres invitaciones: cambian juntas */
+.duo{min-width:0}.mk{position:relative;margin:44px 0 0;min-width:0;padding-bottom:24px}.mk .tilt{min-width:0;max-width:540px}.mk .lid,.mk .iph,.mk .scr video{transition:none}.mk .scr,.mk .glassS{position:relative}.mk video{position:absolute;inset:0;width:100%;height:100%;margin:0;object-fit:cover}.mk .scr video{inset:auto;top:-1.5%;left:-3.5%;width:107%;height:107%}
+.duo .invi,#prices .duo .invi{grid-template-columns:minmax(0,1fr);justify-items:stretch;gap:22px;margin:26px auto 0;max-width:600px}.invh{display:flex;align-items:center;justify-content:space-between;gap:16px}.invh h3{margin:0}.duo .ny-p{position:static;flex:none;background:var(--s2)}.duo .invi .lead{margin-top:10px;font-size:1.08rem}
+.tres{display:grid;grid-template-columns:1fr 1.16fr 1fr;gap:14px;align-items:center}.tres .tarj{width:100%;border-radius:18px;backface-visibility:hidden}
+@media(min-width:901px){#prices .tiers.cuatro.una{align-self:start}}
+@media(max-width:900px){.duo .invi figure{order:-1}}
+@media(max-width:640px){.tres{gap:0;grid-template-columns:1fr 1.3fr 1fr;margin:0 -8px}.tres .tarj{border-radius:14px}.tres .tarj:nth-child(2){position:relative;z-index:1;box-shadow:0 14px 34px #000a}.tres .tarj:first-child{translate:8px 0;rotate:-4deg}.tres .tarj:last-child{translate:-8px 0;rotate:4deg}}
 /* cartelito del banner: apunta a los personajes */
 .toca{position:relative;z-index:2;align-self:center;margin:-10px 20px 22px;padding:11px 22px 12px;border-radius:99px;background:#f5f4f2;color:#0b0b0c;font-weight:600;font-size:1.1rem;line-height:1.25;text-align:center;pointer-events:none;animation:toca 1.6s ease-in-out infinite}.toca:before{content:"";position:absolute;left:50%;top:-6px;width:16px;height:16px;margin-left:-8px;border-radius:3px;rotate:45deg;background:inherit}@keyframes toca{50%{transform:translateY(-6px)}}
 @media(max-width:760px){.toca{margin:4px 16px 18px;font-size:1rem;padding:10px 18px 11px}}

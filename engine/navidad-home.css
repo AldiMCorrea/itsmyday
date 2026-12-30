@@ -46,3 +46,14 @@
 @media(prefers-reduced-motion:reduce){#amigo .ai-b,#amigo .ai-b *,#amigo .ai-b:before{animation:none;transition:none}}
 .ai-3d{height:clamp(340px,38vw,520px);margin-right:-30px;pointer-events:none}
 @media(max-width:760px){#amigo{grid-template-columns:minmax(0,1fr);border-radius:26px;gap:0;padding-bottom:14px}.ai-3d{height:330px;margin:0 -24px}#amigo:before{background:linear-gradient(#075241 4%,#075241d9 40%,#07524100 62%)}}
+
+/* banner de Año Nuevo: medianoche en 3D de fondo */
+#anionuevo{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(#070a24,#1c1748 55%,#4a1f4f)}.ny-f{position:absolute;inset:0;z-index:-2}.ny-f canvas{position:absolute;inset:0;display:block;width:100%;height:100%}.ny-f canvas+canvas{cursor:pointer}
+#anionuevo.en3d{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(16px,2vw,32px)}#anionuevo.en3d:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,#070a24e6 8%,#070a24a8 34%,#070a2400 54%)}
+.en3d .ny-v{width:auto;justify-self:stretch;height:clamp(480px,50vw,640px);margin:-24px -44px -24px 0;pointer-events:none}.en3d .ny-v video{position:absolute;left:50%;top:50%;width:2px;height:2px;opacity:.01;border:0;outline:0}.en3d .ny-p{pointer-events:auto;right:6px;bottom:6px}
+#anionuevo h2 em{background:linear-gradient(100deg,#f2b84e 20%,#fff3c9 45%,#f2b84e 70%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:ny-oro 4s linear infinite}@keyframes ny-oro{from{background-position:125% 0}to{background-position:-125% 0}}
+.ny-c{display:flex;gap:10px;margin-top:24px}.ny-c span{display:grid;justify-items:center;min-width:72px;padding:10px 8px 9px;border-radius:18px;background:#ffffff1c;box-shadow:inset 0 0 0 1px #ffffff2e;overflow:hidden}.ny-c b{font:400 2rem/1.1 var(--fat);font-variant-numeric:tabular-nums;color:#ffe08a}.ny-c small{font-size:.9rem;color:#dcd8ea}
+#anionuevo .xm-b .btn:not(.ghost){background:linear-gradient(105deg,#fff0 40%,#ffffffd0 50%,#fff0 60%) 130% 0/260% 100% no-repeat,linear-gradient(#ffe9a6,#ffc63f 60%,#f2a81d);color:#3b2500;animation:ny-brillo 3.8s ease-in-out infinite}@keyframes ny-brillo{0%,50%{background-position:130% 0,0 0}90%,100%{background-position:-40% 0,0 0}}
+.quieto *,#anionuevo.quieto h2 em{animation-play-state:paused!important}
+@media(max-width:760px){#anionuevo.en3d{grid-template-columns:minmax(0,1fr);gap:0;padding-bottom:12px}.en3d .ny-v{height:auto;aspect-ratio:1/1.02;width:auto;margin:6px -22px 0}#anionuevo.en3d:before{background:linear-gradient(#070a24d9,#070a24b0 50%,#070a2400 62%)}.ny-c{justify-content:center;gap:8px}.ny-c span{min-width:64px}}
+@media(prefers-reduced-motion:reduce){#anionuevo *{animation:none!important}}

@@ -41,7 +41,7 @@ const T = {
     tableT: "The <i>table</i>", tableP: "Everyone who's coming, and what each one brings.", seatMe: "Save me a seat", plusOne: (n) => `with ${n}`,
     rsvpT: "Are you <i>coming?</i>", rsvpP: "So grandma knows how many chairs to set.", yes: "Yes, I'm coming", no: "Can't make it", how: "How many of you?", send: "Send",
     thanks: "Got it! Your seat is ready 💛", sorry: "We'll miss you 💛", going: (p) => p === 1 ? "1 person coming" : `${p} people coming`,
-    aiT: "Secret <i>Santa</i>", aiP: "Draw names here and send each person a private link. Nobody sees who got whom, not even you. Each link reveals who you're giving to and what they asked for.",
+    aiT: "Secret <i>Friend</i>", aiP: "Draw names here and send each person a private link. Nobody sees who got whom, not even you. Each link reveals who you're giving to and what they asked for.",
     names: "Who's playing?", namesS: "One name per line", avoid: "Who shouldn't get each other?", avoidS: "Couples or siblings, one pair per line: Mom - Dad",
     budget: "Budget", date: "Gift exchange", draw: "🎩 Draw names", redraw: "Draw again", drawing: "Mixing names…",
     need3: "You need at least 3 people", cant: "Can't draw with those rules. Remove a pair and try again.",

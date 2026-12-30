@@ -32,10 +32,27 @@ window.yearDoll = (K) => {
 };
 /* San Valentín: dos enamorados de la mano y un corazón que late. Todo en un grupo, para que al bailar no se suelten */
 // look = [persona izquierda, persona derecha, arcoíris]; persona = { v: vestido, l: pelo largo, s: color de piel, h: color de pelo }
+// además: look[2] y persona.f pueden ser una bandera (lista de colores, de arriba a abajo; "aro" = intersex); persona.c = color de mangas
+const PRIDE = ["#e5263c", "#ff8a1f", "#ffd52e", "#25a55a", "#2f6fe0", "#8a3fc4"], LES = ["#d52d00", "#ff9a56", "#ffffff", "#d362a4", "#a30262"], GAY = ["#078d70", "#26ceaa", "#98e8c1", "#ffffff", "#7bade2", "#5049cc", "#3d1a78"], BI = ["#d60270", "#d60270", "#9b4f96", "#0038a8", "#0038a8"], TRA = ["#5bcefa", "#f5a9b8", "#ffffff", "#f5a9b8", "#5bcefa"], NB = ["#fcf434", "#ffffff", "#9c59d1", "#2c2c2c"], PAN = ["#ff218c", "#ffd800", "#21b1ff"], ACE = ["#1a1a1a", "#a3a3a3", "#ffffff", "#800080"], INX = ["#ffd800", "#7902aa", "aro"];
+// parejas del banner, en el orden de los nombres de navidad-home.js
+window.PAREJAS = [
+  [{ v: 1, l: 1, s: "#f0c3a2", h: "#5b3222" }, { v: 0, l: 0, s: "#dba67e", h: "#2b1f1c" }, PRIDE],
+  [{ v: 1, l: 1, s: "#f3cdb0", h: "#d9a441", c: "#d362a4" }, { v: 0, l: 1, s: "#8d5a3b", h: "#2b1f1c", f: LES, c: "#d52d00" }, LES],
+  [{ v: 0, l: 0, s: "#dba67e", h: "#2b1f1c", f: GAY, c: "#078d70" }, { v: 0, l: 0, s: "#f3cdb0", h: "#a8481f", c: "#7bade2" }, GAY],
+  [{ v: 1, l: 1, s: "#6b412a", h: "#2b1f1c", f: BI, c: "#d60270" }, { v: 0, l: 0, s: "#f0c3a2", h: "#5b3222", c: "#4a63c9" }, BI],
+  [{ v: 1, l: 1, s: "#dba67e", h: "#5b3222", f: TRA, c: "#5bcefa" }, { v: 0, l: 0, s: "#f3cdb0", h: "#d9a441", f: TRA, c: "#f5a9b8" }, TRA],
+  [{ v: 0, l: 1, s: "#f3cdb0", h: "#e47aa8", f: NB, c: "#9c59d1" }, { v: 1, l: 0, s: "#8d5a3b", h: "#2b1f1c", c: "#fcf434" }, NB],
+  [{ v: 0, l: 0, s: "#6b412a", h: "#2b1f1c", c: "#21b1ff" }, { v: 1, l: 1, s: "#f0c3a2", h: "#a8481f", f: PAN, c: "#ff218c" }, PAN],
+  [{ v: 0, l: 0, s: "#f3cdb0", h: "#a3a3a3", f: ACE, c: "#800080" }, { v: 0, l: 1, s: "#dba67e", h: "#2b1f1c", c: "#c9b3d6" }, ACE],
+  [{ v: 1, l: 1, s: "#8d5a3b", h: "#5b3222", c: "#7902aa" }, { v: 0, l: 0, s: "#dba67e", h: "#2b1f1c", f: INX, c: "#ffd800" }, INX],
+];
 window.loveDolls = (K, look = [{ v: 1, l: 1, s: "#f0c3a2", h: "#5b3222" }, { v: 0, l: 0, s: "#dba67e", h: "#2b1f1c" }, 0]) => {
   const { T, C, G, at, ball, caps, lathe, felt, gloss, eyes, blush, ring: tor, dark, rose } = K, PI = Math.PI, S = Math.sin, Co = Math.cos, red = felt("#cf2340"), pink = felt("#f7a8b8"), cream = felt("#fff4ea"), jean = felt("#41598a");
+  // material con los colores de una bandera; las coordenadas se toman del frente de la figura
+  const conBandera = (m0, f) => { const c = document.createElement("canvas"); c.width = c.height = 210; const x = c.getContext("2d"); if (f[2] === "aro") { x.fillStyle = f[0]; x.fillRect(0, 0, 210, 210); x.strokeStyle = f[1]; x.lineWidth = 20; x.beginPath(); x.arc(105, 105, 44, 0, 7); x.stroke(); } else f.forEach((k, i) => { x.fillStyle = k; x.fillRect(0, i * 210 / f.length, 210, 210 / f.length + 1); }); const m = m0.clone(), t = m.map = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; m.color.set("#ffffff"); return m; };
+  const frente = (g, x0, x1, y0, y1) => { const p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, Math.min(.998, Math.max(.002, (p.getX(i) - x0) / (x1 - x0))), Math.min(.998, Math.max(.002, (p.getY(i) - y0) / (y1 - y0)))); };
   const doll = (p, izq) => {
-    const she = p.v, tela = izq ? red : pink, skin = felt(p.s), hair = felt(p.h), arms = [], legs = [], eye = eyes(.17, .01, .385, .062);
+    const she = p.v, tela = p.c ? felt(p.c) : izq ? red : pink, torso = p.f ? conBandera(tela, p.f) : tela, cuerpo = (pts) => { const o = lathe(torso, pts); if (p.f) o.traverse((n) => { if (n.isMesh) { n.geometry = n.geometry.clone(); frente(n.geometry, she ? -.44 : -.32, she ? .44 : .32, she ? .4 : .57, 1.15); } }); return o; }, skin = felt(p.s), hair = felt(p.h), arms = [], legs = [], eye = eyes(.17, .01, .385, .062);
     const head = G(ball(skin, .43, 0, 0, 0, 1.05, .98, .96), eye, blush(.28, -.11, .31), ball(skin, .045, 0, -.06, .42), tor(dark, .085, .018, 0, -.12, .4, 0, 0, PI, PI));
     for (const d of [-1, 1]) if (!p.l) head.add(ball(skin, .085, d * .44, -.02, 0, .6, 1, .9));
     head.add(ball(hair, .46, 0, .08, -.08, 1.05, 1, .96));
@@ -44,15 +61,15 @@ window.loveDolls = (K, look = [{ v: 1, l: 1, s: "#f0c3a2", h: "#5b3222" }, { v: 
     } else for (let i = 0; i < 6; i++) head.add(at(ball(hair, .14, 0, 0, 0, 1, .7, 1.2), (i - 2.5) * .125, .43 - Math.abs(i - 2.5) * .035, .2, .4, 0, (2.5 - i) * .25 - .3));
     if (she) { for (const d of [-1, 1]) head.add(at(ball(tela, .13, 0, 0, 0, 1.2, .8, .55), d * .13 + .24, .47, .16, .2, 0, d * .35 - .35)); head.add(ball(tela, .06, .24, .47, .19)); }
     head.position.y = 1.52; const body = G();
-    if (she) { body.add(lathe(tela, [[.001, 1.17], [.12, 1.16], [.22, 1.08], [.245, .94], [.2, .8], [.3, .62], [.44, .42], [.43, .39], [.001, .4]]), tor(cream, .2, .022, 0, .8, 0, PI / 2)); for (let i = 0; i < 18; i++) { const a = i / 18 * PI * 2; body.add(ball(cream, .055, S(a) * .43, .41, Co(a) * .43, 1, .7, 1)); } }
-    else { body.add(lathe(tela, [[.001, 1.18], [.14, 1.17], [.27, 1.08], [.315, .9], [.31, .66], [.3, .56], [.001, .55]]), tor(cream, .3, .03, 0, .57, 0, PI / 2), tor(cream, .15, .035, 0, 1.13, 0, PI / 2), at(corazon(gloss(izq ? "#fff4ea" : "#cf2340"), .15), 0, .88, .31, -.06)); }
+    if (she) { body.add(cuerpo([[.001, 1.17], [.12, 1.16], [.22, 1.08], [.245, .94], [.2, .8], [.3, .62], [.44, .42], [.43, .39], [.001, .4]]), tor(cream, .2, .022, 0, .8, 0, PI / 2)); for (let i = 0; i < 18; i++) { const a = i / 18 * PI * 2; body.add(ball(cream, .055, S(a) * .43, .41, Co(a) * .43, 1, .7, 1)); } }
+    else { body.add(cuerpo([[.001, 1.18], [.14, 1.17], [.27, 1.08], [.315, .9], [.31, .66], [.3, .56], [.001, .55]]), tor(cream, .3, .03, 0, .57, 0, PI / 2), tor(cream, .15, .035, 0, 1.13, 0, PI / 2)); if (!p.f) body.add(at(corazon(gloss(izq ? "#fff4ea" : "#cf2340"), .15), 0, .88, .31, -.06)); }
     for (const d of [-1, 1]) { const l = she ? G(caps(skin, .085, .24, 0, -.18, 0), ball(cream, .1, 0, -.31, 0, 1, .5, 1), ball(gloss("#7a1026"), .11, 0, -.41, .05, .95, .65, 1.4)) : G(caps(jean, .115, .28, 0, -.2, 0), ball(cream, .125, 0, -.44, .06, .95, .62, 1.45)); at(l, d * .14, she ? .48 : .52, 0); legs.push(l);
       const a = G(caps(tela, .082, .16, 0, -.1, 0), caps(she ? skin : tela, .072, .2, 0, -.26, 0), ball(skin, .088, 0, -.45, 0)); at(a, d * (she ? .26 : .31), 1.05, 0); arms.push(a); body.add(l, a); }
     return { g: G(body, head), head, arms, legs, eye };
   };
   function corazon(m, s) { const h = new T.Shape(); h.moveTo(0, -.9); h.bezierCurveTo(-.5, -.45, -1.05, -.05, -1.05, .42); h.bezierCurveTo(-1.05, .95, -.35, 1.1, 0, .5); h.bezierCurveTo(.35, 1.1, 1.05, .95, 1.05, .42); h.bezierCurveTo(1.05, -.05, .5, -.45, 0, -.9); const g = new T.ExtrudeGeometry(h, { depth: .2, bevelEnabled: true, bevelThickness: .28, bevelSize: .2, bevelSegments: 8, curveSegments: 18 }); g.translate(0, 0, -.1); const o = new T.Mesh(g, m); o.scale.setScalar(s); return G(o); }
   const arco = () => { const c = document.createElement("canvas"); c.width = 1; c.height = 6; const x = c.getContext("2d"); ["#e5263c", "#ff8a1f", "#ffd52e", "#25a55a", "#2f6fe0", "#8a3fc4"].forEach((k, i) => { x.fillStyle = k; x.fillRect(0, i, 1, 1); }); const m = gloss("#ffffff").clone(), t = m.map = new T.CanvasTexture(c); t.magFilter = t.minFilter = T.NearestFilter; t.generateMipmaps = false; t.colorSpace = T.SRGBColorSpace; const h = corazon(m, .17), g = h.children[0].geometry, p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, .5, Math.min(.999, Math.max(.001, (p.getY(i) + 1) / 1.95))); return h; };
-  const her = doll(look[0], true), him = doll(look[1], false), heart = look[2] ? arco() : corazon(gloss("#e8203f"), .17), D = look[0].v && look[1].v ? .48 : .43, mano = [Math.asin((D - (look[0].v ? .26 : .31) - .045) / .45), Math.asin((D - (look[1].v ? .26 : .31) * 1.05) / .4725)]; her.g.position.x = -D; him.g.position.x = D; him.g.scale.setScalar(1.05); heart.position.set(0, 2.24, .1);
+  const her = doll(look[0], true), him = doll(look[1], false), heart = Array.isArray(look[2]) ? (() => { const h = corazon(conBandera(gloss("#ffffff"), look[2]), .17); frente(h.children[0].geometry, -1.25, 1.25, -1.05, 1.05); return h; })() : look[2] ? arco() : corazon(gloss("#e8203f"), .17), D = look[0].v && look[1].v ? .48 : .43, mano = [Math.asin((D - (look[0].v ? .26 : .31) - .045) / .45), Math.asin((D - (look[1].v ? .26 : .31) * 1.05) / .4725)]; her.g.position.x = -D; him.g.position.x = D; him.g.scale.setScalar(1.05); heart.position.set(0, 2.24, .1);
   him.arms[1].add(at(G(at(rose("#d21c3a", .6), 0, .16, 0, .5), caps(felt("#4d7a4f"), .014, .3, 0, 0, 0)), 0, -.46, .1, PI / 2 - .2));
   const g = G(her.g, him.g, heart); g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
   // t = tiempo, B = compás de la música
@@ -63,8 +80,8 @@ window.loveDolls = (K, look = [{ v: 1, l: 1, s: "#f0c3a2", h: "#5b3222" }, { v: 
   return { g, pose, corazon, her, him, heart, D };
 };
 /* Banner de San Valentín: los enamorados bailan, llega un sobre volando, se abre, sale la carta y saltan corazones. Al tocarlos saltan y tiran más corazones */
-window.mountLove = async function (host, { calm = false } = {}) {
-  const K = addWedding(await loadToys()), { T, G, at, box, felt, gloss } = K, S = Math.sin, PI = Math.PI, L = loveDolls(K), r = new T.WebGLRenderer({ alpha: true, antialias: true }); r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = 1.06; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
+window.mountLove = async function (host, { calm = false, parejas, alCambiar } = {}) {
+  const K = addWedding(await loadToys()), { T, G, at, box, felt, gloss } = K, S = Math.sin, PI = Math.PI, dolls = [], arma = (i) => dolls[i] ||= loveDolls(K, parejas?.[i]); let L = arma(0); const r = new T.WebGLRenderer({ alpha: true, antialias: true }); r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = 1.06; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
   const sc = new T.Scene(), cam = new T.PerspectiveCamera(22, 1, .1, 60), { k, f } = K.lights(); sc.environment = K.env(r); sc.environmentIntensity = .7; k.position.set(-3, 7, 6); k.castShadow = true; k.shadow.mapSize.set(1024, 1024); Object.assign(k.shadow.camera, { left: -3, right: 3, top: 4, bottom: -2 }); k.shadow.normalBias = .03; k.shadow.radius = 6; const floor = new T.Mesh(new T.PlaneGeometry(20, 10), new T.ShadowMaterial({ color: "#2a0008", opacity: .45 })); floor.rotation.x = -PI / 2; floor.receiveShadow = true; sc.add(k, f, floor, L.g);
   // sobre: fondo, carta, frente en V y solapa con lacre de corazón
   const plano = (pts, m, d = .02) => { const h = new T.Shape(pts.map(([x, y]) => new T.Vector2(x, y))), o = new T.Mesh(new T.ExtrudeGeometry(h, { depth: d, bevelEnabled: true, bevelThickness: .008, bevelSize: .012, bevelSegments: 3 }), m); return o; };
@@ -73,6 +90,8 @@ window.mountLove = async function (host, { calm = false } = {}) {
   // corazones: suben despacio por detrás y saltan de la carta
   const cols = ["#ff5d78", "#ffc2cc", "#e8203f", "#ff8fa3"].map((c) => gloss(c)), hs = Array.from({ length: calm ? 9 : 34 }, (_, i) => { const o = L.corazon(cols[i % 4], 1); o.visible = false; sc.add(o); return { o, v: 0 }; }); let turno = 0;
   const lanza = (x, y, z, vx, vy, s, vida) => { const p = hs[turno++ % hs.length]; Object.assign(p, { x, y, z, vx, vy, s, vida, v: vida, f: Math.random() * 6 }); }, rafaga = (x, y, n) => { for (let i = 0; i < n; i++) lanza(x + (Math.random() - .5) * .3, y, .35, (Math.random() - .3) * 1.5, 1.1 + Math.random() * 1.3, .05 + Math.random() * .06, 1.7 + Math.random()); };
+  // cambio de pareja: dan una vuelta y, de espaldas, pasan a ser otras dos personas
+  let cual = 0, gira = 0, espera = 4; const pinta = (i) => { const f = parejas?.[i]?.[2]; if (!f) return; const m = f.filter((k) => !["aro", "#1a1a1a", "#2c2c2c", "#a3a3a3"].includes(k)).map((k) => gloss(k)); hs.forEach((p, n) => { p.o.children[0].material = m[n % m.length]; }); }, cambia = () => { sc.remove(L.g); cual = (cual + 1) % parejas.length; L = arma(cual); sc.add(L.g); pinta(cual); alCambiar?.(cual); }; pinta(0);
   let vis = true, hop = 0, last = 0, ancho = 1.7, soplo = 0, ciclo = -1; const CX = .42, el = r.domElement, suave = (a, b, x) => { const q = Math.min(1, Math.max(0, (x - a) / (b - a))); return q * q * (3 - 2 * q); };
   const mover = (t, dt) => { // vuelta de 8 segundos
     const q = calm ? 4 : t % 8, n = Math.floor(t / 8), ll = suave(0, 1.5, q), va = suave(6.7, 8, q), ab = suave(1.6, 2.2, q) - suave(5.6, 6.2, q), sa = suave(2.1, 2.9, q) - suave(4.9, 5.6, q), X = -ancho + .62;
@@ -80,11 +99,11 @@ window.mountLove = async function (host, { calm = false } = {}) {
     if (!calm && q > 2.5 && ciclo !== n) { ciclo = n; rafaga(X, 1.6, 12); hop = Math.max(hop, .55); }
     if (!calm && (soplo -= dt) < 0) { soplo = .42; lanza((Math.random() * 2 - 1) * ancho, -.1, -.7 - Math.random() * .5, 0, .55 + Math.random() * .3, .05 + Math.random() * .07, 5); }
     for (const p of hs) { if (!(p.v > 0)) { p.o.visible = false; continue; } p.v -= dt; p.x += (p.vx + S(p.f + t * 2) * .12) * dt; p.y += p.vy * dt; p.vx *= 1 - dt; if (p.vida < 4) p.vy -= dt * .35; const e = Math.min(1, (p.vida - p.v) * 4, p.v * 1.6); p.o.visible = e > .01; p.o.position.set(p.x, p.y, p.z); p.o.rotation.set(0, S(t * 1.4 + p.f) * .8, S(t + p.f) * .25); p.o.scale.setScalar(Math.max(.001, p.s * e)); } };
-  const draw = (now, dt) => { const t = calm ? .6 : now / 1000, B = t * 4.1, b = calm ? 0 : Math.abs(S(B / 2)), sq = 1 - (1 - b) * (calm ? 0 : .05); L.pose(t, B, calm); L.g.position.set(CX, b * .12 + S(hop * PI) * .5, 0); L.g.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq)); L.g.rotation.set(0, calm ? 0 : S(B / 4) * .22, calm ? 0 : S(B / 2) * .04); mover(t, dt); r.render(sc, cam); };
+  const draw = (now, dt) => { const t = calm ? .6 : now / 1000, B = t * 4.1, b = calm ? 0 : Math.abs(S(B / 2)), sq = 1 - (1 - b) * (calm ? 0 : .05); L.pose(t, B, calm); L.g.position.set(CX, b * .12 + S(hop * PI) * .5, 0); L.g.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq)); L.g.rotation.set(0, (calm ? 0 : S(B / 4) * .22) + suave(0, 1, 1 - gira) * PI * 2, calm ? 0 : S(B / 2) * .04); mover(t, dt); r.render(sc, cam); };
   if (calm) hs.forEach((p, i) => lanza(-1.5 + i * .4, 1.9 + S(i * 2) * .5, -.7, 0, 0, .06 + (i % 3) * .02, 3)); 
   const size = () => { const W = host.clientWidth, H = host.clientHeight; if (!W || !H) return; r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.setSize(W, H, false); cam.aspect = W / H; const t = Math.tan(cam.fov * PI / 360), d = Math.max(1.5 / t, 1.66 / t / cam.aspect) + .6; ancho = Math.min(2.1, (d - .5) * t * cam.aspect); cam.position.set(0, 1.75, d); cam.lookAt(0, 1.3, 0); cam.updateProjectionMatrix(); if (calm) hs.forEach((p) => { p.v = 1.5; }); draw(performance.now(), 0); };
-  host.replaceChildren(el); el.addEventListener("click", () => { hop = 1; if (!calm) rafaga(CX, 1.9, 14); }); new ResizeObserver(size).observe(host); new IntersectionObserver((es) => { vis = es.at(-1).isIntersecting; }).observe(host); size();
-  if (!calm) requestAnimationFrame(function go(n) { requestAnimationFrame(go); const dt = Math.min(50, n - last) / 1000; last = n; if (!vis || document.hidden) return; hop = Math.max(0, hop - dt * 1.5); draw(n, dt); });
+  host.replaceChildren(el); el.addEventListener("click", () => { if (calm) { if (parejas) { cambia(); size(); } return; } hop = 1; rafaga(CX, 1.9, 14); if (parejas && !gira) { gira = 1; espera = 4; } }); new ResizeObserver(size).observe(host); new IntersectionObserver((es) => { vis = es.at(-1).isIntersecting; }).observe(host); size();
+  if (!calm) requestAnimationFrame(function go(n) { requestAnimationFrame(go); const dt = Math.min(50, n - last) / 1000; last = n; if (!vis || document.hidden) return; hop = Math.max(0, hop - dt * 1.5); if (parejas) { if (gira) { const a = gira; gira = Math.max(0, gira - dt * 1.25); if (a > .5 && gira <= .5) { cambia(); rafaga(CX, 1.9, 8); } } else if ((espera -= dt) < 0) { espera = 4; gira = 1; arma((cual + 1) % parejas.length); } } draw(n, dt); });
 };
 /* Página de la carta: cada uno entra caminando por su lado, se encuentran, se toman de la mano y aparece el corazón. Al tocarlos, caminan de nuevo */
 window.mountEncuentro = async function (host, { calm = false, look } = {}) {
@@ -113,7 +132,7 @@ window.mountEncuentro = async function (host, { calm = false, look } = {}) {
 };
 /* Bandera de tela que flamea: toma el dibujo (svg) que ya está en el elemento y lo reemplaza cuando está lista */
 window.mountBandera = async function (host) {
-  const T = await import("three"), svg = host.querySelector("svg"), im = new Image(); im.src = "data:image/svg+xml," + encodeURIComponent(svg.outerHTML); await im.decode();
+  const T = await import("three"), svg = host.querySelector("svg"), im = new Image(); im.src = svg ? "data:image/svg+xml," + encodeURIComponent(svg.outerHTML) : host.querySelector("img").src; await im.decode();
   const c = document.createElement("canvas"); c.width = 1000; c.height = 600; c.getContext("2d").drawImage(im, 0, 0, 1000, 600); const tx = new T.CanvasTexture(c); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 8;
   const r = new T.WebGLRenderer({ alpha: true, antialias: true }), sc = new T.Scene(), cam = new T.PerspectiveCamera(24, 1, .1, 30), W = 3, H = 1.8, g = new T.PlaneGeometry(W, H, 72, 40), p = g.attributes.position, b = p.array.slice(), S = Math.sin;
   const m = new T.Mesh(g, new T.MeshPhysicalMaterial({ map: tx, side: T.DoubleSide, roughness: .55 })), sol = new T.DirectionalLight("#fff6ee", 3.6), rel = new T.DirectionalLight("#ffb3c4", .7); sol.position.set(-4.2, 2.2, 2.4); rel.position.set(4, -1, 2); sc.add(m, sol, rel, new T.AmbientLight("#ffffff", .8)); m.rotation.set(.04, -.2, -.02);

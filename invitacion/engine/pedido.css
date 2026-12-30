@@ -10,3 +10,4 @@
 /* portada: accesos al formulario */
 .pdl{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:32px}.pdl a{display:flex;align-items:center;gap:14px;min-height:72px;padding:14px 20px;border-radius:20px;background:var(--s1);box-shadow:inset 0 0 0 1px var(--line);text-decoration:none;font-weight:600;font-size:1.08rem;line-height:1.2;transition:background .2s,transform .3s cubic-bezier(.2,.9,.3,1)}.pdl a:hover{background:var(--s2);transform:translateY(-3px)}.pdl i{font-style:normal;font-size:1.7rem}
 @media(max-width:480px){.pdl{grid-template-columns:1fr 1fr}.pdl a{padding:12px 14px;gap:10px;font-size:1rem}}
+.pdl a span{flex:1}.pdl a b{font-weight:500;font-size:1.3rem;color:var(--hot);transition:transform .25s}.pdl a:hover b{transform:translateX(4px)}@media(max-width:480px){.pdl a b{display:none}}

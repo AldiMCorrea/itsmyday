@@ -35,3 +35,7 @@ footer{color:var(--soft);padding:20px var(--pad) 40px;display:flex;justify-conte
 @media(max-width:640px){.invi{grid-template-columns:minmax(0,1fr)}.tarj{margin-inline:auto}}
 @media(min-width:901px){#prices{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);column-gap:clamp(40px,6vw,100px);align-items:center}#prices .prH{grid-column:1/-1}#prices .tiers{grid-template-columns:minmax(0,1fr)}#prices .invi{grid-template-columns:minmax(0,1fr) auto;gap:32px;margin-top:44px}}
 @media(min-width:901px) and (max-width:1180px){#prices .invi{grid-template-columns:minmax(0,1fr);justify-items:center}}
+/* la web gratis en MacBook y celular, al lado del plan gratis */
+.mk{position:relative;margin:36px 0 0;min-width:0;padding-bottom:62px}.mk .tilt{min-width:0;max-width:720px}.mk .ny-p{right:auto;left:0;bottom:0}.mk .lid,.mk .iph,.mk .scr video{transition:none}
+@media(min-width:901px){#prices .mk{margin:44px 0 0;align-self:center}#prices .invi{grid-column:1/-1;margin-top:clamp(56px,6vw,88px)}}
+@media(max-width:900px){.mk{margin-top:44px;padding-bottom:64px}}

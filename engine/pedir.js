@@ -12,5 +12,6 @@
   $("#form").addEventListener("pedido", (e) => { const antes = ult; ult = e.detail; document.documentElement.dataset.t = ult.tipo || (ult.enviado && antes?.tipo) || ""; if (ult.enviado) { ult = { ...antes, enviado: true }; if (!antes?.enviado) fiesta(); } clearTimeout(h); h = setTimeout(pinta, antes ? 180 : 0); });
   const go = (n) => { l = n === "en" ? "en" : "es"; document.documentElement.lang = l; document.title = (l === "en" ? "Get your party page" : "Pedí la página de tu fiesta") + " · IT’S MY DAY"; document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.lang === l)); PEDIDO.mount($("#form"), l); };
   document.querySelectorAll("[data-lang]").forEach((b) => b.onclick = () => { try { localStorage.setItem("imd_site", b.dataset.lang); } catch {} go(b.dataset.lang); });
-  const tp = PEDIDO.tipos.find((t) => t.id === q.get("tipo")), pl = ["free", "custom"].includes(q.get("plan")) && q.get("plan"); PEDIDO.listo(pl); go(l); if (tp) { PEDIDO.pick(tp.id, pl || "free"); PEDIDO.ir(pl ? 2 : 1); } else if (pl) PEDIDO.mode(pl); if (!ult) pinta();
+  const tp = PEDIDO.tipos.find((t) => t.id === q.get("tipo")), pl = ["free", "custom"].includes(q.get("plan")) && q.get("plan"); PEDIDO.listo(pl || tp);   // con ?tipo= entra directo al formulario de esa fiesta
+  go(l); if (tp) { PEDIDO.pick(tp.id, pl || "free"); PEDIDO.ir(2); } else if (pl) PEDIDO.mode(pl); if (!ult) pinta();
 })();

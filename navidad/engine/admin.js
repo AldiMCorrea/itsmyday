@@ -12,7 +12,7 @@ const digits = (p) => String(p || "").replace(/\D/g, "");
 const STATUS = () => t({ draft: "Completando", sent: "Para activar", active: "Activa" }, { draft: "Filling in", sent: "To activate", active: "Active" });
 const ago = (d) => { if (!d) return ""; const m = Math.round((Date.now() - new Date(d)) / 60000), v = m < 60 ? `${m} min` : m < 1440 ? `${Math.round(m / 60)} h` : `${Math.round(m / 1440)} ${t("días", "days")}`; return t(`hace ${v}`, `${v} ago`); };
 const top = () => `<header class="top"><span class="mark">IT’S MY DAY</span><span class="small">${SUPA.test ? t("🧪 Modo prueba", "🧪 Test mode") : t("Pedidos", "Orders")}</span><span class="langs"><button class="btn sm${LANG === "es" ? " on" : ""}" data-lang="es">ES</button><button class="btn sm${LANG === "en" ? " on" : ""}" data-lang="en">EN</button></span>${SUPA.admin.in() && !SUPA.test ? `<button class="btn sm" id="out">${t("Salir", "Log out")}</button>` : ""}</header>`;
-let orders = [], cur = null, people = [];
+let orders = [], cur = null, people = [], tab = "pedidos";
 
 function login() {
   view = "login";
@@ -26,10 +26,11 @@ async function list() {
   const rank = { sent: 0, draft: 1, active: 2 };
   orders.sort((a, b) => rank[a.status] - rank[b.status] || String(b.sent_at || b.created_at).localeCompare(String(a.sent_at || a.created_at)));
   const n = orders.filter((o) => o.status === "sent").length;
-  reach(); setTimeout(potSummaries, 0);
-  app.innerHTML = `${top()}<main class="pn"><div class="wrap"><p class="kicker">${t("Pedidos de páginas", "Page orders")}</p><h1>${n ? `<i>${n}</i> ${t("para atender", "to handle")}` : t("Todo al día ✨", "All caught up ✨")}</h1>
+  const tabs = `<nav class="cta" style="margin-bottom:26px">${[["pedidos", `📋 ${t("Pedidos", "Orders")}${n ? ` (${n})` : ""}`], ["visitas", `📈 ${t("Visitas", "Visits")}`]].map(([k, l]) => `<button class="btn sm${tab === k ? " red" : ""}" data-tab="${k}" aria-pressed="${tab === k}">${l}</button>`).join("")}</nav>`;
+  if (tab === "visitas") { app.innerHTML = `${top()}<main class="pn"><div class="wrap">${tabs}<div id="alcance"><p class="small">${t("Cargando…", "Loading…")}</p></div></div></main>`; reach(); return; }
+  setTimeout(potSummaries, 0);
+  app.innerHTML = `${top()}<main class="pn"><div class="wrap">${tabs}<p class="kicker">${t("Pedidos de páginas", "Page orders")}</p><h1>${n ? `<i>${n}</i> ${t("para atender", "to handle")}` : t("Todo al día ✨", "All caught up ✨")}</h1>
     <p class="lead">${t("Las páginas con plantilla se arman solas: revisalas, poné los links de asociados y activalas en 30 minutos. Las de Año Nuevo, también en 30.", "Template pages build themselves: review them, add the affiliate links and activate them within 30 minutes. New Year pages, within 30 too.")}</p>
-    <div id="alcance"></div>
     <button class="btn sm" id="suelta" style="margin:18px 0">💌 ${t("Tarjeta suelta (US$5)", "Single card (US$5)")}</button>
     <div class="orders">${orders.map((o) => { const late = o.status === "sent" && Date.now() - new Date(o.sent_at) > (o.host.fn ? .5 : 24) * 3600e3;
       return `<button class="order" data-open="${esc(o.code)}"><span class="t"><b>${o.host.fiesta === "pedido" ? `${esc(o.host.icono)} ${o.host.plan === "medida" ? t("[A MEDIDA] ", "[CUSTOM] ") : ""}` : ""}${esc(o.host.title || "Navidad")}</b><span class="small">${esc(o.host.first)} ${esc(o.host.last)} · ${esc(o.host.date)} ${esc(o.host.time)} · ${esc(o.host.venue)}</span></span>
@@ -63,7 +64,7 @@ function placesHTML(list) {
   return list.map((x) => `<p><span>${esc(zona(x.tz))}</span><b>${x.n}</b></p>`).join("");
 }
 async function reach() {
-  let s; try { s = await SUPA.rpc("visit_stats"); } catch { return; } if (!s || !$("#alcance")) return;
+  let s; try { s = await SUPA.rpc("visit_stats"); } catch { if ($("#alcance")) $("#alcance").innerHTML = `<p class="small">${t("No se pudieron leer las visitas", "Couldn’t load the visits")}</p>`; return; } if (!s || !$("#alcance")) return;
   const o = s.orders || {}, forms = (o.draft || 0) + (o.sent || 0) + (o.active || 0), sent = (o.sent || 0) + (o.active || 0);
   const max = Math.max(1, ...s.days.map((d) => d.n));
   $("#alcance").innerHTML = `<div class="card alcance"><h3>📈 ${t("Alcance", "Reach")}</h3>
@@ -164,6 +165,7 @@ app.addEventListener("click", async (e) => {
   const dw = e.target.closest("[data-draw]"); if (dw) { const l = dw.nextElementSibling; l.hidden = !l.hidden; dw.textContent = l.hidden ? t("Mostrar 👀", "Show 👀") : t("Ocultar 🙈", "Hide 🙈"); return; }
   const b = e.target.closest("button,a"); if (!b) return;
   if (b.dataset.lang) { LANG = b.dataset.lang; try { localStorage.setItem("imd_admin_lang", LANG); } catch {} document.documentElement.lang = LANG; view === "login" ? login() : view === "list" ? list() : open(view); }
+  else if (b.dataset.tab) { tab = b.dataset.tab; list(); }
   else if (b.dataset.open) open(b.dataset.open);
   else if (b.id === "back") list();
   else if (b.id === "suelta") { try { localStorage.setItem("imd_invita", JSON.stringify({ libre: 1 })); window.open(location.pathname.includes("/navidad/") ? "/invitacion/" : "invitacion.html", "_blank", "noopener"); } catch { toast(t("No se pudo abrir la invitación", "Couldn’t open the invitation")); } }

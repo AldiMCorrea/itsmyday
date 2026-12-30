@@ -52,7 +52,7 @@
   function mount() {
     const hero = document.querySelector("main .hero"), main = document.querySelector("main");
     if (!hero || !main) return;
-    hero.after(...[VAL && sv, ANIO && ny, sec].filter(Boolean)); main.append(red); draw();
+    (document.getElementById("webs") || hero).after(...[VAL && sv, ANIO && ny, sec].filter(Boolean)); main.append(red); draw();
     // site.js vuelve a dibujar el menú y los textos al cambiar de idioma
     const foot = document.getElementById("foot");
     if (foot) new MutationObserver(draw).observe(foot, { childList: true });

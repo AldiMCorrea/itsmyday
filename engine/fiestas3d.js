@@ -30,3 +30,32 @@ window.yearDoll = (K) => {
   const glass = new T.MeshPhysicalMaterial({ color: "#ffffff", transparent: true, opacity: .35, roughness: .05 }), wine = gloss("#f7cf6a"); arms[1].add(at(G(lathe(glass, [[.17, .72], [.19, .45], [.12, .2], [.03, .12]]), lathe(wine, [[.001, .58], [.165, .57], [.165, .42], [.1, .2], [.001, .16]]), caps(glass, .022, .2, 0, 0, 0), ball(glass, .15, 0, -.16, 0, 1, .12, 1)), 0, -1.0, .1, PI));
   body.position.y = .42; const g = G(body); g.traverse((o) => { if (o.isMesh) { o.castShadow = !o.material.transparent; o.receiveShadow = true; } }); return { g, arms, legs, eye };
 };
+/* San Valentín: dos enamorados de la mano y un corazón que late. Todo en un grupo, para que al bailar no se suelten */
+window.loveDolls = (K) => {
+  const { T, C, G, at, ball, caps, lathe, felt, gloss, eyes, blush, ring: tor, dark, rose } = K, PI = Math.PI, S = Math.sin, Co = Math.cos, red = felt("#cf2340"), pink = felt("#f7a8b8"), cream = felt("#fff4ea"), jean = felt("#41598a");
+  const doll = (she) => {
+    const skin = felt(she ? "#f0c3a2" : "#dba67e"), hair = felt(she ? "#5b3222" : "#2b1f1c"), arms = [], legs = [], eye = eyes(.17, .01, .385, .062);
+    const head = G(ball(skin, .43, 0, 0, 0, 1.05, .98, .96), eye, blush(.28, -.11, .31), ball(skin, .045, 0, -.06, .42), tor(dark, .085, .018, 0, -.12, .4, 0, 0, PI, PI));
+    for (const d of [-1, 1]) if (!she) head.add(ball(skin, .085, d * .44, -.02, 0, .6, 1, .9));
+    head.add(ball(hair, .46, 0, .08, -.08, 1.05, 1, .96));
+    if (she) { // melena larga con flequillo y moño
+      for (const d of [-1, 1]) head.add(at(ball(hair, .25, 0, 0, 0, 1.1, .6, .6), d * .2, .31, .26, .3, 0, d * -.45), at(ball(hair, .17, 0, 0, 0, .8, 2.1, .9), d * .41, -.22, -.02, 0, 0, d * .12), at(ball(red, .13, 0, 0, 0, 1.2, .8, .55), d * .13 + .24, .47, .16, .2, 0, d * .35 - .35)); head.add(ball(hair, .36, 0, -.24, -.2, 1.05, 1.15, .7), ball(red, .06, .24, .47, .19));
+    } else for (let i = 0; i < 6; i++) head.add(at(ball(hair, .14, 0, 0, 0, 1, .7, 1.2), (i - 2.5) * .125, .43 - Math.abs(i - 2.5) * .035, .2, .4, 0, (2.5 - i) * .25 - .3));
+    head.position.y = 1.52; const body = G();
+    if (she) { body.add(lathe(red, [[.001, 1.17], [.12, 1.16], [.22, 1.08], [.245, .94], [.2, .8], [.3, .62], [.44, .42], [.43, .39], [.001, .4]]), tor(cream, .2, .022, 0, .8, 0, PI / 2)); for (let i = 0; i < 18; i++) { const a = i / 18 * PI * 2; body.add(ball(cream, .055, S(a) * .43, .41, Co(a) * .43, 1, .7, 1)); } }
+    else { body.add(lathe(pink, [[.001, 1.18], [.14, 1.17], [.27, 1.08], [.315, .9], [.31, .66], [.3, .56], [.001, .55]]), tor(cream, .3, .03, 0, .57, 0, PI / 2), tor(cream, .15, .035, 0, 1.13, 0, PI / 2), at(corazon(gloss("#cf2340"), .15), 0, .88, .31, -.06)); }
+    for (const d of [-1, 1]) { const l = she ? G(caps(skin, .085, .24, 0, -.18, 0), ball(cream, .1, 0, -.31, 0, 1, .5, 1), ball(gloss("#7a1026"), .11, 0, -.41, .05, .95, .65, 1.4)) : G(caps(jean, .115, .28, 0, -.2, 0), ball(cream, .125, 0, -.44, .06, .95, .62, 1.45)); at(l, d * .14, she ? .48 : .52, 0); legs.push(l);
+      const a = G(caps(she ? red : pink, .082, .16, 0, -.1, 0), caps(she ? skin : pink, .072, .2, 0, -.26, 0), ball(skin, .088, 0, -.45, 0)); at(a, d * (she ? .26 : .31), 1.05, 0); arms.push(a); body.add(l, a); }
+    return { g: G(body, head), head, arms, legs, eye };
+  };
+  function corazon(m, s) { const h = new T.Shape(); h.moveTo(0, -.9); h.bezierCurveTo(-.5, -.45, -1.05, -.05, -1.05, .42); h.bezierCurveTo(-1.05, .95, -.35, 1.1, 0, .5); h.bezierCurveTo(.35, 1.1, 1.05, .95, 1.05, .42); h.bezierCurveTo(1.05, -.05, .5, -.45, 0, -.9); const g = new T.ExtrudeGeometry(h, { depth: .2, bevelEnabled: true, bevelThickness: .28, bevelSize: .2, bevelSegments: 8, curveSegments: 18 }); g.translate(0, 0, -.1); const o = new T.Mesh(g, m); o.scale.setScalar(s); return G(o); }
+  const her = doll(true), him = doll(false), heart = corazon(gloss("#e8203f"), .17); her.g.position.x = -.43; him.g.position.x = .43; him.g.scale.setScalar(1.05); heart.position.set(0, 2.24, .1);
+  him.arms[1].add(at(G(at(rose("#d21c3a", .6), 0, .16, 0, .5), caps(felt("#4d7a4f"), .014, .3, 0, 0, 0)), 0, -.46, .1, PI / 2 - .2));
+  const g = G(her.g, him.g, heart); g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+  // t = tiempo, B = compás de la música
+  const pose = (t, B, calm) => { const s = calm ? 0 : S(B), w = calm ? 0 : S(B / 2), sw = calm ? 0 : S(B / 2) * .22;
+    her.arms[1].rotation.set(sw, 0, .29); him.arms[0].rotation.set(sw, 0, -.25); her.arms[0].rotation.set(-.15, 0, -.55 - s * .15); him.arms[1].rotation.set(-1.15 + s * .08, 0, .35);
+    her.head.rotation.set(0, .38, -.17 + w * .05); him.head.rotation.set(.04, -.38, .17 + w * .05); [her, him].forEach((p, n) => { p.legs.forEach((l, i) => { l.rotation.x = calm ? 0 : S(B + i * PI) * .22; }); p.eye.scale.y = !calm && (t + n * 1.3) % 3.6 < .12 ? .12 : 1; });
+    const k = calm ? 1 : 1 + Math.pow(Math.max(0, S(B)), 6) * .22; heart.scale.setScalar(k); heart.position.y = 2.24 + (calm ? 0 : S(t * 1.6) * .04); heart.rotation.y = calm ? 0 : S(t * 1.1) * .5; };
+  return { g, pose };
+};

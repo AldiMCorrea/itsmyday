@@ -27,6 +27,12 @@
   const ban = document.createElement("div"); ban.className = "sv-b"; ban.setAttribute("role", "img"); ban.innerHTML = '<img src="assets/site/bandera.svg" alt="" width="200" height="120">';
   let cual = 0; const nombre = document.createElement("div"); nombre.className = "sv-n"; const nombra = (i = cual) => { cual = i; nombre.textContent = SV[lang()].n[i]; };
   if (VAL) { const io = new IntersectionObserver((es) => { if (!es.some((e) => e.isIntersecting)) return; io.disconnect(); if (!matchMedia("(prefers-reduced-motion:reduce)").matches) mountBandera(ban).catch((x) => console.warn("bandera", x)); mountLove(duo, { parejas: PAREJAS, alCambiar: nombra, calm: matchMedia("(prefers-reduced-motion:reduce)").matches }).catch((x) => { console.warn("3D", x); duo.innerHTML = '<img src="assets/site/ramo-valentin.webp" alt="" width="300" height="300">'; }); }, { rootMargin: "300px" }); io.observe(sv); }
+  // amigo invisible: juego gratis en /amigoinvisible/ (sirve todo el año)
+  const AI = {
+    es: { t: "Amigo invisible", p: "Cargá los nombres, sorteá y mandale a cada persona su link secreto. Nadie ve el resultado, ni siquiera vos.", b: "Jugar gratis" },
+    en: { t: "Secret Santa", p: "Add the names, draw, and send each person their secret link. Nobody sees the result, not even you.", b: "Play for free" } };
+  const ai = document.createElement("section"); ai.id = "amigo"; const cajita = document.createElement("div"); cajita.className = "ai-3d"; cajita.setAttribute("aria-hidden", "true");
+  { const io = new IntersectionObserver((es) => { if (!es.some((e) => e.isIntersecting)) return; io.disconnect(); mountRegalo(cajita, { calm: matchMedia("(prefers-reduced-motion:reduce)").matches }).catch((x) => { console.warn("3D", x); cajita.remove(); }); }, { rootMargin: "300px" }); io.observe(ai); }
   const INV = [["boda", "Casamiento floral", "Floral wedding"], ["nena", "Baby shower nena", "Baby girl shower"], ["sirenas", "Sirenas y mar", "Mermaids & sea"], ["quince", "Quince", "Quinceañera"], ["dinos", "Dinosaurios", "Dinosaurs"], ["nene", "Baby shower nene", "Baby boy shower"], ["disco", "Bola disco", "Disco ball"], ["peluches", "Bosque de peluches", "Plush forest"], ["globos", "Globos y confeti", "Balloons & confetti"], ...(ANIO ? [["anio", "Año Nuevo 2027", "New Year 2027"]] : [])];
   const lang = () => (document.documentElement.lang || "es").startsWith("es") ? "es" : "en";
   const sec = document.createElement("section"); sec.id = "invitaciones";
@@ -41,6 +47,7 @@
     if (ANIO) ny.innerHTML = `<div class="ny-t"><p class="xm-k">${y.k}</p><h2>${y.t}</h2><p class="lead">${y.p}</p><p class="xm-free">${x.free}</p><div class="xm-b"><a class="btn" href="/newyear2027/anfitrion.html?src=home">${y.b}</a><a class="btn ghost" href="/newyear2027/fiesta.html?src=home">${x.b2}</a></div></div>
       <div class="ny-v"><video src="assets/site/v/anio-phone.mp4" poster="assets/site/v/anio-phone.jpg" muted loop playsinline preload="none" aria-label="${y.v}"></video><button class="ny-p" type="button"></button></div>`; if (ANIO) play();
     const v = SV[lang()]; if (VAL) sv.innerHTML = `<div class="sv-h" aria-hidden="true">${'<svg viewBox="0 0 24 24"><path d="M12 21C5 15.500 2 12 2 8a5 5 0 0 1 10-1.500A5 5 0 0 1 22 8c0 4-3 7.500-10 13z"/></svg>'.repeat(12)}</div><div class="sv-t"><h2>${v.t}</h2><p class="lead">${v.p}</p><a class="btn" href="/sanvalentin/?src=home">${v.b}</a></div><div class="sv-c"><p>${v.q}</p></div><figure class="sv-f"><blockquote>${lang() === "es" ? `«${v.f}»` : `“${v.f}”`}</blockquote><figcaption>${v.fa}</figcaption></figure>`; if (VAL) { sv.querySelector(".sv-c").append(duo, nombre); nombra(); ban.setAttribute("aria-label", lang() === "es" ? "Bandera LGBTIQ+" : "LGBTIQ+ flag"); sv.querySelector(".sv-t").prepend(ban); }
+    const a = AI[lang()]; ai.innerHTML = `<div class="ai-t"><h2>${a.t}</h2><p class="lead">${a.p}</p><a class="btn" href="/amigoinvisible/?src=home">${a.b}</a></div>`; ai.append(cajita);
     sec.innerHTML = `<div class="in-h"><div><h2>${x.it}</h2><p class="lead">${x.ip}</p></div><a class="btn" href="/invitacion/?src=home">${x.ib}</a></div>
       <ul class="in-l" tabindex="0" aria-label="${x.nav}">${INV.map(([k, a, b]) => { const n = lang() === "es" ? a : b; return `<li><a href="/invitacion/?d=${k}&src=home" aria-label="${x.ia}: ${n}"><img src="assets/site/inv/${k}-${lang()}.jpg" alt="" width="400" height="711" loading="lazy"><span>${n}</span></a></li>`; }).join("")}</ul>`;
     red.innerHTML = `<h2>${x.rt}</h2><p class="lead">${x.rp}</p>
@@ -55,7 +62,7 @@
   function mount() {
     const hero = document.querySelector("main .hero"), main = document.querySelector("main");
     if (!hero || !main) return;
-    (document.getElementById("webs") || hero).after(...[VAL && sv, ANIO && ny].filter(Boolean)); (document.getElementById("parties") || hero).after(sec);   // las fiestas van antes de las invitaciones
+    (document.getElementById("webs") || hero).after(...[VAL && sv, ai, ANIO && ny].filter(Boolean)); (document.getElementById("parties") || hero).after(sec);   // las fiestas van antes de las invitaciones
     main.append(red); draw();
     // site.js vuelve a dibujar el menú y los textos al cambiar de idioma
     const foot = document.getElementById("foot");

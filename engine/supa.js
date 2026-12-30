@@ -51,6 +51,10 @@ const fake = {
     if (p_type === "rsvp") o.fiesta = l.filter((e) => !(e.type === "rsvp" && e.guest === p_guest && e.data.name.toLowerCase() === p_data.name.toLowerCase()));
     const { mine, ...data } = p_data; o.fiesta.push({ id: Date.now() + Math.random(), type: p_type, guest: p_guest, data }); save(d); return { ok: true }; },
   fiesta_remove({ p_code, p_id, p_guest, p_key }) { const d = load(), o = d.orders[p_code]; if (o) { o.fiesta = (o.fiesta || []).filter((e) => !(e.id === p_id && (e.guest === p_guest || o.key === p_key))); save(d); } },
+  /* fotos en vivo (tools/supabase/fotos-en-vivo.sql) */
+  fotos_info({ p_code, p_key }) { const o = load().orders[p_code]; return o && o.status !== "draft" && o.host.plan === "medida" && ["extras", "cero"].includes(o.host.nivel) ? { title: o.host.title, tipo: o.host.tipo, lang: o.host.lang, activa: o.status === "active", mia: !!p_key && o.key === p_key } : null; },
+  fotos_ver({ p_code, p_after, p_guest }) { const f = (load().orders[p_code]?.fiesta || []).filter((e) => e.type === "photos" && (!p_guest || e.guest === p_guest)); return { ids: f.map((e) => e.id), fotos: f.filter((e) => e.id > (p_after || 0)).slice(0, 4).map((e) => ({ id: e.id, src: e.data.src, n: e.data.n })) }; },
+  fotos_subir({ p_code, p_src, p_nombre, p_guest }) { const d = load(), o = d.orders[p_code]; if (o?.status !== "active") err("not_active"); if (p_src.length > 260000) err("bad"); const l = (o.fiesta ||= []), id = Math.max(0, ...l.map((e) => Math.floor(e.id))) + 1; if (l.filter((e) => e.type === "photos").length >= 200) err("full"); l.push({ id, type: "photos", guest: p_guest, data: { src: p_src, n: p_nombre } }); save(d); return { id }; },
   order_activate({ p_code }) { const d = load(), o = d.orders[p_code], ids = o.people.map((p) => p.id), nm = o.people.map((p) => p.name.trim().toLowerCase());
     if (ids.length < 3) err("need_3");
     const bad = new Set((o.host.avoid || "").split("\n").filter((l) => l.includes(" - ")).flatMap((l) => { const [a, b] = l.split(" - ").map((x) => x.trim().toLowerCase()); return [a + "|" + b, b + "|" + a]; }));

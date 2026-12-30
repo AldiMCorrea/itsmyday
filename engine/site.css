@@ -62,3 +62,10 @@ footer{color:var(--soft);padding:20px var(--pad) 40px;display:flex;justify-conte
 /* planes a medida: qué incluye cada uno y cómo se paga */
 #medida .tiers{margin-top:32px}#medida .des{margin:0;font-weight:500;font-size:1.1rem;line-height:1.4;text-wrap:pretty}#medida .ft{margin:22px 0 24px;gap:14px}#medida .ft li{line-height:1.4}#medida .ft b{display:block;font-weight:600}#medida .ft span{color:var(--soft)}
 #medida .sena{margin:auto 0 20px;padding-top:18px;border-top:1.5px solid color-mix(in srgb,currentColor 26%,#0000);line-height:1.4}#medida .sena b{display:block;font-weight:600;font-size:1.12rem}
+
+/* por qué cuesta eso + tabla para comparar */
+#medida .pq{margin:auto 0 18px;padding:16px 18px;border-radius:16px;background:rgb(255 255 255/.42);line-height:1.4;text-wrap:pretty}#medida .pq b{display:block;font-weight:600;margin-bottom:4px}#medida .tier:nth-child(3) .pq{background:#ffffff1a}#medida .pq+.sena{margin-top:0}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.cmpT{font-weight:500;font-size:clamp(1.6rem,3vw,2.3rem);letter-spacing:-.02em;margin:clamp(48px,6vw,84px) 0 20px}
+.cmp{width:100%;border-collapse:collapse;table-layout:fixed;line-height:1.35}.cmp th,.cmp td{padding:16px 18px 16px 0;text-align:left;vertical-align:top;border-top:1px solid var(--line);font-weight:400}.cmp thead th,.cmp thead td{border-top:0;width:auto}.cmp thead th,.cmp tbody tr:first-child td{font-weight:600;font-size:1.1rem}.cmp tbody th,.cmp tbody tr:first-child th{color:var(--soft);font-weight:400;font-size:1rem;padding-top:16px}.cmp .nada{color:var(--soft)}
+@media(max-width:760px){.cmp,.cmp tbody{display:block}.cmp thead{display:none}.cmp tr{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;padding:20px 0;border-top:1px solid var(--line)}.cmp tbody th,.cmp tbody tr:first-child th{grid-column:1/-1;color:inherit;font-weight:600;font-size:1.15rem;padding:0}.cmp th,.cmp td{padding:0;border:0}.cmp td:before{content:attr(data-l);display:block;color:var(--soft);font-weight:400;font-size:.95rem}.cmp tbody tr:first-child td{font-size:1rem}}

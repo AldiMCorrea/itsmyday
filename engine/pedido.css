@@ -35,3 +35,6 @@
 .pd-30 .btn{margin-top:16px}
 .pd-30 [data-pago]{padding-inline:20px;white-space:nowrap}
 .chips+.pd-s,fieldset+.pd-s{margin-top:10px}
+
+/* datos de pago en la tarjeta plateada */
+.pd-da{display:grid;gap:9px;margin:14px 0}.pd-da p{display:flex;justify-content:space-between;gap:16px;margin:0}.pd-30 .pd-da b{font-weight:600;font-size:1.05rem;text-align:right;white-space:nowrap}.pd-30 .pd-da span{min-width:0}.plata .pd-30 p>a{color:#1b2028;font-weight:600}form.pd fieldset+.pd-s{margin-top:-8px}

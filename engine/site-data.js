@@ -18,7 +18,7 @@ window.SITE = {
     cT: "Free with our templates", cP: "Use any of our ready-made designs as a template and we set it up with your names, date and details.",
     plans: [
       ["Template", "Free", "ready in 30 minutes", "Virtual invitation with your details", ["RSVPs with guest count", "Gift list where nothing repeats", "3D scenes, games and music", "Photos, letters and thank-you cards", "Map, calendar, English and Spanish"], "I want mine, free", "free"]],
-    mT: "Want something more?", mP: "Every free page is complete. If you’d like yours personalized or designed from scratch, pick your country and see the prices. Each plan has its own form, and it’s ready 7 to 10 days after the deposit.",
+    mT: "Want something more?", mP: "The free page builds itself from your details. In these plans we work by hand on your party, and each one adds a different kind of work. Pick your country to see the prices. They’re ready 7 to 10 days after the deposit.",
     invT: "Your invitation is included", invP: "We send it ready to share on WhatsApp or Instagram. Guests see the date, tap the link and land on your page to RSVP.", inv: ["You’re invited", "Ellie turns 6", "Saturday, May 15 · 4 PM", "RSVP at my page"], invE: "Sample invitation",
    
     aT: "Tell us about your day", aP: "Pick the kind of party and watch your invitation come together as you answer. Free with a template, or custom if you want something more.",
@@ -31,7 +31,7 @@ window.SITE = {
     cT: "Gratis con nuestras plantillas", cP: "Usás uno de nuestros diseños ya cargados como plantilla y lo armamos con tus nombres, tu fecha y tus datos.",
     plans: [
       ["Plantilla", "Gratis", "lista en 30 minutos", "Invitación virtual con tus datos", ["Confirmaciones con cantidad de invitados", "Lista de regalos sin repetidos", "Escenas 3D, juegos y música", "Fotos, cartas y tarjetas de agradecimiento", "Mapa, calendario, español e inglés"], "Quiero la mía gratis", "free"]],
-    mT: "¿Querés algo más?", mP: "Las páginas gratis ya vienen completas. Si la querés personalizada o diseñada desde cero, elegí tu país y mirá los precios. Cada plan tiene su propio formulario y está listo de 7 a 10 días después de la seña.",
+    mT: "¿Querés algo más?", mP: "La página gratis se arma sola con tus datos. En estos planes trabajamos a mano para tu fiesta, y cada uno suma un trabajo distinto. Elegí tu país para ver los precios. Están listas de 7 a 10 días después de la seña.",
     invT: "Tu invitación está incluida", invP: "Te la mandamos lista para compartir por WhatsApp o Instagram. Tus invitados ven la fecha, tocan el link y entran a tu página a confirmar.", inv: ["Estás invitado", "Ellie cumple 6", "Sábado 15 de mayo · 16 h", "Confirmá en mi página"], invE: "Invitación de ejemplo",
    
     aT: "Contanos de tu día", aP: "Elegí el tipo de fiesta y mirá cómo se arma tu invitación mientras contestás. Con plantilla es gratis; también la hacemos a medida.",

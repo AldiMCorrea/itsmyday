@@ -2,12 +2,42 @@
    Lo usan la portada (site.js), el formulario (pedido.js) y Disco (disco.js).
    pago: { n: nombre, url: link público } · null = todavía no hay medio cargado: se avisa que el link de pago llega por mail. */
 window.PRECIOS = (() => {
-  const PAISES = [
-    { id: "ar", es: "Argentina", en: "Argentina", pesos: 1, personal: 35000, extras: 79000, cero: 249000, pago: { n: "Mercado Pago", url: "https://mpago.la/2dW8DKR" } },
-    { id: "us", es: "Estados Unidos", en: "United States", personal: 39, extras: 99, cero: 290, pago: null },
-    { id: "eu", es: "Europa", en: "Europe", personal: 39, extras: 99, cero: 290, pago: null },
-    { id: "ot", es: "Otro país", en: "Another country", personal: 39, extras: 99, cero: 290, pago: null },
-  ];
+  const ZONAS = {
+    ar: { pesos: 1, personal: 35000, extras: 79000, cero: 249000, pago: { n: "Mercado Pago", url: "https://mpago.la/2dW8DKR" } },
+    us: { personal: 39, extras: 99, cero: 290, pago: null },
+    eu: { personal: 39, extras: 99, cero: 290, pago: null },
+    ot: { personal: 39, extras: 99, cero: 290, pago: null },
+  };
+  // país | español | inglés | zona de precios · al elegir un país la página pasa a su idioma (l)
+  const lista = (l, t) => t.trim().split(/\s*\n\s*/).map((f) => { const [id, es, en, z] = f.split("|"); return { id, es, en, l, ...ZONAS[z] }; });
+  const PAISES = [...lista("es", `ar|Argentina|Argentina|ar
+    bo|Bolivia|Bolivia|ot
+    cl|Chile|Chile|ot
+    co|Colombia|Colombia|ot
+    cr|Costa Rica|Costa Rica|ot
+    cu|Cuba|Cuba|ot
+    ec|Ecuador|Ecuador|ot
+    sv|El Salvador|El Salvador|ot
+    es|España|Spain|eu
+    gt|Guatemala|Guatemala|ot
+    hn|Honduras|Honduras|ot
+    mx|México|Mexico|ot
+    ni|Nicaragua|Nicaragua|ot
+    pa|Panamá|Panama|ot
+    py|Paraguay|Paraguay|ot
+    pe|Perú|Peru|ot
+    pr|Puerto Rico|Puerto Rico|us
+    do|República Dominicana|Dominican Republic|ot
+    uy|Uruguay|Uruguay|ot
+    ve|Venezuela|Venezuela|ot
+    gq|Guinea Ecuatorial|Equatorial Guinea|ot`), ...lista("en", `us|Estados Unidos|United States|us
+    au|Australia|Australia|ot
+    ca|Canadá|Canada|ot
+    ie|Irlanda|Ireland|eu
+    nz|Nueva Zelanda|New Zealand|ot
+    gb|Reino Unido|United Kingdom|eu
+    eu|Otro país de Europa|Another country in Europe|eu
+    ot|Otro país|Another country|ot`)];
   // l = lo que incluye: [título, detalle]
   // w = por qué cuesta eso
   const PLANES = [
@@ -35,20 +65,26 @@ window.PRECIOS = (() => {
     en: { t: "Compare the plans", g: "Free", no: "Not included", f: [
       ["Design", "Template", "Template adapted by hand", "Template adapted by hand", "Unique, only yours"], ["Colors", "The template’s", "Up to 5 of yours", "Up to 5 of yours", "Your own palette"], ["Retouched photos", "", "10", "10", "As quoted"], ["Wording", "With the details you enter", "Written by us", "Written by us", "As quoted"],
       ["Characters of you", "", "", "2 in 3D", "Up to 4 in 3D"], ["Games", "The template’s", "The template’s", "Your own, with scores", "On request"], ["Live photos on a screen", "", "", "Included", "Included"], ["Host panel", "Basic", "Basic", "Basic", "Premium"], ["QR entry", "", "", "", "Included"], ["Invitation", "With your details", "With your photo", "With your photo and on video", "Your own and on video"], ["Rounds of changes", "", "1", "2", "3"], ["Delivery", "30 minutes", "7 to 10 days", "7 to 10 days", "7 to 10 days"]] } };
-  const T = { es: { pq: "Por qué cuesta eso", precio: "Precio", pais: "¿En qué país estás?", desde: "Desde", una: "pago único por fiesta", pres: "te pasamos el presupuesto antes de empezar", sena: (m) => `Empezás con el 50%: ${m}`, sena0: "Empezás con el 50% del presupuesto", resto: "El otro 50% cuando la aprobás, antes de compartirla." },
-    en: { pq: "What you’re paying for", precio: "Price", pais: "Which country are you in?", desde: "From", una: "one payment per party", pres: "we send you the quote before we start", sena: (m) => `Start with 50%: ${m}`, sena0: "Start with 50% of the quote", resto: "The other 50% when you approve it, before you share it." } };
-  const adivina = () => { try { const z = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; if (/Argentina|Buenos_Aires|Cordoba|Rosario|Catamarca|Jujuy|Mendoza/.test(z)) return "ar"; if (/^Europe|Canary|Madeira|Azores/.test(z)) return "eu"; if (/^US\/|New_York|Chicago|Denver|Los_Angeles|Phoenix|Detroit|Anchorage|Honolulu|Boise|Indiana|Kentucky|North_Dakota/.test(z)) return "us"; } catch {} return "ot"; };
+  const T = { es: { pq: "Por qué cuesta eso", precio: "Precio", pais: "¿En qué país estás?", gr: { es: "En español", en: "En inglés" }, desde: "Desde", una: "pago único por fiesta", pres: "te pasamos el presupuesto antes de empezar", sena: (m) => `Empezás con el 50%: ${m}`, sena0: "Empezás con el 50% del presupuesto", resto: "El otro 50% cuando la aprobás, antes de compartirla." },
+    en: { pq: "What you’re paying for", precio: "Price", pais: "Which country are you in?", gr: { es: "In Spanish", en: "In English" }, desde: "From", una: "one payment per party", pres: "we send you the quote before we start", sena: (m) => `Start with 50%: ${m}`, sena0: "Start with 50% of the quote", resto: "The other 50% when you approve it, before you share it." } };
+  // el primer país se adivina por la hora del celular; lo que elija la persona queda guardado
+  const HORAS = { ar: "Argentina|Buenos_Aires|Cordoba|Rosario|Catamarca|Jujuy|Mendoza", bo: "La_Paz", cl: "Santiago|Punta_Arenas|Coyhaique|Easter", co: "Bogota", cr: "Costa_Rica", cu: "Havana", ec: "Guayaquil|Galapagos", sv: "El_Salvador", es: "Madrid|Canary|Ceuta", gt: "Guatemala", hn: "Tegucigalpa", mx: "Mexico_City|Monterrey|Tijuana|Cancun|Merida|Chihuahua|Ciudad_Juarez|Hermosillo|Mazatlan|Matamoros|Ojinaga|Bahia_Banderas", ni: "Managua", pa: "Panama", py: "Asuncion", pe: "Lima", pr: "Puerto_Rico", do: "Santo_Domingo", uy: "Montevideo", ve: "Caracas", gq: "Malabo", au: "^Australia/", ca: "^Canada/|Toronto|Vancouver|Edmonton|Winnipeg|Halifax|Regina|St_Johns|Montreal|Moncton|Whitehorse|Yellowknife|Iqaluit", ie: "Dublin", nz: "Auckland|Chatham", gb: "London|Belfast", us: "^US/|New_York|Chicago|Denver|Los_Angeles|Phoenix|Detroit|Anchorage|Honolulu|Boise|Indiana|Kentucky|North_Dakota|Juneau", eu: "^Europe|Madeira|Azores" };
+  const adivina = () => { try { const z = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; for (const k in HORAS) if (new RegExp(HORAS[k]).test(z)) return k; } catch {} return "ot"; };
   let id = ""; try { id = localStorage.getItem("imd_pais") || ""; } catch {} if (!PAISES.some((p) => p.id === id)) id = adivina();
-  const pais = (k = id) => PAISES.find((p) => p.id === k) || PAISES[3], plan = (k) => PLANES.find((p) => p.id === k) || PLANES[0];
+  const pais = (k = id) => PAISES.find((p) => p.id === k) || PAISES.find((p) => p.id === "ot"), plan = (k) => PLANES.find((p) => p.id === k) || PLANES[0];
   const plata = (n, p = pais()) => p.pesos ? "$" + String(n).replace(/\B(?=(\d{3})+$)/g, ".") : "US$" + (n % 1 ? n.toFixed(2) : n);
   const precio = (k, l = "es", p = pais()) => (plan(k).desde ? T[l].desde + " " : "") + plata(p[k], p), sena = (k, p = pais()) => plata(p[k] / 2, p);
-  const selector = (l) => `<div class="paises" role="group" aria-label="${T[l].pais}"><span>${T[l].pais}</span><div>${PAISES.map((p) => `<button type="button" data-pais="${p.id}" aria-pressed="${p.id === id}">${p[l]}</button>`).join("")}</div></div>`;
+  const selector = (l) => `<div class="paises"><span>${T[l].pais}</span><div class="pb">${menu(l, 1)}</div></div>`;
   // banderita del menú de arriba: va en cualquier <div class="pb" data-pp="barra">
-  const estrellas = Array.from({ length: 12 }, (_, i) => `<circle cx="${(15 + 6 * Math.sin(i * Math.PI / 6)).toFixed(1)}" cy="${(10 - 6 * Math.cos(i * Math.PI / 6)).toFixed(1)}" r="1.1" fill="#fc0"/>`).join("");
-  const BAN = { ar: `<path fill="#74acdf" d="M0 0h30v20H0z"/><path fill="#fff" d="M0 6.7h30v6.6H0z"/><circle cx="15" cy="10" r="2.3" fill="#f6b40e"/>`, us: `<path fill="#fff" d="M0 0h30v20H0z"/><path stroke="#b22234" stroke-width="1.54" d="M0 .77h30M0 3.85h30M0 6.92h30M0 10h30M0 13.08h30M0 16.15h30M0 19.23h30"/><path fill="#3c3b6e" d="M0 0h13v10.8H0z"/><path stroke="#fff" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="0 2.7" d="M1.8 2.2h10M1.8 5.4h10M1.8 8.6h10"/>`, eu: `<path fill="#039" d="M0 0h30v20H0z"/>${estrellas}`, ot: `<path fill="#2b6cb0" d="M0 0h30v20H0z"/><g fill="none" stroke="#fff" stroke-width="1.3"><circle cx="15" cy="10" r="7"/><ellipse cx="15" cy="10" rx="3" ry="7"/><path d="M8 10h14"/></g>` };
+  // dibujos de 30 x 20: h = franjas acostadas, v = paradas ("color ancho"), más el detalle de cada una
+  const fr = (v, t) => { const f = t.split(" ").map((c) => c.split(":")), tot = f.reduce((a, c) => a + +(c[1] || 1), 0); let o = 0; return f.map(([c, n]) => { const g = +(n || 1) / tot * (v ? 30 : 20), r = v ? `x="${o.toFixed(2)}" width="${(g + .05).toFixed(2)}" height="20"` : `y="${o.toFixed(2)}" width="30" height="${(g + .05).toFixed(2)}"`; o += g; return `<rect ${r} fill="#${c}"/>`; }).join(""); };
+  const pt = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#${c}"/>`, es5 = (x, y, r, c) => `<path fill="#${c}" d="M${Array.from({ length: 10 }, (_, k) => { const a = k * Math.PI / 5, d = k % 2 ? r * .4 : r; return `${(x + d * Math.sin(a)).toFixed(2)} ${(y - d * Math.cos(a)).toFixed(2)}`; }).join("L")}z"/>`, pol = (c, d) => `<path fill="#${c}" d="${d}"/>`, ln = (c, w, d) => `<path fill="none" stroke="#${c}" stroke-width="${w}" d="${d}"/>`;
+  const UK = pol("012169", "M0 0h30v20H0z") + ln("fff", 4, "M0 0l30 20M30 0 0 20") + ln("c8102e", 1.5, "M0 0l30 20M30 0 0 20") + ln("fff", 6.6, "M15 0v20M0 10h30") + ln("c8102e", 4, "M15 0v20M0 10h30"), sur = (c, b) => pol("00247d", "M0 0h30v20H0z") + `<svg width="15" height="10" viewBox="0 0 30 20">${UK}</svg>` + [[23, 4], [26.5, 8], [19.5, 8.5], [23, 15.5]].map(([x, y]) => (b ? es5(x, y, 2, "fff") : "") + es5(x, y, 1.6, c)).join("");
+  const BAN = { ar: fr(0, "74acdf fff 74acdf") + pt(15, 10, 2.3, "f6b40e"), bo: fr(0, "d52b1e f9e300 007934") + pt(15, 10, 1.7, "8a6d1b"), cl: fr(0, "fff d52b1e") + pol("0039a6", "M0 0h10v10H0z") + es5(5, 5.2, 3, "fff"), co: fr(0, "fcd116:2 003893 ce1126"), cr: fr(0, "002b7f fff ce1126:2 fff 002b7f"), cu: fr(0, "002a8f fff 002a8f fff 002a8f") + pol("cf142b", "M0 0l15 10L0 20z") + es5(5, 10, 3, "fff"), ec: fr(0, "ffdd00:2 034ea2 ed1c24") + pt(15, 9.5, 3, "8a5a2b") + pt(15, 9.8, 1.7, "7cc4e8"), sv: fr(0, "0f47af fff 0f47af") + pt(15, 10, 2.2, "c9a227") + pt(15, 10, 1.1, "2e8b57"), es: fr(0, "aa151b f1bf00:2 aa151b") + pol("ad1519", "M7 7.5h4V11a2 2 0 0 1-4 0z") + pol("c8961e", "M7 5.8h4v1.4H7z"), gt: fr(1, "4997d0 fff 4997d0") + pt(15, 10, 2.8, "4b9b52") + pt(15, 10, 1.7, "f4f0d8"), hn: fr(0, "00bce4 fff 00bce4") + [[15, 10], [11, 8.4], [19, 8.4], [11, 11.9], [19, 11.9]].map(([x, y]) => es5(x, y, 1.4, "00bce4")).join(""), mx: fr(1, "006847 fff ce1126") + pt(15, 9.6, 2.4, "8c5a2b") + ln("3f8f4f", 1, "M12.3 11.5a3 3 0 0 0 5.4 0"), ni: fr(0, "0067c6 fff 0067c6") + pol("e8c547", "M15 7.6l2.4 4.2h-4.8z") + pol("4ba3d9", "M15 9.4l1.1 1.9h-2.2z"), pa: pol("fff", "M0 0h30v20H0z") + pol("d21034", "M15 0h15v10H15z") + pol("005293", "M0 10h15v10H0z") + es5(7.5, 5.2, 2.8, "005293") + es5(22.5, 15.2, 2.8, "d21034"), py: fr(0, "d52b1e fff 0038a8") + pt(15, 10, 2.4, "3f8f4f") + pt(15, 10, 1.6, "fff") + es5(15, 10.1, 1.2, "e8b923"), pe: fr(1, "d91023 fff d91023"), pr: fr(0, "ed0000 fff ed0000 fff ed0000") + pol("0050f0", "M0 0l15 10L0 20z") + es5(5, 10, 3, "fff"), do: pol("fff", "M0 0h30v20H0z") + pol("002d62", "M0 0h12.7v8H0zM17.3 12H30v8H17.3z") + pol("ce1126", "M17.3 0H30v8H17.3zM0 12h12.7v8H0z") + pt(15, 10, 1.5, "3f8f4f"), uy: fr(0, "fff 0038a8 fff 0038a8 fff 0038a8 fff 0038a8 fff") + pol("fff", "M0 0h11.1v11.1H0z") + pt(5.5, 5.5, 3, "fcd116"), ve: fr(0, "ffcc00 00247d cf142b") + [10, 12, 14, 16, 18, 20].map((x) => pt(x, 9.4 + (x - 15) ** 2 * .07, .75, "fff")).join(""), gq: fr(0, "3e9a00 fff e32118") + pol("0073ce", "M0 0l7 10-7 10z") + pt(15.5, 10, 1.6, "8b8b8b"), us: fr(0, "b22234 fff b22234 fff b22234 fff b22234 fff b22234 fff b22234 fff b22234") + pol("3c3b6e", "M0 0h13v10.8H0z") + '<path stroke="#fff" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="0 2.7" d="M1.8 2.2h10M1.8 5.4h10M1.8 8.6h10"/>', au: sur("fff") + es5(7.5, 15, 2.4, "fff"), nz: sur("cc142b", 1), ca: fr(1, "d80621 fff:2 d80621") + pol("d80621", "M15 3.6l1.4 2.6 1.5-.8-.6 3.4 1.8-1.7.4 1.1 2-.3-.7 2 .9.6-3.1 2.4.3 1.1-3.3-.5.1 2.9h-1.4l.1-2.9-3.3.5.3-1.1-3.1-2.4.9-.6-.7-2 2 .3.4-1.1 1.8 1.7-.6-3.4 1.5.8z"), ie: fr(1, "169b62 fff ff883e"), gb: UK, eu: pol("003399", "M0 0h30v20H0z") + Array.from({ length: 12 }, (_, i) => pt((15 + 6 * Math.sin(i * Math.PI / 6)).toFixed(1), (10 - 6 * Math.cos(i * Math.PI / 6)).toFixed(1), 1.1, "fc0")).join(""), ot: pol("2b6cb0", "M0 0h30v20H0z") + '<g fill="none" stroke="#fff" stroke-width="1.3"><circle cx="15" cy="10" r="7"/><ellipse cx="15" cy="10" rx="3" ry="7"/><path d="M8 10h14"/></g>' };
   const bandera = (k) => `<svg viewBox="0 0 30 20" aria-hidden="true">${BAN[k]}</svg>`, L = () => (document.documentElement.lang || "es").startsWith("en") ? "en" : "es";
-  const barra = () => document.querySelectorAll(".pb").forEach((d) => { const l = L(), p = PAISES.find((x) => x.id === id); d.innerHTML = `<button type="button" class="pb-b" aria-expanded="false" aria-label="${T[l].pais} ${p[l]}" title="${p[l]}">${bandera(id)}<svg class="fl" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="pb-m" role="group" aria-label="${T[l].pais}" hidden>${PAISES.map((x) => `<button type="button" data-pais="${x.id}" aria-pressed="${x.id === id}">${bandera(x.id)}${x[l]}</button>`).join("")}</div>`; });
-  const abre = (d, si) => { d.querySelector(".pb-m").hidden = !si; d.querySelector(".pb-b").setAttribute("aria-expanded", si); };
+  const menu = (l, con) => { const p = pais(); return `<button type="button" class="pb-b" aria-expanded="false" ${con ? "" : `aria-label="${T[l].pais} ${p[l]}" title="${p[l]}"`}>${bandera(id)}${con ? `<b>${p[l]}</b>` : ""}<svg class="fl" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="pb-m" role="group" aria-label="${T[l].pais}" hidden>${["es", "en"].map((g) => `<p>${T[l].gr[g]}</p>${PAISES.filter((x) => x.l === g).map((x) => `<button type="button" data-pais="${x.id}" aria-pressed="${x.id === id}">${bandera(x.id)}${x[l]}</button>`).join("")}`).join("")}</div>`; };
+  const barra = () => document.querySelectorAll('.pb[data-pp="barra"]').forEach((d) => { const f = d.contains(document.activeElement); d.innerHTML = menu(L()); if (f) d.firstChild.focus({ preventScroll: true }); });
+  const abre = (d, si) => { const m = d.querySelector(".pb-m"); m.hidden = !si; if (si) { const y = m.querySelector("[aria-pressed=true]"); m.scrollTop = y.offsetTop - 60; } d.querySelector(".pb-b").setAttribute("aria-expanded", si); };
   document.addEventListener("click", (e) => { const b = e.target.closest?.(".pb-b"); document.querySelectorAll(".pb").forEach((d) => d.firstChild && abre(d, !!b && d.contains(b) && d.querySelector(".pb-m").hidden)); });
   document.addEventListener("keydown", (e) => { if (e.key !== "Escape") return; const d = document.querySelector('.pb-b[aria-expanded="true"]')?.parentNode; if (d) { abre(d, false); d.querySelector(".pb-b").focus(); } });
   addEventListener("pais", (e) => { barra(); if (e.detail.caja === "barra") document.querySelector(".pb-b")?.focus({ preventScroll: true }); });
@@ -58,6 +94,6 @@ window.PRECIOS = (() => {
   const tabla = (l) => { const x = TABLA[l], cab = [x.g, ...PLANES.map((p) => p[l].n)], fila = ([f, ...c]) => `<tr><th scope="row">${f}</th>${c.map((v, i) => `<td data-l="${cab[i]}"${v ? "" : ' class="nada"'}>${v || `<span aria-hidden="true">–</span><span class="oculto">${x.no}</span>`}</td>`).join("")}</tr>`;
     return `<h3 class="cmpT" id="comparar">${x.t}</h3><table class="cmp" aria-labelledby="comparar"><thead><tr><td></td>${cab.map((c) => `<th scope="col">${c}</th>`).join("")}</tr></thead><tbody>${[[T[l].precio, x.g, ...PLANES.map((p) => precio(p.id, l))], ...x.f].map(fila).join("")}</tbody></table>`; };
   const comoPaga = (k, l) => `<p class="sena"><b>${plan(k).desde ? T[l].sena0 : T[l].sena(sena(k))}</b>${T[l].resto}</p>`;
-  document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-pais]"); if (!b) return; id = b.dataset.pais; try { localStorage.setItem("imd_pais", id); } catch {} const caja = b.closest("[data-pp]")?.dataset.pp; dispatchEvent(new CustomEvent("pais", { detail: { id, caja } })); });
-  return { PAISES, PLANES, T, pais, plan, plata, precio, sena, selector, incluye, porque, tabla, comoPaga };
+  document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-pais]"); if (!b) return; id = b.dataset.pais; try { localStorage.setItem("imd_pais", id); localStorage.setItem("imd_site", pais().l); } catch {} const caja = b.closest("[data-pp]")?.dataset.pp, l = pais().l; if (l !== L()) document.querySelector(`.lang [data-lang="${l}"]`)?.click(); dispatchEvent(new CustomEvent("pais", { detail: { id, caja } })); if (caja !== "barra") (document.querySelector(`[data-pp="${caja}"] .paises .pb-b`) || document.querySelector(".paises .pb-b"))?.focus({ preventScroll: true }); });
+  return { PAISES, PLANES, T, pais, plan, plata, precio, sena, selector, incluye, porque, tabla, comoPaga, bandera };
 })();

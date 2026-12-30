@@ -73,6 +73,14 @@ function details() { document.querySelectorAll(".facts .card, #letter").forEach(
 let born = params.has("born") && !E.kind;
 const ex = makeExtras({ $, db, esc, date, calm: () => calm(), toast: (m) => toast(m), hearts: (b) => hearts(b), confetti: () => confetti(), ding: (f, v) => ding(f, v), get fly() { return E.fly || `assets/baby-${baby}.webp`; }, get E() { return E; }, get lang() { return lang; }, get born() { return born; }, get K() { return K; } });
 if (E.kind) { K = window.KINDS[E.kind]({ showCard: (...a) => ex.showCard(...a), $, db, esc, store, date, stage, calm: () => calm(), toast: (m) => toast(m), hearts: (b) => hearts(b), confetti: () => confetti(), ding: (f, v) => ding(f, v), get night() { return night; }, setNight: (v) => setNight(v), get mob() { return mob; }, get E() { return E; }, get lang() { return lang; }, get UI() { return UI[lang]; } }); for (const l of ["en", "es"]) Object.assign(UI[l], K.ui[l]); }
+/* Borrador en vivo (formulario de /pedir): cambia solo los bloques distintos, así el 3D y el mapa no se recargan con cada letra */
+let armado = null;
+function parche(v, a, b) {
+  const A = [...a.children], V = [...v.children]; if (A.length !== V.length) { v.replaceChildren(...[...b.cloneNode(true).childNodes]); return; }
+  const cl = (e) => e.tagName + (e.id || e.className), B = [...b.children], nb = new Set(B.map(cl)), va = new Map(A.map((e, i) => [cl(e), [e, V[i]]])); A.forEach((e, i) => { if (!nb.has(cl(e))) V[i].remove(); }); let pos = v.firstElementChild;
+  for (const n of B) { const o = va.get(cl(n)); if (o && o[0].isEqualNode(n)) { pos = o[1].nextElementSibling; continue; } if (o && (n.matches("main,.hero") || n.id === "details")) { parche(o[1], o[0], n); pos = o[1].nextElementSibling; continue; }
+    const e = document.importNode(n, true); if (o) { o[1].replaceWith(e); e.classList.add("nuevo"); } else { v.insertBefore(e, pos); e.classList.add("nuevo", "entra"); } pos = e.nextElementSibling; }
+}
 function page() {
   clearInterval(beatT); beatT = null;
   const u = UI[lang], x = E.text[lang];
@@ -107,7 +115,7 @@ function page() {
     <div id="more"><label>${u.guests}<input name="count" type="number" min="1" max="10" value="1" required></label><label>${u.diet}<input name="diet" maxlength="200"></label></div>
     <button class="btn">${u.go}</button></form></section>`;
   const hi = born ? ex.hello() : x;
-  $("#app").innerHTML = `
+  const html = `
   ${E.demo || E.notice ? `<p class="demo">${E.notice ? E.notice[lang] : u.demo}</p>` : ""}
   <header class="top"><a class="mark" href="#top">${E.mark || x.name}</a><nav>${(K ? K.nav() : born ? [["guess", u.guessN], ["letter", u.letter], ["album", u.albumN]] : [["rsvp", u.rsvp], ["gifts", u.gifts], ["guess", u.guessN], ["letter", u.letter], ...(live ? [] : [["album", u.albumN]])]).map(([h, l]) => `<a href="#${h}">${l}</a>`).join("")}</nav>${langs}</header>
   <main id="top">
@@ -119,7 +127,8 @@ function page() {
   ${K ? K.body({ facts, gifts, letter, guess: ex.guess, album: ex.album(), thanks: ex.thankYou() }) : born ? ex.birth() + ex.guess() + letter + ex.album() + ex.thankYou() : facts + rsvp + gifts + game + ex.guess() + letter + (live ? "" : ex.album()) + ex.thankYou()}
   </main>
   <footer><span>${E.hecho ? E.hecho[lang] : u.made}</span>${E.demo ? `<span class="prev">${K ? "" : `<button data-born>${born ? ex.X().back : ex.X().see}</button>`}<a href="?event=${E.slug}&host">${u.host}</a></span>` : ""}</footer>`;
-  $(".stage").replaceWith(stage);
+  if (window.FIESTA_BORRADOR) { const n = document.createElement("div"); n.innerHTML = html; if (armado) parche($("#app"), armado, n); else $("#app").innerHTML = html; armado = n; } else $("#app").innerHTML = html;
+  if ($(".stage") !== stage) $(".stage").replaceWith(stage);
   drawGifts(); if (!born && !K) drawQuiz(); details(); ex.draw(); K?.draw();
 }
 
@@ -261,6 +270,7 @@ document.addEventListener("submit", async (e) => {
   } catch { toast(u.err); }
 });
 if (isHost) return live ? hostGate() : host();
-page(); if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+window.FIESTA_NUEVA = (ev) => { const col = E.color; window.EVENT = ev; E = build(); if (E.color !== col) applyStyle(E, false); if (E.langs && !E.langs.includes(lang)) lang = E.langs[0]; K?.nuevo?.(); page(); };
+page(); window.FIESTA_LISTA?.(); if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 try { mob = await (K ? K.mount() : mountMobile(stage, E.mobile, { tap: tapToy, calm: calm() })); mob.night(night); } catch (err) { console.warn("3D", err); stage.classList.add("flat"); }
 })();

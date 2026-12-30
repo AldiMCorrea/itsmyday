@@ -4,7 +4,7 @@
    Página: data-page del script o del <body>; si no, la primera carpeta de la dirección (itsmyday.app/wedding → wedding). */
 (() => {
   const me = document.currentScript, q = new URLSearchParams(location.search), host = location.hostname;
-  if (q.has("prueba") || host === "localhost" || /^127\./.test(host)) return;
+  if (q.has("prueba") || q.has("borrador") || q.has("ejemplo") || host === "localhost" || /^127\./.test(host)) return;
   try { if (localStorage.getItem("imd_no_track")) return; } catch {} // para no contarnos a nosotras: localStorage.imd_no_track = 1
   const seg = location.pathname.split("/").filter(Boolean)[0] || "";
   let page = me?.dataset.page || document.body?.dataset.page || (/^navidad/i.test(seg) ? (q.has("e") || seg !== "navidad" ? "fiesta" : "navidad") : seg.toLowerCase() || "inicio");

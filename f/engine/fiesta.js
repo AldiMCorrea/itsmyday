@@ -14,7 +14,24 @@
   const rpc = (fn, b) => SUPA.rpc(fn, { p_code: code, p_guest: guest, p_key: key || null, ...b });
   const real = (host) => ({ esHost: host, async list(t) { try { return (await rpc("fiesta_list", { p_type: t })) || []; } catch (e) { console.warn("lista", t, e); return []; } }, add: (t, row) => rpc("fiesta_add", { p_type: t, p_data: row }), async remove(t, test) { for (const r of (await this.list(t)).filter((r) => (r.mine || host) && test(r))) await rpc("fiesta_remove", { p_id: r._id }); return { ok: true }; }, release(id) { return this.remove("gifts", (r) => r.id === id && r.mine); } });
   const qr = async () => { try { await new Promise((ok, no) => document.head.append(Object.assign(document.createElement("script"), { src: "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js", onload: ok, onerror: no }))); const r = qrcode(0, "M"); r.addData(`https://itsmyday.app/f/?c=${code}#album`); r.make(); return r.createDataURL(6, 12); } catch { return ""; } };
-  window.EVENT_LISTO = (async () => {
+  /* ---------- borrador: la página dentro del formulario, que manda los datos con cada cambio ---------- */
+  const EJ = { nombre: ".nm", fecha: ".facts .when", lugar: ".facts .where", historia: "#historia", horarios: "#horarios", mesa: "#mesa", quiz: "#quizA", apuestas: "#guess" }, memoria = () => { const D = {}; let n = 0; return { esHost: false, list: async (t) => (D[t] || []).slice(), add: async (t, r) => { (D[t] ||= []).push({ ...r, _id: ++n, mine: true }); return { ok: true }; }, remove: async (t, f) => { D[t] = (D[t] || []).filter((r) => !f(r)); return { ok: true }; }, release: async (id) => { D.gifts = (D.gifts || []).filter((r) => r.id !== id); return { ok: true }; } }; };
+  const ejemplo = q.get("ejemplo"), dentro = q.has("borrador") && parent !== window;
+  const borrador = () => new Promise((ok) => {
+    window.FIESTA_BORRADOR = true; window.FIESTA_DB = memoria(); document.documentElement.classList.add("borrador"); let clave = null, ej = [], lista = false, pend = null, qrB = "", tv = 0; const di = (m) => parent.postMessage({ imd: m }, location.origin);
+    const arma = (h) => { const m = FD.muestra(h), E = FD.armar({ code: "borrador", host: m.host, items: [] }); ej = m.ej; E.hecho = { es: "Hecho con IT’S MY DAY", en: "Made with IT’S MY DAY" }; E.qr = qrB; return E; };
+    const marca = () => { for (const k in EJ) { const e = $1(EJ[k]); if (!e) continue; e.classList.toggle("ej", ej.includes(k)); e.dataset.ej = document.documentElement.lang === "en" ? "Sample" : "Ejemplo"; } };
+    const ver = (id) => { clearTimeout(tv); tv = setTimeout(() => { const e = id === "top" ? document.body : document.getElementById(id); if (!e) return; const b = e.getBoundingClientRect(), H = innerHeight; scrollTo({ top: id === "top" ? 0 : scrollY + b.top - (b.height > H - 90 ? 84 : (H - b.height) / 2), behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); if (id !== "top") { e.classList.remove("mirame"); void e.offsetWidth; e.classList.add("mirame"); } }, 90); };
+    // si cambia algo que arma la escena 3D, se vuelve a cargar; lo demás se cambia en el lugar
+    const K1 = (E) => JSON.stringify([E.tipo, E.theme, E.tipo === "cumple-infantil" && E.age, E.f.fn.filter((f) => /after|modofiesta|quincevelas|juegos/.test(f))]);
+    window.FIESTA_LISTA = () => { lista = true; marca(); if (pend) { const p = pend; pend = null; recibe(p); } setTimeout(() => di("lista"), 60); };
+    const recibe = async (m) => { if (m.host) { const E = arma(m.host), k = K1(E); if (clave === null) { clave = k; if (E.f.fn.includes("fotos")) E.qr = qrB = await qr(); ok(E); } else if (!lista) pend = m; else if (k !== clave) return location.reload(); else { window.FIESTA_NUEVA(E); marca(); } } if (m.ver && lista) ver(m.ver); };
+    addEventListener("message", (e) => { if (e.origin === location.origin && e.source === parent && e.data?.imd === "borrador") recibe(e.data); });
+    document.addEventListener("click", (e) => { const a = e.target.closest("a[href]"); if (a && !a.getAttribute("href").startsWith("#")) e.preventDefault(); }, true); di("hola");
+  });
+  if (dentro) window.EVENT_LISTO = borrador();
+  else if (ejemplo) { window.FIESTA_DB = memoria(); const m = FD.muestra({ tipo: ejemplo, lang: q.get("lang") === "en" ? "en" : "es", datos: { "Diseño": q.get("d") || "" }, tz: "America/Argentina/Cordoba" }); window.EVENT_LISTO = Promise.resolve(FD.armar({ code: "ejemplo", host: m.host, items: [] })); }
+  else window.EVENT_LISTO = (async () => {
     if (!code) { pantalla(en ? "Open your party page" : "Entrá a la página de tu fiesta", en ? "Type the code we gave you when you finished the form." : "Escribí el código que te dimos al terminar el formulario.", 1); return null; }
     let o; try { o = await SUPA.rpc("fiesta_get", { p_code: code, p_key: key || null }); } catch (e) { console.warn("fiesta", e); pantalla(en ? "We couldn’t connect" : "No pudimos conectarnos", en ? "Check your connection and reload the page." : "Revisá tu conexión y volvé a cargar la página."); return null; }
     if (!o) { pantalla(en ? "We can’t find that code" : "No encontramos ese código", en ? "Check it and try again." : "Fijate que esté bien escrito y probá de nuevo.", 1); return null; }
@@ -32,14 +49,14 @@
   /* ---------- tipo "auto" ---------- */
   window.KINDS = window.KINDS || {};
   window.KINDS.auto = (c) => {
-    const { $, db, toast, ding } = c, E = () => c.E, F = c.E.f, on = (k) => F.fn.includes(k), tp = c.E.tipo, boda = tp === "casamiento", nene = tp === "cumple-infantil", bebe = tp === "baby-shower";
+    const { $, db, toast, ding } = c, E = () => c.E; let F = c.E.f; const on = (k) => F.fn.includes(k), tp = c.E.tipo, boda = tp === "casamiento", nene = tp === "cumple-infantil", bebe = tp === "baby-shower";
     const kid = nene ? KINDS.kids(c) : null, L = (es, en) => (c.lang === "es" ? es : en), noche = boda || (tp === "cumple-grandes" && on("after")) || (tp === "quince" && on("modofiesta")), hayQuince = tp === "quince" && on("quincevelas"), juega = on("juegos");
     const ui = { es: { seeGift: "Ver el regalo", yes: "Voy", no: "No puedo ir" }, en: { seeGift: "See the gift" } };
     if (boda) { ui.es.tap = "Tocá una copa para escucharla o arrastrá para girar la torre."; ui.en.tap = "Tap a glass to hear it, or drag to turn the tower."; } else if (!nene && !bebe) { const [e, n] = { "cumple-grandes": ["Arrastrá la bola para girarla, o tocala.", "Drag the ball to spin it, or tap it."], quince: ["Arrastrá la corona para girarla, o tocala.", "Drag the crown to spin it, or tap it."] }[tp] || ["Tocá los globos.", "Tap the balloons."]; ui.es.tap = e; ui.en.tap = n; }
     if (noche) { const q15 = tp === "quince"; Object.assign(ui.es, { lightsOff: q15 ? "Modo fiesta" : boda ? "Luces de fiesta" : "Modo after", lightsOn: "Prender la luz", shh: q15 ? "Modo fiesta activado" : "Que empiece la fiesta" }); Object.assign(ui.en, { lightsOff: q15 ? "Party mode" : boda ? "Party lights" : "After-party mode", lightsOn: "Lights on", shh: "Let the party begin" }); }
     if (nene) for (const l of ["es", "en"]) ui[l] = { ...ui[l], ...kid.ui[l], seeGift: ui[l].seeGift };
     if (!noche && !bebe && !nene) document.body.classList.add("sin-noche");
-    for (const [k, cl] of [["ruleta", "sin-ruleta"], ["mapa", "sin-mapa"], ["cuenta", "sin-cuenta"]]) if (!on(k)) document.body.classList.add(cl);
+    const clases = () => { for (const [k, cl] of [["ruleta", "sin-ruleta"], ["mapa", "sin-mapa"], ["cuenta", "sin-cuenta"]]) document.body.classList.toggle(cl, !on(k)); }; clases();
 
     /* portada */
     let mob = null; const NOTA = [523, 587, 659, 784, 880, 988, 1047], toca = (i) => { ding(NOTA[(i * 3) % 7], .5); setTimeout(() => ding(NOTA[(i * 3 + 2) % 7], .3), 120); };
@@ -81,7 +98,7 @@
     const gusta = () => { if (!F.gustos || boda || bebe) return ""; const n = tp === "otra" ? "" : E().text[c.lang].name; return `<article class="card gusta">${kid ? `<img src="assets/${E().theme === "dino" ? "dinos/trike" : "sea/turtle"}.webp" alt="">` : ""}<div><h2>${n ? L(`A ${n} le encanta`, `${n} loves`) : L("Nos encanta", "We love")}</h2><p>${F.gustos}</p></div></article>`; };
     const partes = (p) => [p.facts, historia(), horarios(), rsvp(), hayQuince ? quince() : "", kid && on("sorpresa") ? kid.egg() : "", kid && on("carrera") ? kid.race() : "", on("regalos") ? p.gifts : "", vaquita(), bebe && on("apuestas") && E().due ? p.guess() : "", quiz(), mesa(), juego(), musica(), on("cartas") ? p.letter : "", on("fotos") ? p.album : "", on("gracias") ? p.thanks : ""].join("");
     const NAV = () => [["rsvp", c.UI.rsvp], ["egg", c.UI.hatchN], ["gifts", c.UI.gifts], ["mesa", L("Mesa", "Table")], ["quizA", "Quiz"], ["songs", L("Música", "Songs")], ["guess", L("Apuesta", "Guess")], ["letter", c.UI.letter], ["album", L("Fotos", "Album")]];
-    const hay = { rsvp: on("rsvp"), egg: kid && on("sorpresa"), gifts: on("regalos"), mesa: on("mesa") && F.mesas.length, quizA: on("quiz") && F.quiz.length, songs: on("musica"), guess: bebe && on("apuestas") && c.E.due, letter: on("cartas"), album: on("fotos") };
+    const hay = () => ({ rsvp: on("rsvp"), egg: kid && on("sorpresa"), gifts: on("regalos"), mesa: on("mesa") && F.mesas.length, quizA: on("quiz") && F.quiz.length, songs: on("musica"), guess: bebe && on("apuestas") && c.E.due, letter: on("cartas"), album: on("fotos") });
     // el nombre entra siempre en una línea (o en dos, si son dos personas)
     const ajusta = () => { const h = $("h1"), n = $(".nm"), w = $(".hero .copy")?.clientWidth; if (!h || !n || !w) return; h.style.fontSize = ""; for (let i = 0; i < 6; i++) { const k = Math.max(h.scrollWidth, n.offsetWidth) / w; if (k <= 1.02) break; h.style.fontSize = parseFloat(getComputedStyle(h).fontSize) / k * .97 + "px"; } };
     addEventListener("resize", ajusta); document.fonts?.ready.then(ajusta);
@@ -106,7 +123,7 @@
       if (f.id === "gScore") await guarda("scores", { name: n, s: J.p }, () => { drawTop(); ov(false); }); });
     const drawVa = async () => { if (!$("#vaN")) return; const l = await db.list("fund"); if ($("#vaN")) $("#vaN").textContent = l.length ? L(l.length === 1 ? "Ya se sumó 1 persona." : `Ya se sumaron ${l.length} personas.`, l.length === 1 ? "1 person is in." : `${l.length} people are in.`) : ""; };
 
-    return { ui, mount, party, rsvp: () => "", cartas: on("cartas"), nav: () => NAV().filter(([k]) => hay[k]).slice(0, 5), fact: gusta,
+    return { ui, mount, party, rsvp: () => "", cartas: on("cartas"), nav: () => { const h = hay(); return NAV().filter(([k]) => h[k]).slice(0, 5); }, nuevo() { F = c.E.f; this.cartas = on("cartas"); clases(); qz = { i: 0, ok: 0, pick: null, ord: null }; }, fact: gusta,
       cta: () => boda ? `<button class="btn line" data-pour>${L("Servir el champagne", "Pour the champagne")}</button>` : kid && on("velas") ? kid.cta() : "",
       title: boda ? () => `${E().names[0]}<br><span class="age">&amp;</span>${E().names[1]}` : null,
       body: partes, draw: () => { ajusta(); if (!on("rsvp")) document.querySelector('.hero .cta a[href="#rsvp"]')?.remove(); if (kid) kid.draw(); drawQuiz(); drawTemas(); drawVa(); if (juega) { ov(false); drawTop(); } mount.sirve?.(); },

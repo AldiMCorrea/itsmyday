@@ -1,5 +1,6 @@
 (async function () {
 const params = new URLSearchParams(location.search);
+const uno = (t) => ({ "personas vienen": "persona viene", "chicos vienen": "chico viene", "no pueden": "no puede", "regalos reservados": "regalo reservado", "cartas": "carta", "people coming": "person coming", "kids coming": "kid coming", "gifts reserved": "gift reserved", "letters": "letter" })[t] || t;
 const slug = (params.get("event") || window.DEFAULT_EVENT || "baby-shower").replace(/[^a-z0-9-]/g, "");
 if (window.EVENT_LISTO) window.EVENT = await window.EVENT_LISTO;   // itsmyday.app/f/: los datos vienen del pedido (engine/fiesta.js)
 else await new Promise((ok, no) => { const s = document.createElement("script"); s.src = `events/${slug}.js${window.V || ""}`; s.onload = ok; s.onerror = no; document.head.append(s); })
@@ -199,7 +200,7 @@ async function host() {
   const yes = r.filter((a) => a.going === "yes"), sum = yes.reduce((n, a) => n + Number(a.count || 1), 0);
   const table = (rows) => rows.length ? `<ul class="rows">${rows.map((a) => `<li>${a}</li>`).join("")}</ul>` : `<p>${u.none}</p>`;
   $("#app").innerHTML = `<main class="host"><a href="${E.volver || `?event=${E.slug}`}">${u.back}</a><h1>${u.host}</h1><p class="small">${E.volver ? u.priv : live ? `${u.priv} <button class="link" id="out">${u.signOut}</button>` : u.demo}</p>
-    <dl>${[[sum, u.coming], [r.length - yes.length, u.cant], [g.length, u.res], ...(K ? [] : [[l.length, u.let]])].map(([n, t]) => `<div><dd>${n}</dd><dt>${t}</dt></div>`).join("")}</dl>
+    <dl>${[[sum, u.coming], [r.length - yes.length, u.cant], [g.length, u.res], ...(K ? [] : [[l.length, u.let]])].map(([n, t]) => `<div><dd>${n}</dd><dt>${n === 1 ? uno(t) : t}</dt></div>`).join("")}</dl>
     ${K ? K.host(yes) : ""}<h2>${u.answers}</h2>${table(r.map((a) => `<b>${esc(a.name)}</b><span>${a.going === "yes" ? `${u.yes} (${esc(a.count)})` : u.no}${K ? K.hostRow(a) : a.diet ? " · " + esc(a.diet) : ""}</span>`))}
     ${await ex.thanks()}
     ${K ? "" : `<h2>${u.letter}</h2>${table(l.map((a) => `<b>${esc(a.name)}</b><span>${esc(a.msg)}</span>`))}`}</main>`;

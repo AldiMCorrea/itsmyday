@@ -13,6 +13,8 @@ window.makeExtras = (c) => {
       bK: "Hola, mundo. Soy", bI: (d, t) => `Nació el ${d} a las ${t}. Todos están bien, felices y con mucho sueño.`, bT: "Un gusto conocerte", len: "Largo", win: "La apuesta más cercana", winP: (n, d, w) => `${n} dijo ${d} y ${w}.`, see: "Vista previa: ya nació", back: "Vista previa: antes de nacer", write: "Escribir una carta",
       tT: "Agradecimientos", tP: "Copiá el mensaje, mandalo y marcalo como hecho.", copy: "Copiar mensaje", copied: "Mensaje copiado.", copyNo: "No se pudo copiar. Seleccioná el texto.", msg: (n, g, b, h) => `¡Hola, ${n}! Muchas gracias por el regalo (${g}). Significa mucho para nosotros, y ${b} ya es un bebé con suerte. Con cariño, ${h}`, sent: "Agradecido", cT: "Una cosita más", cP: (h) => `${h} te dejaron una tarjeta.`, cover: "¡Gracias!", tap: "Tocá para abrir", seeCard: "Ver tu tarjeta", diapers: "pañales", nG: "Apuestas", nF: "Fondo para pañales" },
   };
+  // en las fiestas armadas con el formulario la vaquita puede ser para cualquier cosa, no solo pañales
+  const aporte = () => c.E.f ? (c.lang === "es" ? "aporte a la vaquita" : "gift fund contribution") + (c.E.f.vaquita ? ": " + c.E.f.vaquita : "") : TXT[c.lang].diapers;
   const X = () => TXT[c.lang], E = () => c.E, name = () => E().text[c.lang].corto || E().text[c.lang].name;
   const dayIso = (d) => new Date(Date.parse(E().due + "T16:00:00Z") + d * 864e5).toISOString();
   const day = (d, o = { month: "short", day: "numeric" }) => date(dayIso(d), o);
@@ -74,14 +76,14 @@ window.makeExtras = (c) => {
   const flyer = () => E().fly === "" ? "" : `<div class="sky" aria-hidden="true"><div class="flyer"><i></i><i></i><i></i><i></i><div class="loop">${baby()}</div></div></div>`;
 
   async function thanks() { const x = X(), [gf, fd, th] = await Promise.all(["gifts", "fund", "thanks"].map((t) => db.list(t)));
-    const list = [...gf.map((r) => { const q = E().gifts.find((i) => i.id === r.id); return { k: r.id + "|" + r.name, n: r.name, g: q ? label(q) : "" }; }), ...fd.map((r, i) => ({ k: "fund|" + i + r.name, n: r.name, g: x.diapers })), ...((await c.K?.thanks?.()) || []).map((r, i) => ({ k: "m|" + i + r.name, n: r.name, g: r.gift }))];
+    const list = [...gf.map((r) => { const q = E().gifts.find((i) => i.id === r.id); return { k: r.id + "|" + r.name, n: r.name, g: q ? label(q) : "" }; }), ...fd.map((r, i) => ({ k: "fund|" + i + r.name, n: r.name, g: aporte() })), ...((await c.K?.thanks?.()) || []).map((r, i) => ({ k: "m|" + i + r.name, n: r.name, g: r.gift }))];
     return `<h2>${x.tT}</h2><p class="small">${x.tP}</p><ul class="thanks">${list.map((r) => { const on = th.some((t) => t.k === r.k); return `<li class="${on ? "on" : ""}"><label><input type="checkbox" data-thank="${esc(r.k)}" ${on ? "checked" : ""}><b>${esc(r.n)}</b><span>${esc(r.g)}</span></label><p>${esc(E().text[c.lang].thankMsg?.replace("{guest}", r.n).replace("{gift}", r.g) ?? x.msg(r.n, r.g, name(), E().hosts[c.lang]))}</p><button class="btn line sm" data-copy>${x.copy}</button></li>`; }).join("")}</ul>`; }
 
   document.addEventListener("click", async (e) => { const b = e.target.closest("button"); if (!b) return; const d = b.dataset, x = X();
     if (d.tier) { const t = E().fund.tiers[+d.tier]; $("#dlg").innerHTML = `<form id="fundF" data-i="${d.tier}"><h2 id="dlgT">${x.tier[+d.tier]} · $${t.usd}</h2><label>${x.name}<input name="name" required maxlength="60" autocomplete="name"></label><div class="row"><button type="button" class="link" data-close>${x.cancel}</button><button class="btn">${x.pledge}</button></div></form>`; $("#dlg").showModal(); }
     else if (d.pay) { const p = E().fund.pay[+d.pay]; p.url ? open(p.url, "_blank", "noopener") : b.closest("dialog").querySelector(".note").textContent = x.payDemo(p.label); }
     else if ("flip" in d) { const on = b.classList.toggle("on"); b.setAttribute("aria-pressed", on); if (on) { [784, 988, 1175].forEach((f, i) => setTimeout(() => c.ding(f, .5), i * 110)); hearts(b); } }
-    else if (d.mine) showCard(d.mine, x.diapers, x.cover);
+    else if (d.mine) showCard(d.mine, aporte(), x.cover);
     else if ("photo" in d) { $("#dlg").innerHTML = `<div class="light"><img src="${b.firstChild.getAttribute("src")}" alt=""><button class="btn" data-close>${x.close}</button></div>`; $("#dlg").showModal(); }
     else if (d.unphoto) { await db.remove("photos", (r) => r.id === d.unphoto); drawAlbum(); }
     else if ("copy" in d) { try { await navigator.clipboard.writeText(b.previousElementSibling.textContent); toast(x.copied); } catch { toast(x.copyNo); } } });

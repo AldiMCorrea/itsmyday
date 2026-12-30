@@ -80,5 +80,20 @@ window.FD = (() => {
   // lo que pidieron y no aparece porque falta el dato
   const falta = (h) => { const d = h.det || {}, f = h.fn || []; return [["horarios", !horarios(d.horarios).length], ["mesa", !mesas(d.mesa).length], ["menu", !platos(d.menu).length], ["quiz", !quiz(d.quiz).length], ["historia", !d.historia], ["apuestas", !d.parto]].filter(([k, no]) => no && f.includes(k)).map(([k]) => k); };
   const codigo = (c) => "IMD-" + c.toUpperCase().replace(/^(.{4})(.{4})$/, "$1-$2"), leeCodigo = (t) => (String(t).toLowerCase().replace(/^\s*imd/, "").replace(/[^0-9a-f]/g, "").match(/^[0-9a-f]{8}$/) || [""])[0];
-  return { armar, regalos, falta, limpia, codigo, leeCodigo, link, y };
+  /* Borrador: completa lo que falta con un ejemplo. Devuelve { host, ej }: ej = qué partes son de ejemplo */
+  const TODO = { casamiento: "historia mesa menu horarios", "cumple-infantil": "velas sorpresa carrera ruleta", "baby-shower": "apuestas ruleta", "cumple-grandes": "after", quince: "quincevelas modofiesta horarios", otra: "juegos horarios" };
+  const sabado = (n) => { const f = new Date(Date.now() + n * 864e5); f.setDate(f.getDate() + 6 - f.getDay()); return [f.getFullYear(), f.getMonth() + 1, f.getDate()].map((x) => String(x).padStart(2, "0")).join("-"); };
+  function muestra(h0) {
+    const h = JSON.parse(JSON.stringify(h0 || {})), en = h.lang === "en", L = (a, b) => (en ? b : a), d = h.det = h.det || {}, ej = [], tp = h.tipo; h.datos = h.datos || {};
+    if (!h.fn) h.fn = ("rsvp regalos cartas musica fotos gracias mapa cuenta " + (TODO[tp] || "")).trim().split(" "); if (d.lng === undefined) d.lng = en ? 1 : 0;
+    const pon = (k, v, e) => { if (!String(d[k] || "").trim()) { d[k] = v; if (e) ej.push(e); } }, on = (k) => h.fn.includes(k);
+    if (tp === "casamiento") { const n = !d.uno && !d.dos; pon("uno", "Clara"); pon("dos", L("Tomás", "Thomas")); if (n) ej.push("nombre"); if (on("historia")) pon("historia", L("Nos conocimos en una fiesta, los dos buscando hielo. Seguimos hablando hasta que se hizo de día.", "We met at a party, both looking for ice. We kept talking until sunrise."), "historia"); }
+    else if (tp === "baby-shower") { if (!d.padres && !d.bebe) d.bebe = L("Benjamín", "Benjamin"); if (!d.padres) ej.push("nombre"); pon("padres", L("Carla y Leo", "Carla and Leo")); if (on("apuestas") && !/^\d{4}-\d{2}-\d{2}$/.test(d.parto || "")) { d.parto = sabado(150); ej.push("apuestas"); } }
+    else { const [n, e] = { "cumple-infantil": ["Ellie", "6"], "cumple-grandes": ["Martina", "30"], quince: ["Valentina"], otra: [L("Lucía", "Lucy")] }[tp] || ["Lucía"]; if (e && (!d.quien || tp === "cumple-infantil")) pon("edad", e); pon("quien", n, "nombre"); if (tp === "otra") pon("que", L("Graduación", "Graduation")); }
+    if (!h.first) h.first = "Ana"; if (!/^\d{4}-\d{2}-\d{2}$/.test(h.date || "")) { h.date = sabado(100); ej.push("fecha"); } if (!h.venue && !h.address) { h.venue = L("Salón Versalles", "Versailles Ballroom"); ej.push("lugar"); }
+    if (on("horarios")) pon("horarios", L("20:00 Recepción\n21:30 Cena\n23:00 Baile", "7:00 Welcome\n8:30 Dinner\n10:00 Dancing"), "horarios"); if (on("mesa")) pon("mesa", L("Mesa 1: Ana, Juan, Sofi\nMesa 2: Pedro, Luz, Tomi\nMesa 3: Caro, Leo", "Table 1: Anna, John, Sophie\nTable 2: Peter, Lucy, Tom\nTable 3: Carol, Leo"), "mesa");
+    if (on("menu")) pon("menu", L("Pasta, carne, vegetariano", "Pasta, beef, vegetarian")); if (on("quiz")) pon("quiz", L("¿Cuál es su comida preferida? Milanesas, pizza, sushi", "What’s their favorite food? Tacos, pizza, sushi"), "quiz");
+    return { host: h, ej };
+  }
+  return { armar, muestra, regalos, falta, limpia, codigo, leeCodigo, link, y };
 })();

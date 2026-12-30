@@ -146,7 +146,7 @@ async function save3() {
   if (rows.length < 3) return toast("Para el amigo invisible tienen que ser al menos 3");
   const max = +$("#budgetMax").value.replace(/\D/g, ""); if (!max) { toast("Poné un tope de precio sugerido 💸"); $("#budgetMax").focus(); return; }
   st.people = rows; st.host.budgetMax = max; st.host.budget = `Hasta $${max.toLocaleString("es-AR")} (sugerido)`; st.host.avoid = $("#avoid").value.trim();
-  await persist(); toast("¡Links listos! Mandáselos por WhatsApp ✨"); s3(); $(".invites")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  await persist(); toast("¡Links listos! Mandáselos por WhatsApp ✨"); render(); $(".invites")?.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
 /* 4. revisar y enviar */

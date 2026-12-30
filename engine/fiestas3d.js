@@ -57,7 +57,7 @@ window.loveDolls = (K) => {
     her.arms[1].rotation.set(sw, 0, .29); him.arms[0].rotation.set(sw, 0, -.25); her.arms[0].rotation.set(-.15, 0, -.55 - s * .15); him.arms[1].rotation.set(-1.15 + s * .08, 0, .35);
     her.head.rotation.set(0, .38, -.17 + w * .05); him.head.rotation.set(.04, -.38, .17 + w * .05); [her, him].forEach((p, n) => { p.legs.forEach((l, i) => { l.rotation.x = calm ? 0 : S(B + i * PI) * .22; }); p.eye.scale.y = !calm && (t + n * 1.3) % 3.6 < .12 ? .12 : 1; });
     const k = calm ? 1 : 1 + Math.pow(Math.max(0, S(B)), 6) * .22; heart.scale.setScalar(k); heart.position.y = 2.24 + (calm ? 0 : S(t * 1.6) * .04); heart.rotation.y = calm ? 0 : S(t * 1.1) * .5; };
-  return { g, pose, corazon };
+  return { g, pose, corazon, her, him, heart };
 };
 /* Banner de San Valentín: los enamorados bailan, llega un sobre volando, se abre, sale la carta y saltan corazones. Al tocarlos saltan y tiran más corazones */
 window.mountLove = async function (host, { calm = false } = {}) {
@@ -82,4 +82,26 @@ window.mountLove = async function (host, { calm = false } = {}) {
   const size = () => { const W = host.clientWidth, H = host.clientHeight; if (!W || !H) return; r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.setSize(W, H, false); cam.aspect = W / H; const t = Math.tan(cam.fov * PI / 360), d = Math.max(1.5 / t, 1.66 / t / cam.aspect) + .6; ancho = Math.min(2.1, (d - .5) * t * cam.aspect); cam.position.set(0, 1.75, d); cam.lookAt(0, 1.3, 0); cam.updateProjectionMatrix(); if (calm) hs.forEach((p) => { p.v = 1.5; }); draw(performance.now(), 0); };
   host.replaceChildren(el); el.addEventListener("click", () => { hop = 1; if (!calm) rafaga(CX, 1.9, 14); }); new ResizeObserver(size).observe(host); new IntersectionObserver((es) => { vis = es.at(-1).isIntersecting; }).observe(host); size();
   if (!calm) requestAnimationFrame(function go(n) { requestAnimationFrame(go); const dt = Math.min(50, n - last) / 1000; last = n; if (!vis || document.hidden) return; hop = Math.max(0, hop - dt * 1.5); draw(n, dt); });
+};
+/* Página de la carta: cada uno entra caminando por su lado, se encuentran, se toman de la mano y aparece el corazón. Al tocarlos, caminan de nuevo */
+window.mountEncuentro = async function (host, { calm = false } = {}) {
+  const K = addWedding(await loadToys()), { T, felt, gloss } = K, S = Math.sin, PI = Math.PI, L = loveDolls(K), { her, him, heart } = L, r = new T.WebGLRenderer({ alpha: true, antialias: true }); r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = 1.06; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
+  const sc = new T.Scene(), cam = new T.PerspectiveCamera(20, 1, .1, 60), { k, f } = K.lights(); sc.environment = K.env(r); sc.environmentIntensity = .7; k.position.set(-3, 7, 6); k.castShadow = true; k.shadow.mapSize.set(1024, 1024); Object.assign(k.shadow.camera, { left: -5, right: 5, top: 4, bottom: -2 }); k.shadow.normalBias = .03; k.shadow.radius = 6; const floor = new T.Mesh(new T.PlaneGeometry(24, 10), new T.ShadowMaterial({ color: "#2a0008", opacity: .45 })); floor.rotation.x = -PI / 2; floor.receiveShadow = true; sc.add(k, f, floor, L.g);
+  const cols = ["#ff5d78", "#ffc2cc", "#e8203f", "#ff8fa3"].map((c) => gloss(c)), hs = Array.from({ length: 18 }, (_, i) => { const o = L.corazon(cols[i % 4], 1); o.visible = false; sc.add(o); return { o, v: 0 }; });
+  const rampa = (a, b, x) => { const q = Math.min(1, Math.max(0, (x - a) / (b - a))); return q * q * (3 - 2 * q); }, IDA = 3.6, el = r.domElement; let ancho = 3, vis = true, t = 0, last = 0, salto = false;
+  const draw = (dt) => {
+    const lejos = ancho + .6, q = Math.min(1, t / IDA), an = 1 - (1 - q) * (1 - q * .25) * (1 - q * .1), camina = 1 - rampa(.86, 1, q), giro = rampa(IDA - .15, IDA + .55, t), junta = rampa(IDA + .3, IDA + .9, t), B = Math.max(0, t - IDA - 1) * 4.1, vida = rampa(IDA + 1, IDA + 1.8, t), paso = q * lejos * 6.2;
+    L.pose(t, B, calm); // pose final: de la mano; se mezcla con la caminata
+    [[her, -1, 1], [him, 1, 0]].forEach(([p, d, i]) => { p.g.position.set(d * (.43 + (lejos - .43) * (1 - an)), Math.abs(S(paso)) * .07 * camina, 0); p.g.rotation.y = -d * PI * .42 * (1 - giro); p.g.rotation.z = S(paso) * .04 * camina; const m = 1 - giro;
+      p.legs.forEach((l, n) => { l.rotation.x = l.rotation.x * vida + S(paso + n * PI) * .75 * camina; });
+      p.arms.forEach((a, n) => { const o = n ^ i ? 1 : junta, fx = a.rotation.x, fz = a.rotation.z; a.rotation.x = fx * (n === i ? o : 1 - m * (d < 0 ? 1 : .35)) - S(paso + n * PI) * .6 * camina * (d > 0 && n === 1 ? .15 : 1); a.rotation.z = n === i ? fz * o + (n ? 1 : -1) * .1 * (1 - o) : fz; });
+      p.head.rotation.y *= giro; p.head.rotation.z *= giro; });
+    const ap = rampa(IDA + .8, IDA + 1.25, t), re = ap < 1 ? ap * (1 + S(ap * PI) * .6) : 1; heart.visible = ap > .01; heart.scale.multiplyScalar(Math.max(.001, re)); heart.position.y -= (1 - ap) * .5; L.g.position.y = calm ? 0 : Math.abs(S(B / 2)) * .1 * vida; L.g.rotation.z = calm ? 0 : S(B / 2) * .035 * vida;
+    if (ap > .5 && !salto) { salto = true; if (!calm) hs.forEach((p) => Object.assign(p, { x: (Math.random() - .5) * .4, y: 2.1, z: .2, vx: (Math.random() - .5) * 3, vy: .5 + Math.random() * 1.5, s: .05 + Math.random() * .07, v: 1.6 + Math.random(), f: Math.random() * 6 })); }
+    for (const p of hs) { if (!(p.v > 0)) { p.o.visible = false; continue; } p.v -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 1 - dt * 1.4; p.vy -= dt * .5; p.o.visible = true; p.o.position.set(p.x, p.y, p.z); p.o.rotation.set(0, S(t * 2 + p.f), S(t + p.f) * .3); p.o.scale.setScalar(Math.max(.001, p.s * Math.min(1, p.v * 1.6))); }
+    r.render(sc, cam); };
+  const size = () => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.setSize(w, h, false); cam.aspect = w / h; const n = Math.tan(cam.fov * PI / 360), d = Math.max(1.42 / n, 1.3 / n / cam.aspect) + .4; ancho = d * n * cam.aspect; cam.position.set(0, 1.7, d); cam.lookAt(0, 1.24, 0); cam.updateProjectionMatrix(); draw(0); }, otra = () => { if (!calm) { t = 0; salto = false; } };
+  if (calm) t = IDA + 3; host.replaceChildren(el); el.addEventListener("click", otra); new ResizeObserver(size).observe(host); new IntersectionObserver((es) => { vis = es.at(-1).isIntersecting; }).observe(host); size();
+  if (!calm) requestAnimationFrame(function go(n) { if (!el.isConnected) return r.dispose(); requestAnimationFrame(go); const dt = Math.min(50, n - last) / 1000; last = n; if (!vis || document.hidden) return; t += dt; if (t > 16) otra(); draw(dt); });
+  return { otra };
 };

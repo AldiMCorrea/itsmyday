@@ -28,7 +28,7 @@ async function list() {
   const n = orders.filter((o) => o.status === "sent").length;
   reach(); setTimeout(potSummaries, 0);
   app.innerHTML = `${top()}<main class="pn"><div class="wrap"><p class="kicker">${t("Pedidos de páginas", "Page orders")}</p><h1>${n ? `<i>${n}</i> ${t("para atender", "to handle")}` : t("Todo al día ✨", "All caught up ✨")}</h1>
-    <p class="lead">${t("Las páginas con plantilla se arman solas: revisalas, poné los links de asociados y activalas en 30 minutos. Las de Año Nuevo, en 24 horas.", "Template pages build themselves: review them, add the affiliate links and activate them within 30 minutes. New Year pages, within 24 hours.")}</p>
+    <p class="lead">${t("Las páginas con plantilla se arman solas: revisalas, poné los links de asociados y activalas en 30 minutos. Las de Año Nuevo, también en 30.", "Template pages build themselves: review them, add the affiliate links and activate them within 30 minutes. New Year pages, within 30 too.")}</p>
     <div id="alcance"></div>
     <button class="btn sm" id="suelta" style="margin:18px 0">💌 ${t("Tarjeta suelta (US$5)", "Single card (US$5)")}</button>
     <div class="orders">${orders.map((o) => { const late = o.status === "sent" && Date.now() - new Date(o.sent_at) > (o.host.fn ? .5 : 24) * 3600e3;

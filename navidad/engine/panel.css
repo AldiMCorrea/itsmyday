@@ -109,3 +109,7 @@ label .sugs{margin-top:6px}
 .pot .ok{color:#2f9e6a}.night .pot .ok{color:#7fd6a5}.pot .falta{color:var(--accent);font-weight:500}
 .order .t .potsum{display:block;margin-top:4px;color:var(--accent)}
 .drawlist{margin-top:12px}.drawlist p{gap:12px;flex-wrap:wrap}
+
+/* páginas automáticas: vista y links de regalos */
+.auto2{display:grid;grid-template-columns:auto minmax(0,1fr);gap:34px;margin-top:20px;align-items:start}.telv{width:360px;height:700px;border:9px solid #17131a;border-radius:42px;background:#fff}.auto2 h3{margin:0 0 6px}.regs{display:grid;gap:10px;margin:16px 0;max-height:420px;overflow:auto;padding:4px}.reg{display:grid;grid-template-columns:auto minmax(90px,1fr) minmax(0,1.7fr);gap:12px;align-items:center}.reg [type=checkbox]{width:22px;height:22px}.reg [type=url]{min-width:0;width:100%;box-sizing:border-box}
+@media(max-width:900px){.auto2{grid-template-columns:minmax(0,1fr)}.telv{width:100%;max-width:360px;box-sizing:border-box;margin:auto}}@media(max-width:520px){.reg{grid-template-columns:auto 1fr}.reg [type=url]{grid-column:1/-1}}

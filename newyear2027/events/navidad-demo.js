@@ -16,7 +16,7 @@ window.XMAS = {
   map: "https://www.google.com/maps/search/?api=1&query=Av.+de+Mayo+1234+Buenos+Aires",
   address: "Av. de Mayo 1234, Buenos Aires",
   text: {
-    en: { family: "The García family", title: "Christmas at Grandma's", intro: "This year nobody gets socks. Everyone asks for the gift they want (with its link), nobody knows whose it is, and the Secret Santa reveals it.",
+    en: { family: "The García family", title: "Christmas at Grandma's", intro: "This year nobody gets socks. Everyone asks for the gift they want (with its link), nobody knows whose it is, and the Secret Friend reveals it.",
       when: "Dec 24 · 9 pm", budget: "Up to $30" },
     es: { family: "Familia García", title: "Navidad en lo de la abuela", intro: "Este año nadie recibe medias. Cada uno pide el regalo que quiere, con su link; nadie sabe de quién es cada uno hasta que el amigo invisible lo revela.",
       when: "24 de diciembre · 21 h", budget: "Hasta $30.000" },

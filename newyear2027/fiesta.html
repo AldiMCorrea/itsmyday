@@ -27,7 +27,7 @@
 <script src="engine/backend.js?v=202612251814"></script>
 <script src="engine/supa.js?v=202612251814"></script>
 <script src="engine/redes.js?v=202612251814"></script>
-<script src="engine/anio-nuevo.js?v=202612251814"></script>
+<script src="engine/anio-nuevo.js?v=202612300230"></script>
 <script src="engine/anio3d.js?v=202612251814"></script>
 <script src="engine/anio-fotos.js?v=202612251814"></script><script src="engine/anio-personajes.js?v=202612251814"></script>
 <script src="engine/comidas.js?v=202612251814"></script>
@@ -38,7 +38,7 @@ const CODIGO = "", FAMILIA = "", CONTACTO = ""; // lo completa tools/copiar-anio
 (async () => {
   const add = (src) => new Promise((ok, no) => document.body.appendChild(Object.assign(document.createElement("script"), { src, onload: ok, onerror: no })));
   const code = new URLSearchParams(location.search).get("e") || CODIGO;
-  if (!code) { await add("events/navidad-demo.js"); const t = XMAS.text; XMAS.slug = "anio-demo"; XMAS.start = "2026-12-31T21:00:00-03:00";
+  if (!code) { await add("events/navidad-demo.js?v=202612300230"); const t = XMAS.text; XMAS.slug = "anio-demo"; XMAS.start = "2026-12-31T21:00:00-03:00";
     Object.assign(t.es, { title: "Año Nuevo en lo de la abuela", when: "31 de diciembre · 21 h", intro: "Despedimos el 2026 como más nos gusta: todos juntos, con la mesa llena y las copas listas." }); Object.assign(t.en, { title: "New Year at Grandma's", when: "Dec 31 · 9 pm", intro: "We're saying goodbye to 2026 the way we love: all together, with a full table and glasses ready." }); }
   else {
     let o = null; try { o = await SUPA.rpc("event_public", { p_code: code }); } catch (e) { console.warn(e); }
@@ -55,7 +55,7 @@ const CODIGO = "", FAMILIA = "", CONTACTO = ""; // lo completa tools/copiar-anio
   }
   XMAS.openPot = XMAS.sitAll = true; // la canasta arranca vacía: cada uno escribe lo que lleva
   XMAS.count = new URLSearchParams(location.search).has("cuenta") ? new Date(Date.now() + 13000).toISOString() : "2027-01-01T00:00:00-03:00";
-  await add("engine/navidad.js?v=202612251814"); await add("engine/glass.js?v=202612251814");
+  await add("engine/navidad.js?v=202612300230"); await add("engine/glass.js?v=202612251814");
 })();
 </script>
 <script src="engine/visitas.js?v=202612251814" defer></script>

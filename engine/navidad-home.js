@@ -12,7 +12,7 @@
   };
   const NY = {
     es: { k: "🥂 Nuevo · Año Nuevo 2027", t: "Arrancá el 2027 <em>en familia</em>", p: "Amigo invisible con regalos que cada uno sí quiere, la canasta para repartir la cena, todos sentados a la mesa, las 12 uvas y la cuenta regresiva para el brindis.", b: "Armar la de mi familia 🥂", v: "Video: recorrido por una página de Año Nuevo de ejemplo", pl: "Pausar animación", pp: "Ver animación", s: "¡Salud!", c: ["días", "horas", "min", "seg"], ct: "Falta para el brindis" },
-    en: { k: "🥂 New · New Year 2027", t: "Start 2027 <em>together</em>", p: "Secret Santa with gifts people actually want, a potluck list for dinner, everyone seated at the table, the 12 grapes and a countdown to the toast.", b: "Make my family’s 🥂", v: "Video: tour of a sample New Year page", pl: "Pause animation", pp: "Play animation", s: "Cheers!", c: ["days", "hours", "min", "sec"], ct: "Until the toast" },
+    en: { k: "🥂 New · New Year 2027", t: "Start 2027 <em>together</em>", p: "Secret Friend with gifts people actually want, a potluck list for dinner, everyone seated at the table, the 12 grapes and a countdown to the toast.", b: "Make my family’s 🥂", v: "Video: tour of a sample New Year page", pl: "Pause animation", pp: "Play animation", s: "Cheers!", c: ["days", "hours", "min", "sec"], ct: "Until the toast" },
   };
   const ANIO = Date.now() < new Date(2027, 0, 1);
   // San Valentín: primero en la portada hasta el 14 de febrero de 2027
@@ -30,7 +30,7 @@
   // amigo invisible: juego gratis en /amigoinvisible/ (sirve todo el año)
   const AI = {
     es: { t: "Amigo invisible", p: "Cargá los nombres, sorteá y mandale a cada persona su link secreto. Nadie ve el resultado, ni siquiera vos.", b: "Jugar gratis" },
-    en: { t: "Secret Santa", p: "Add the names, draw, and send each person their secret link. Nobody sees the result, not even you.", b: "Play for free" } };
+    en: { t: "Secret Friend", p: "Add the names, draw, and send each person their secret link. Nobody sees the result, not even you.", b: "Play for free" } };
   const ai = document.createElement("section"); ai.id = "amigo"; const cajita = document.createElement("div"), lugar = document.createElement("div"); cajita.className = "ai-f"; lugar.className = "ai-3d"; cajita.setAttribute("aria-hidden", "true");   // la escena 3D ocupa todo el banner; "lugar" marca dónde va la caja
   { const io = new IntersectionObserver((es) => { if (!es.some((e) => e.isIntersecting)) return; io.disconnect(); mountRegalo(cajita, { fondo: true, marco: lugar, calm: matchMedia("(prefers-reduced-motion:reduce)").matches }).catch((x) => { console.warn("3D", x); cajita.remove(); }); }, { rootMargin: "300px" }); io.observe(ai); }
   const INV = [["boda", "Casamiento floral", "Floral wedding"], ["nena", "Baby shower nena", "Baby girl shower"], ["sirenas", "Sirenas y mar", "Mermaids & sea"], ["quince", "Quince", "Quinceañera"], ["dinos", "Dinosaurios", "Dinosaurs"], ["nene", "Baby shower nene", "Baby boy shower"], ["disco", "Bola disco", "Disco ball"], ["peluches", "Bosque de peluches", "Plush forest"], ["globos", "Globos y confeti", "Balloons & confetti"], ...(ANIO ? [["anio", "Año Nuevo 2027", "New Year 2027"]] : [])];

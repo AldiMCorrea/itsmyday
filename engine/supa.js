@@ -40,6 +40,17 @@ const fake = {
     if (p_type === "claim") { const it = o.items.find((i) => i.id === p_data.id), cap = it ? it.n || 1 : 1; if (o.entries.filter((e) => e.type === "claim" && e.data.id === p_data.id).length >= cap) return { ok: false }; }
     const { mine, ...data } = p_data; o.entries.push({ type: p_type, guest: p_guest, data }); save(d); return { ok: true }; },
   event_remove({ p_code, p_type, p_id, p_guest }) { const d = load(), o = d.orders[p_code]; if (o) { o.entries = o.entries.filter((e) => !(e.type === p_type && e.guest === p_guest && e.data.id === p_id)); save(d); } },
+  /* páginas automáticas (tools/supabase/fiestas.sql) */
+  fiesta_get({ p_code, p_key }) { const o = load().orders[p_code]; if (!o || o.host.fiesta !== "pedido" || o.host.plan !== "plantilla" || o.status === "draft") return null; const mia = !!p_key && o.key === p_key; if (o.status !== "active" && !mia) return { falta: true };
+    const { phone, email, ...h } = o.host, { Notas, ...datos } = h.datos || {}; return { code: o.code, status: o.status, mia, host: { ...h, datos: { "Diseño": datos["Diseño"] } }, items: o.items }; },
+  fiesta_list({ p_code, p_type, p_guest, p_key }) { const o = load().orders[p_code]; if (o?.status !== "active") return []; const host = !!p_key && o.key === p_key, solo = ["rsvp", "letters", "fund"].includes(p_type) && !host; if (p_type === "thanks" && !host) return [];
+    return (o.fiesta || []).filter((e) => e.type === p_type && (!solo || p_type === "fund" || e.guest === p_guest)).map((e) => ({ ...(host || e.guest === p_guest ? e.data : p_type === "gifts" ? { id: e.data.id } : p_type === "fund" ? {} : e.data), _id: e.id, mine: e.guest === p_guest })); },
+  fiesta_add({ p_code, p_type, p_data, p_guest, p_key }) { const d = load(), o = d.orders[p_code]; if (o?.status !== "active") err("not_active"); if (p_type === "thanks" && o.key !== p_key) err("forbidden"); const l = (o.fiesta ||= []); if (JSON.stringify(p_data).length > (p_type === "photos" ? 260000 : 4000)) err("bad");
+    if (p_type === "gifts" && l.some((e) => e.type === "gifts" && e.data.id === p_data.id && !(p_data.group && e.data.group))) return { ok: false, error: "taken" };
+    if (p_type === "votes" && l.some((e) => e.type === "votes" && e.guest === p_guest && e.data.k === p_data.k)) return { ok: true };
+    if (p_type === "rsvp") o.fiesta = l.filter((e) => !(e.type === "rsvp" && e.guest === p_guest && e.data.name.toLowerCase() === p_data.name.toLowerCase()));
+    const { mine, ...data } = p_data; o.fiesta.push({ id: Date.now() + Math.random(), type: p_type, guest: p_guest, data }); save(d); return { ok: true }; },
+  fiesta_remove({ p_code, p_id, p_guest, p_key }) { const d = load(), o = d.orders[p_code]; if (o) { o.fiesta = (o.fiesta || []).filter((e) => !(e.id === p_id && (e.guest === p_guest || o.key === p_key))); save(d); } },
   order_activate({ p_code }) { const d = load(), o = d.orders[p_code], ids = o.people.map((p) => p.id), nm = o.people.map((p) => p.name.trim().toLowerCase());
     if (ids.length < 3) err("need_3");
     const bad = new Set((o.host.avoid || "").split("\n").filter((l) => l.includes(" - ")).flatMap((l) => { const [a, b] = l.split(" - ").map((x) => x.trim().toLowerCase()); return [a + "|" + b, b + "|" + a]; }));
@@ -48,9 +59,10 @@ const fake = {
     err("cannot_draw"); },
 };
 const fakeAdmin = {
-  list: () => Object.values(load().orders).map((o) => ({ code: o.code, status: o.status, host: o.host, items: o.items, created_at: o.created_at, sent_at: o.sent_at, activated_at: o.activated_at })),
+  list: () => Object.values(load().orders).map((o) => ({ code: o.code, host_key: o.key, status: o.status, host: o.host, items: o.items, created_at: o.created_at, sent_at: o.sent_at, activated_at: o.activated_at })),
   people: (code) => load().orders[code].people.map(({ id, name, phone, invite, wishes, santa, chosen }) => ({ id, name, phone, invite, wishes, santa, chosen })),
   done(code) { const d = load(); Object.assign(d.orders[code], { status: "active", activated_at: new Date().toISOString() }); save(d); },
+  setItems(code, items) { const d = load(); d.orders[code].items = items; save(d); },
   setWishes(code, id, wishes) { const d = load(); d.orders[code].people.find((p) => p.id === id).wishes = wishes; save(d); },
 };
 
@@ -61,9 +73,10 @@ window.SUPA = {
     in: () => TEST || !!token,
     async login(email, password) { if (TEST) return; const r = await call("/auth/v1/token?grant_type=password", { method: "POST", body: { email, password } }); token = r.access_token; try { sessionStorage.setItem("imd_admin", token); } catch {} },
     out() { token = null; try { sessionStorage.removeItem("imd_admin"); } catch {} },
-    list: () => TEST ? fakeAdmin.list() : call("/rest/v1/orders?select=code,status,host,items,created_at,sent_at,activated_at&order=created_at.desc", { auth: true }),
+    list: () => TEST ? fakeAdmin.list() : call("/rest/v1/orders?select=code,host_key,status,host,items,created_at,sent_at,activated_at&order=created_at.desc", { auth: true }),
     people: (code) => TEST ? fakeAdmin.people(code) : call(`/rest/v1/order_people?select=id,name,phone,invite,wishes,santa,chosen&order_code=eq.${encodeURIComponent(code)}&order=id`, { auth: true }),
     done: (code) => TEST ? fakeAdmin.done(code) : call(`/rest/v1/orders?code=eq.${encodeURIComponent(code)}`, { method: "PATCH", body: { status: "active", activated_at: new Date().toISOString() }, auth: true }),
+    setItems: (code, items) => TEST ? fakeAdmin.setItems(code, items) : call(`/rest/v1/orders?code=eq.${encodeURIComponent(code)}`, { method: "PATCH", body: { items }, auth: true }),
     setWishes: (code, id, wishes) => TEST ? fakeAdmin.setWishes(code, id, wishes) : call(`/rest/v1/order_people?order_code=eq.${encodeURIComponent(code)}&id=eq.${encodeURIComponent(id)}`, { method: "PATCH", body: { wishes }, auth: true }),
   },
   /* para la página pública de la fiesta: misma forma que makeBackend (list/add/remove) */

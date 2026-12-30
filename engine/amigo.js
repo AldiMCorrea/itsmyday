@@ -46,6 +46,8 @@ document.addEventListener("input", (e) => { const o = e.target; if (["e", "d", "
 document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.id === "nombre") { e.preventDefault(); agrega(); } }); document.addEventListener("paste", (e) => { if (e.target.id !== "nombre") return; const v = e.clipboardData.getData("text"); if (/[,;\n]/.test(v)) { e.preventDefault(); e.target.value = v.replace(/\n/g, ","); agrega(); } });
 document.addEventListener("submit", (e) => { e.preventDefault(); if ($("#nombre").value.trim()) agrega(); tira(); });
 addEventListener("hashchange", () => location.reload());
+// nombres que ya le dictaron a Disco (#n=Ana,Luis,Leo). Si son los mismos del sorteo guardado, no se toca
+if (/^#n=/.test(location.hash)) { try { const n = [...new Map(decodeURIComponent(location.hash.slice(3)).split(",").map((s) => s.trim().slice(0, 40)).filter(Boolean).map((s) => [s.toLowerCase(), s])).values()].slice(0, MAX); if (n.length && n.join() !== st.n.join()) { st = { e: "", d: "", p: "", n, x: [], r: null }; guarda(); } } catch {} history.replaceState(null, "", location.pathname + location.search); }
 if (/^#s=/.test(location.hash)) { try { const o = dec(location.hash.slice(3)), s = (v, n) => String(v ?? "").slice(0, n); if (!o.n || !o.a) throw 0; yo = { e: s(o.e, 60), n: s(o.n, 40), a: s(o.a, 40), p: s(o.p, 40), d: s(o.d, 10) }; if (T[o.l]) lang = o.l; vista = "cerrada"; } catch { vista = "mal"; } } else if (st.r?.length === st.n.length && st.n.length > 2) vista = "links";
 draw();
 })();

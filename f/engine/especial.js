@@ -1,5 +1,6 @@
 /* Diseños a medida de una fiesta puntual, por código de pedido. Envuelve FD.armar (fiesta-datos.js). */
 (() => {
+  const BASE = document.currentScript.src;
   const M = "https://http2.mlstatic.com/D_NQ_NP_", D = "assets/especial/panda/";
   const ml = (x) => M + x + "-O.webp";
   // tarjeta dibujada para los regalos sin producto (planes, comida)
@@ -32,16 +33,65 @@
   .pd-fila{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:18px 0 28px}
   .pd-fila img{width:min(220px,44vw);height:auto;transition:transform .3s}.pd-fila img:nth-child(odd){rotate:-4deg}.pd-fila img:nth-child(even){rotate:4deg}.pd-fila img:hover{transform:scale(1.07)}
   .pd-sec blockquote{margin:0 auto;max-width:26em;font-size:1.35rem;font-style:italic}.pd-sec cite{display:block;font-size:.95rem;color:var(--soft);margin-top:6px}
-  @media(prefers-reduced-motion:reduce){.pd-gatos{animation:none}}`;
+
+  /* modo oscuro ciberseguridad */
+  [data-color=sage],body.night{--ink:#dfeadb;--dark:120 160 110;--fg:#e6efe2;--soft:#9fb59a;--bg:#08100b;--mist:#0c1710;--line:#2b4330;--accent:#c9a574;--btn:#a9d18e;--btnfg:#0b140d;--h1:#12301d;--h2:#2a1f12;--h3:#0f2417;--ev:#6b4a2b}
+  body.night [data-night],body.night #proj{display:none}
+  body.night section,body.night footer{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' fill='none' stroke='%23a9d18e' stroke-opacity='.13'%3E%3Cpath d='M0 40h70l20 20h60M150 60v50l25 25h65M30 240v-60l30-30h50M110 150v40h40l20 20v30M200 0v30l-20 20'/%3E%3Cg fill='%23a9d18e' fill-opacity='.22' stroke='none'%3E%3Ccircle cx='150' cy='60' r='3'/%3E%3Ccircle cx='110' cy='150' r='3'/%3E%3Ccircle cx='180' cy='50' r='3'/%3E%3Ccircle cx='70' cy='40' r='3'/%3E%3C/g%3E%3C/svg%3E"),radial-gradient(60vw 40vw at 85% 10%,#14331f,transparent 70%),radial-gradient(50vw 36vw at 0 90%,#2a1f12,transparent 70%)}
+  .pd-lluvia{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;opacity:.13;mix-blend-mode:screen}
+  /* hoja de papel */
+  .paper,.night .paper,.sheet,.night .sheet{--ink:#3a2b1a;color:#3a2b1a;background-color:#efe4c8;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .1 0 0 0 .22 0'/%3E%3C/filter%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='5' stitchTiles='stitch'/%3E%3CfeDiffuseLighting surfaceScale='3' lighting-color='white'%3E%3CfeDistantLight azimuth='45' elevation='55'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23a)' opacity='.35'/%3E%3Crect width='600' height='600' filter='url(%23g)'/%3E%3C/svg%3E"),radial-gradient(120% 100% at 50% 40%,transparent 55%,rgb(130 90 35/.35));background-blend-mode:multiply;border-radius:4px 7px 3px 6px}
+  .paper{box-shadow:inset 0 0 40px rgb(120 80 30/.25),0 2px 3px #0008,0 26px 50px #0009!important}
+  .paper label,.paper textarea,.paper input{color:#3a2b1a!important;font-family:"Caveat",cursive;font-size:1.45rem}
+  .paper textarea{background:repeating-linear-gradient(transparent 0 35px,rgb(90 60 30/.28) 35px 36px) local!important}
+  .paper input{border-bottom-color:rgb(90 60 30/.45)!important}.paper ::placeholder{color:#3a2b1a}
+  /* vaquita con Mercado Pago */
+  .pd-mp{width:min(190px,100%);background:#fff;border-radius:22px;padding:26px 18px;display:grid;place-items:center;justify-self:center}.pd-mp img{width:100%;height:auto}
+  .pd-pagar{background:#009ee3!important;color:#fff!important;margin:6px 0 14px}
+  /* título en letras plateadas 3D, como el logo de IT’S MY DAY */
+  .hero h1 .nm,.hero h1 .age{font-family:"Bagel Fat One",var(--title);font-weight:400;letter-spacing:0;color:transparent;background:linear-gradient(176deg,#fff 8%,#c9ced6 30%,#6f7682 48%,#f7f9fc 56%,#aab1bc 72%,#5c636e 86%,#e9edf2);-webkit-background-clip:text;background-clip:text;text-shadow:none;padding:.04em .08em .1em;
+    filter:drop-shadow(0 1px 0 #aeb4bd) drop-shadow(0 1px 0 #8d949f) drop-shadow(0 2px 0 #737a85) drop-shadow(0 2px 0 #565d67) drop-shadow(0 2px 0 #3a404a) drop-shadow(0 12px 14px rgb(0 0 0/.6))}
+  .hero h1 .age{rotate:-5deg;line-height:1.1;vertical-align:baseline}
+  /* Panda en 3D */
+  .pd-3d{width:min(760px,100%);margin:0 auto}.night .pd-ops [aria-pressed=true]{background:#a9d18e;color:#0b140d}.pd-3d canvas{display:block;width:100%;height:clamp(380px,62svh,560px);touch-action:pan-y;cursor:grab}
+  .pd-3d p{min-height:1.6em;color:var(--soft);margin:6px 0 16px}.pd-ops{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+  @media(prefers-reduced-motion:reduce){.pd-gatos{animation:none}.pd-lluvia{display:none}}`;
+  const MP = "https://http2.mlstatic.com/frontend-assets/mp-web-navigation/ui-navigation/6.7.45/mercadopago/logo__large@2x.png";
+  function lluvia() {
+    const c = document.createElement("canvas"), x = c.getContext("2d"); c.className = "pd-lluvia"; c.setAttribute("aria-hidden", "true"); document.body.append(c);
+    let y = []; const medir = () => { c.width = innerWidth; c.height = innerHeight; y = Array.from({ length: Math.ceil(c.width / 18) }, () => Math.random() * c.height); }; medir(); addEventListener("resize", medir);
+    setInterval(() => { x.fillStyle = "rgb(0 0 0/.09)"; x.fillRect(0, 0, c.width, c.height); x.fillStyle = "#8fdc7a"; x.font = "15px ui-monospace,monospace"; y.forEach((v, i) => { x.fillText("01{}<>$#/\\"[Math.random() * 10 | 0], i * 18, v); y[i] = v > c.height && Math.random() > .97 ? 0 : v + 18; }); }, 90);
+  }
+  function vaquita() {
+    const v = document.querySelector("#vaquita"); if (!v) return;
+    const cerdo = v.querySelector(".cerdo"); if (cerdo) cerdo.outerHTML = `<div class="pd-mp"><img src="${MP}" alt="Mercado Pago"></div>`;
+    const al = v.querySelector(".alias"); if (!al || v.querySelector(".pd-pagar")) return;
+    al.insertAdjacentHTML("afterend", `<a class="btn pd-pagar" href="https://www.mercadopago.com.ar/" target="_blank" rel="noopener">Copiar alias y abrir Mercado Pago</a>`);
+    v.querySelector(".pd-pagar").addEventListener("click", () => navigator.clipboard?.writeText(al.querySelector("b").textContent).catch(() => {}));
+  }
+  const ESCENAS = [["codigo", "Programar", "Modo hacker: rompiendo nada, aprendiendo todo."], ["leer", "Leer", "Filosofía y un poco de Dostoyevski."], ["foto", "Sacar fotos", "¡Quietos! Esa luz está perfecta."], ["jugar", "Jugar", "Una partida más y listo."], ["pucho", "Un pucho", "Pausa para pensar en el sentido de la vida."]];
+  function escenas3d(tras) {
+    tras.insertAdjacentHTML("afterend", `<section class="pd-sec pd-dia"><h2>Un día de Panda</h2><div class="pd-3d"><p aria-live="polite">${ESCENAS[0][2]}</p><div class="pd-ops">${ESCENAS.map(([k, n], i) => `<button type="button" class="btn ${i ? "line" : ""} sm" data-e="${k}" aria-pressed="${!i}">${n}</button>`).join("")}</div></div></section>`);
+    const sec = document.querySelector(".pd-dia"), box = sec.querySelector(".pd-3d"), nota = box.querySelector("p");
+    import(new URL("panda3d.js", BASE)).then((m) => {
+      const poner = m.panda3d(box); let tocado = 0, i = 0;
+      const ver = (k) => { i = ESCENAS.findIndex((e) => e[0] === k); poner(k); nota.textContent = ESCENAS[i][2]; box.querySelectorAll("[data-e]").forEach((b) => { b.classList.toggle("line", b.dataset.e !== k); b.setAttribute("aria-pressed", b.dataset.e === k); }); };
+      box.addEventListener("click", (e) => { const b = e.target.closest("[data-e]"); if (b) { tocado = Date.now(); ver(b.dataset.e); } });
+      setInterval(() => { if (Date.now() - tocado > 15000) ver(ESCENAS[(i + 1) % ESCENAS.length][0]); }, 6000);
+    }).catch((e) => { console.warn("panda3d", e); sec.remove(); });
+  }
   let listo = false;
   function decorar() {
     if (listo) return; listo = true;
-    document.head.insertAdjacentHTML("beforeend", `<style>${CSS}</style>`);
+    document.head.insertAdjacentHTML("beforeend", `<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Bagel+Fat+One&display=swap" rel="stylesheet"><style>${CSS}</style>`);
+    lluvia();
     const pon = () => {
+      document.body.classList.add("night"); vaquita();
       const art = document.querySelector(".hero .art"), copy = document.querySelector(".hero .copy"), main = document.querySelector("main"), hero = document.querySelector(".hero");
       if (art && !art.querySelector(".pd-gatos")) art.insertAdjacentHTML("beforeend", `<img class="pd-gatos" src="${D}juntos.png" alt="Los gatos Salem y Lili abrazados">`);
       if (copy && !copy.querySelector(".pd-hud")) copy.insertAdjacentHTML("beforeend", `<div class="pd-hud">$ sudo level_up --jugador panda<br>[ok] acceso concedido<br><b>NIVEL 30 desbloqueado</b><i></i></div>`);
       if (main && hero && !main.querySelector(".pd-sec")) hero.insertAdjacentHTML("afterend", `<section class="pd-sec"><h2>Player 2 y Player 3</h2><div class="pd-fila">${[1, 2, 3, 4].map((n) => `<img src="${D}gato${n}.png" alt="${n === 4 ? "Salem" : "Lili"}" loading="lazy">`).join("")}</div><blockquote>“La belleza salvará al mundo.”<cite>Dostoyevski, El idiota</cite></blockquote></section>`);
+      const sec = document.querySelector(".pd-sec"); if (sec && !document.querySelector(".pd-dia")) escenas3d(sec);
     };
     new MutationObserver(pon).observe(document.getElementById("app"), { childList: true, subtree: true }); pon();
   }

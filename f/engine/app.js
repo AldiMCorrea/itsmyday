@@ -9,6 +9,7 @@ if (!window.EVENT) return;
 /* Versión nena / varón: resuelve {name} y {a|b} en todos los textos del evento */
 let baby = null; try { baby = localStorage.getItem("imd_baby"); } catch {}
 if (params.has("baby")) baby = params.get("baby"); if (!window.EVENT.babies[baby]) baby = window.EVENT.baby;
+const fotoDe = (p) => /^(https:|data:)/.test(p) ? p : "assets/gifts/" + p;
 const version = (v) => typeof v === "string" ? v.replace(/\{name\}/g, window.EVENT.babies[baby].name).replace(/\{([^{}|]*)\|([^{}|]*)\}/g, (_, a, b) => baby === "girl" ? a : b) : Array.isArray(v) ? v.map(version) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, version(x)])) : v;
 const build = () => ({ ...version(window.EVENT), color: window.EVENT.babies[baby].color });
 let E = build(); applyStyle(E, params.has("estilo"));
@@ -139,7 +140,7 @@ async function drawGifts() {
   const u = UI[lang], s = STORES[country];
   $("#grid").innerHTML = E.gifts.map((g) => {
     const rows = gifts.filter((r) => r.id === g.id), mine = rows.some((r) => r.mine), taken = !g.group && rows.length && !mine;
-    return `<li class="${taken ? "taken" : mine ? "mine" : ""}" ><div class="pic"><img src="assets/gifts/${g.photo}" alt="" width="800" height="960"><div class="act">${mine ? `<b class="chip">${u.yours}</b><button class="chip" data-undo="${g.id}" aria-label="${u.undo}">${u.cancel}</button>` : taken ? `<b class="chip">${u.taken}</b>` : `<button class="btn sm" data-give="${g.id}">${g.group ? u.join : u.give}</button>`}</div></div><div><h3>${g[lang]}</h3><p class="small">${u.size[g.size] || ""}${g.group && rows.length ? ` · ${u.people(rows.length)}` : ""}</p>
+    return `<li class="${taken ? "taken" : mine ? "mine" : ""}" ><div class="pic"><img src="${fotoDe(g.photo)}" alt="" width="800" height="960"><div class="act">${mine ? `<b class="chip">${u.yours}</b><button class="chip" data-undo="${g.id}" aria-label="${u.undo}">${u.cancel}</button>` : taken ? `<b class="chip">${u.taken}</b>` : `<button class="btn sm" data-give="${g.id}">${g.group ? u.join : u.give}</button>`}</div></div><div><h3>${g[lang]}</h3><p class="small">${u.size[g.size] || ""}${g.group && rows.length ? ` · ${u.people(rows.length)}` : ""}</p>
     ${g.link ? `<a href="${esc(g.link)}" target="_blank" rel="noopener sponsored">${u.seeGift || "Ver"}</a>` : g.q ? `<a href="${esc(giftLink(g, country, E.amazonTags))}" target="_blank" rel="noopener${s.amazon && E.amazonTags[country] ? " sponsored" : ""}">${u.see(s.name)}</a>` : ""}</div></li>`;
   }).join("");
   const done = new Set(gifts.map((r) => r.id)).size; $("#tally").innerHTML = u.prog(done, E.gifts.length); $("#bar").style.setProperty("--b", done / E.gifts.length);
@@ -163,7 +164,7 @@ function spin() {
   const u = UI[lang], d = $("#dlg"), free = E.gifts.filter((g) => { const rows = gifts.filter((r) => r.id === g.id); return g.group ? !rows.some((r) => r.mine) : !rows.length; });
   if (!free.length) return toast(u.allGone);
   const any = () => free[Math.floor(Math.random() * free.length)], N = 34, at = N - 4, list = []; for (let i = 0; i < N; i++) { let g = any(); if (free.length > 1) while (g === list[i - 1]) g = any(); list.push(g); } const pick = list[at];
-  d.innerHTML = `<div class="spin"><h2 id="dlgT">${u.spinT}</h2><div class="reel" aria-hidden="true"><div class="strip">${list.map((g) => `<img src="assets/gifts/${g.photo}" alt="">`).join("")}</div></div><p class="won" aria-live="polite">${u.spinning}</p><div class="row"><button class="btn line" data-spin disabled>${u.again2}</button><button class="btn" data-give="${pick.id}" disabled>${pick.group ? u.join : u.give}</button></div><button class="x" data-close aria-label="${u.cancel}">×</button></div>`;
+  d.innerHTML = `<div class="spin"><h2 id="dlgT">${u.spinT}</h2><div class="reel" aria-hidden="true"><div class="strip">${list.map((g) => `<img src="${fotoDe(g.photo)}" alt="">`).join("")}</div></div><p class="won" aria-live="polite">${u.spinning}</p><div class="row"><button class="btn line" data-spin disabled>${u.again2}</button><button class="btn" data-give="${pick.id}" disabled>${pick.group ? u.join : u.give}</button></div><button class="x" data-close aria-label="${u.cancel}">×</button></div>`;
   if (!d.open) d.showModal();
   const st = d.querySelector(".strip"), w = st.children[1].offsetLeft - st.children[0].offsetLeft, mid = d.querySelector(".reel").clientWidth / 2, half = st.children[0].offsetWidth / 2, to = -(at * w + half - mid) + (calm() ? 0 : (Math.random() - .5) * half * .25), from = -(half - mid);
   const an = st.animate([{ transform: `translateX(${from}px)` }, { transform: `translateX(${to}px)` }], { duration: calm() ? 1 : 4600, easing: "cubic-bezier(.12,.72,.08,1)", fill: "forwards" }); let last = 0;
@@ -250,7 +251,7 @@ document.addEventListener("click", async (e) => {
   else if ("more" in d) { $("#env").hidden = true; $("#letterF").hidden = false; $("#letterF textarea").focus(); }
   else if (d.lang) { lang = d.lang; store.set("imd_lang", lang); page(); }
   else if (d.give) { const g = E.gifts.find((i) => i.id === d.give);
-    $("#dlg").innerHTML = `<form id="giveF" data-id="${g.id}"><img src="assets/gifts/${g.photo}" alt=""><h2 id="dlgT">${g[lang]}</h2><label>${u.name}<input name="name" required maxlength="60" autocomplete="name"></label><div class="row"><button type="button" class="link" data-close>${u.cancel}</button><button class="btn">${u.reserve}</button></div></form>`;
+    $("#dlg").innerHTML = `<form id="giveF" data-id="${g.id}"><img src="${fotoDe(g.photo)}" alt=""><h2 id="dlgT">${g[lang]}</h2><label>${u.name}<input name="name" required maxlength="60" autocomplete="name"></label><div class="row"><button type="button" class="link" data-close>${u.cancel}</button><button class="btn">${u.reserve}</button></div></form>`;
     if (!$("#dlg").open) $("#dlg").showModal(); }
   else if ("close" in d) $("#dlg").close();
   else if (d.undo) { await db.release(d.undo); await drawGifts(); toast(u.released); }

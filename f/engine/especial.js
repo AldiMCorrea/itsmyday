@@ -37,6 +37,7 @@
   /* modo oscuro ciberseguridad */
   [data-color=sage],body.night{--ink:#dfeadb;--dark:120 160 110;--fg:#e6efe2;--soft:#9fb59a;--bg:#08100b;--mist:#0c1710;--line:#2b4330;--accent:#c9a574;--btn:#a9d18e;--btnfg:#0b140d;--h1:#12301d;--h2:#2a1f12;--h3:#0f2417;--ev:#6b4a2b}
   body.night [data-night],body.night #proj{display:none}
+  body.night footer{background-color:#08100b;color:#9fb59a}body.night footer a{color:#e6efe2}
   body.night section,body.night footer{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' fill='none' stroke='%23a9d18e' stroke-opacity='.13'%3E%3Cpath d='M0 40h70l20 20h60M150 60v50l25 25h65M30 240v-60l30-30h50M110 150v40h40l20 20v30M200 0v30l-20 20'/%3E%3Cg fill='%23a9d18e' fill-opacity='.22' stroke='none'%3E%3Ccircle cx='150' cy='60' r='3'/%3E%3Ccircle cx='110' cy='150' r='3'/%3E%3Ccircle cx='180' cy='50' r='3'/%3E%3Ccircle cx='70' cy='40' r='3'/%3E%3C/g%3E%3C/svg%3E"),radial-gradient(60vw 40vw at 85% 10%,#14331f,transparent 70%),radial-gradient(50vw 36vw at 0 90%,#2a1f12,transparent 70%)}
   .pd-lluvia{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;opacity:.13;mix-blend-mode:screen}
   /* hoja de papel */
@@ -88,9 +89,9 @@
     const pon = () => {
       document.body.classList.add("night"); vaquita();
       const art = document.querySelector(".hero .art"), copy = document.querySelector(".hero .copy"), main = document.querySelector("main"), hero = document.querySelector(".hero");
-      if (art && !art.querySelector(".pd-gatos")) art.insertAdjacentHTML("beforeend", `<img class="pd-gatos" src="${D}juntos.png" alt="Los gatos Salem y Lili abrazados">`);
+      if (art && !art.querySelector(".pd-gatos")) art.insertAdjacentHTML("beforeend", `<img class="pd-gatos" src="${D}juntos.png?2" alt="Los gatos Salem y Lili abrazados">`);
       if (copy && !copy.querySelector(".pd-hud")) copy.insertAdjacentHTML("beforeend", `<div class="pd-hud">$ sudo level_up --jugador panda<br>[ok] acceso concedido<br><b>NIVEL 30 desbloqueado</b><i></i></div>`);
-      if (main && hero && !main.querySelector(".pd-sec")) hero.insertAdjacentHTML("afterend", `<section class="pd-sec"><h2>Player 2 y Player 3</h2><div class="pd-fila">${[1, 2, 3, 4].map((n) => `<img src="${D}gato${n}.png" alt="${n === 4 ? "Salem" : "Lili"}" loading="lazy">`).join("")}</div><blockquote>“La belleza salvará al mundo.”<cite>Dostoyevski, El idiota</cite></blockquote></section>`);
+      if (main && hero && !main.querySelector(".pd-sec")) hero.insertAdjacentHTML("afterend", `<section class="pd-sec"><h2>Player 2 y Player 3</h2><div class="pd-fila">${[1, 2, 3, 4].map((n) => `<img src="${D}gato${n}.png?2" alt="${n === 4 ? "Salem" : "Lili"}" loading="lazy">`).join("")}</div><blockquote>“La belleza salvará al mundo.”<cite>Dostoyevski, El idiota</cite></blockquote></section>`);
       const sec = document.querySelector(".pd-sec"); if (sec && !document.querySelector(".pd-dia")) escenas3d(sec);
     };
     new MutationObserver(pon).observe(document.getElementById("app"), { childList: true, subtree: true }); pon();

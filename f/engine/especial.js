@@ -10,6 +10,7 @@
     fotos: [ml("991959-MLA117989265910_102026"), ml("827415-MLA102159781499_122025"), ml("952192-MLA96094072599_102025"), ml("691970-MLU78001936278_082024"), ml("687766-MLA43622513770_092020"), ml("903073-MLA113160247047_062026"), ml("654092-MLA100129444785_122025"), ml("656150-MLA115735725349_082026"), ml("923907-MLA106671559069_022026"), card("🧉", "yuyo.mate"), card("🍫", "dulce.exe"), ml("693338-MLA79976302126_102024"), ml("695575-MLU32034169194_092019"), card("🏊", "pile_o_rio"), card("🎮", "co-op"), card("🎬", "cine"), card("🍺", "ipa"), card("🍕", "pizza_o_burger"), ml("780108-MLA120039644186_112026")],
     nombres: { r1: "Teclado para PC (opción 1)" },
     extra: { id: "r1b", photo: ml("966378-MLA99535870652_122025"), es: "Teclado para PC (opción 2)", en: "PC keyboard (option 2)", link: "https://meli.la/1o2BNaT", q: null },
+    chiikawa: { id: "r99", photo: ml("721840-MLA124797953265_122026"), es: "Figura sorpresa de Chiikawa (si sale Rakko, sos leyenda)", en: "Chiikawa blind box figure (pull Rakko and you're a legend)", link: "https://meli.la/22Sbemf", q: null },
   };
   const ESP = { da9beb78: PANDA };
   const armar = FD.armar;
@@ -24,6 +25,7 @@
       E.mark = "Panda_30";
       E.gifts.forEach((g) => { const i = +g.id.slice(1); if (P.fotos[i]) g.photo = P.fotos[i]; if (P.nombres[g.id]) g.es = g.en = P.nombres[g.id]; });
       const k = E.gifts.findIndex((g) => g.id === "r1"); if (k >= 0) E.gifts.splice(k + 1, 0, { ...P.extra });
+      E.gifts.push({ ...P.chiikawa });
       Object.assign(E.text.es, { intro: "Salem y Lili avisan: Panda sube de nivel. Quizás no haya fiesta, pero los 30 se festejan igual. Dejale una carta, una canción o sumate a la vaquita.", giftsIntro: "El inventario de Panda. Reservá acá para que no se repita." });
     }
     decorar(); return E;

@@ -1,4 +1,5 @@
-/* Diseños a medida de una fiesta puntual, por código de pedido. Envuelve FD.armar (fiesta-datos.js). */
+/* Diseño “Gamer y ciber” (plantilla elegible en /pedir) y ajustes a medida por código de pedido (con los gatos de Panda).
+   Envuelve FD.armar (fiesta-datos.js). Demo: /f/?ejemplo=cumple-grandes&d=gamer */
 (() => {
   const BASE = document.currentScript.src;
   const M = "https://http2.mlstatic.com/D_NQ_NP_", D = "assets/especial/panda/";
@@ -12,19 +13,26 @@
   };
   const ESP = { da9beb78: PANDA };
   const armar = FD.armar;
+  let tema = null;
   FD.armar = (o) => {
-    const E = armar(o), P = ESP[o.code]; if (!P) return E;
-    E.babies.uno.color = "sage"; E.mark = "Panda_30"; E.especial = "panda";
-    E.gifts.forEach((g) => { const i = +g.id.slice(1); if (P.fotos[i]) g.photo = P.fotos[i]; if (P.nombres[g.id]) g.es = g.en = P.nombres[g.id]; });
-    const k = E.gifts.findIndex((g) => g.id === "r1"); if (k >= 0) E.gifts.splice(k + 1, 0, { ...P.extra });
-    Object.assign(E.text.es, { intro: "Salem y Lili avisan: Panda sube de nivel. Quizás no haya fiesta, pero los 30 se festejan igual. Dejale una carta, una canción o sumate a la vaquita.", giftsIntro: "El inventario de Panda. Reservá acá para que no se repita." });
+    const E = armar(o), P = ESP[o.code];
+    if (!P && !/gamer|ciber|cyber/i.test(o.host?.datos?.["Diseño"] || "")) return E;
+    const demo = o.code === "ejemplo", nombre = demo ? "Tomi" : E.babies.uno.name;
+    E.babies.uno.color = "sage"; E.especial = "gamer"; tema = { panda: !!P, nombre, edad: E.age || "" };
+    if (demo) { E.babies.uno.name = E.mark = nombre; for (const l of ["es", "en"]) { const t = E.text[l]; t.name = nombre; for (const k of ["title", "foot", "letterTitle"]) t[k] = t[k].replace("Martina", nombre); } }
+    if (P) {
+      E.mark = "Panda_30";
+      E.gifts.forEach((g) => { const i = +g.id.slice(1); if (P.fotos[i]) g.photo = P.fotos[i]; if (P.nombres[g.id]) g.es = g.en = P.nombres[g.id]; });
+      const k = E.gifts.findIndex((g) => g.id === "r1"); if (k >= 0) E.gifts.splice(k + 1, 0, { ...P.extra });
+      Object.assign(E.text.es, { intro: "Salem y Lili avisan: Panda sube de nivel. Quizás no haya fiesta, pero los 30 se festejan igual. Dejale una carta, una canción o sumate a la vaquita.", giftsIntro: "El inventario de Panda. Reservá acá para que no se repita." });
+    }
     decorar(); return E;
   };
 
   const CSS = `
   [data-color=sage]{--ink:#1f2a1e;--dark:36 56 42;--soft:#5d5a48;--mist:#f1ead9;--line:#d8cdb2;--accent:#6b4a2b;--h1:#cbd9b5;--h2:#dcc3a0;--h3:#f7f0df}
-  .hero .art .stage{position:absolute;inset:0;opacity:0;pointer-events:none}.hero .art .tap{display:none}
-  .hero .art{position:relative;display:grid;place-items:center;align-content:center;min-height:min(560px,100vw)}
+  .pd-panda .hero .art .stage{position:absolute;inset:0;opacity:0;pointer-events:none}.pd-panda .hero .art .tap{display:none}
+  .pd-panda .hero .art{position:relative;display:grid;place-items:center;align-content:center;min-height:min(560px,100vw)}
   .pd-gatos{width:min(520px,92%);height:auto;filter:drop-shadow(0 24px 30px rgb(36 56 42/.35));animation:pd 5s ease-in-out infinite}
   @keyframes pd{50%{transform:translateY(-12px) rotate(1.2deg)}}
   .pd-hud{font:500 .95rem/1.7 ui-monospace,Menlo,monospace;background:#16241a;color:#a9d18e;border-radius:16px;padding:14px 18px;margin-top:14px;width:min(440px,100%);box-sizing:border-box}
@@ -72,13 +80,14 @@
   }
   const ESCENAS = [["codigo", "Programar", "Modo hacker: rompiendo nada, aprendiendo todo."], ["leer", "Leer", "Filosofía y un poco de Dostoyevski."], ["foto", "Sacar fotos", "¡Quietos! Esa luz está perfecta."], ["jugar", "Jugar", "Una partida más y listo."], ["pucho", "Un pucho", "Pausa para pensar en el sentido de la vida."]];
   function escenas3d(tras) {
-    tras.insertAdjacentHTML("afterend", `<section class="pd-sec pd-dia"><h2>Un día de Panda</h2><div class="pd-3d"><p aria-live="polite">${ESCENAS[0][2]}</p><div class="pd-ops">${ESCENAS.map(([k, n], i) => `<button type="button" class="btn ${i ? "line" : ""} sm" data-e="${k}" aria-pressed="${!i}">${n}</button>`).join("")}</div></div></section>`);
+    const lista = ESCENAS.filter((e) => tema.panda || e[0] !== "pucho");
+    tras.insertAdjacentHTML("afterend", `<section class="pd-sec pd-dia"><h2>Un día de ${tema.nombre}</h2><div class="pd-3d"><p aria-live="polite">${lista[0][2]}</p><div class="pd-ops">${lista.map(([k, n], i) => `<button type="button" class="btn ${i ? "line" : ""} sm" data-e="${k}" aria-pressed="${!i}">${n}</button>`).join("")}</div></div></section>`);
     const sec = document.querySelector(".pd-dia"), box = sec.querySelector(".pd-3d"), nota = box.querySelector("p");
     import(new URL("panda3d.js", BASE)).then((m) => {
       const poner = m.panda3d(box); let tocado = 0, i = 0;
-      const ver = (k) => { i = ESCENAS.findIndex((e) => e[0] === k); poner(k); nota.textContent = ESCENAS[i][2]; box.querySelectorAll("[data-e]").forEach((b) => { b.classList.toggle("line", b.dataset.e !== k); b.setAttribute("aria-pressed", b.dataset.e === k); }); };
+      const ver = (k) => { i = lista.findIndex((e) => e[0] === k); poner(k); nota.textContent = lista[i][2]; box.querySelectorAll("[data-e]").forEach((b) => { b.classList.toggle("line", b.dataset.e !== k); b.setAttribute("aria-pressed", b.dataset.e === k); }); };
       box.addEventListener("click", (e) => { const b = e.target.closest("[data-e]"); if (b) { tocado = Date.now(); ver(b.dataset.e); } });
-      setInterval(() => { if (Date.now() - tocado > 15000) ver(ESCENAS[(i + 1) % ESCENAS.length][0]); }, 6000);
+      setInterval(() => { if (Date.now() - tocado > 15000) ver(lista[(i + 1) % lista.length][0]); }, 6000);
     }).catch((e) => { console.warn("panda3d", e); sec.remove(); });
   }
   let listo = false;
@@ -87,12 +96,12 @@
     document.head.insertAdjacentHTML("beforeend", `<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Bagel+Fat+One&display=swap" rel="stylesheet"><style>${CSS}</style>`);
     lluvia();
     const pon = () => {
-      document.body.classList.add("night"); vaquita();
+      document.body.classList.add("night"); document.body.classList.toggle("pd-panda", tema.panda); vaquita();
       const art = document.querySelector(".hero .art"), copy = document.querySelector(".hero .copy"), main = document.querySelector("main"), hero = document.querySelector(".hero");
-      if (art && !art.querySelector(".pd-gatos")) art.insertAdjacentHTML("beforeend", `<img class="pd-gatos" src="${D}juntos.png?2" alt="Los gatos Salem y Lili abrazados">`);
-      if (copy && !copy.querySelector(".pd-hud")) copy.insertAdjacentHTML("beforeend", `<div class="pd-hud">$ sudo level_up --jugador panda<br>[ok] acceso concedido<br><b>NIVEL 30 desbloqueado</b><i></i></div>`);
-      if (main && hero && !main.querySelector(".pd-sec")) hero.insertAdjacentHTML("afterend", `<section class="pd-sec"><h2>Player 2 y Player 3</h2><div class="pd-fila">${[1, 2, 3, 4].map((n) => `<img src="${D}gato${n}.png?2" alt="${n === 4 ? "Salem" : "Lili"}" loading="lazy">`).join("")}</div><blockquote>“La belleza salvará al mundo.”<cite>Dostoyevski, El idiota</cite></blockquote></section>`);
-      const sec = document.querySelector(".pd-sec"); if (sec && !document.querySelector(".pd-dia")) escenas3d(sec);
+      if (tema.panda && art && !art.querySelector(".pd-gatos")) art.insertAdjacentHTML("beforeend", `<img class="pd-gatos" src="${D}juntos.png?2" alt="Los gatos Salem y Lili abrazados">`);
+      if (copy && !copy.querySelector(".pd-hud")) copy.insertAdjacentHTML("beforeend", `<div class="pd-hud">$ sudo level_up --jugador ${tema.nombre.toLowerCase()}<br>[ok] acceso concedido<br><b>NIVEL ${tema.edad || "nuevo"} desbloqueado</b><i></i></div>`);
+      if (tema.panda && main && hero && !main.querySelector(".pd-sec")) hero.insertAdjacentHTML("afterend", `<section class="pd-sec"><h2>Player 2 y Player 3</h2><div class="pd-fila">${[1, 2, 3, 4].map((n) => `<img src="${D}gato${n}.png?2" alt="${n === 4 ? "Salem" : "Lili"}" loading="lazy">`).join("")}</div><blockquote>“La belleza salvará al mundo.”<cite>Dostoyevski, El idiota</cite></blockquote></section>`);
+      const sec = document.querySelector(".pd-sec") || hero; if (sec && !document.querySelector(".pd-dia")) escenas3d(sec);
     };
     new MutationObserver(pon).observe(document.getElementById("app"), { childList: true, subtree: true }); pon();
   }
